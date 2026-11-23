@@ -1,0 +1,55 @@
+#!/bin/sh
+## Run only after every production shard has left the queue.  Refuse to
+## summarize an incomplete study so that a failed shard cannot silently turn
+## into a smaller Monte Carlo experiment.
+#$ -N match_finish
+#$ -l h_rt=24:00:00
+#$ -l mf=16G
+#$ -q UI
+#$ -pe smp 1
+#$ -o /old_Users/zchen190/sulnet/linear_matched_sensitivity/stdout/
+#$ -e /old_Users/zchen190/sulnet/linear_matched_sensitivity/stderr/
+
+set -eu
+module load stack/2022.2
+module load cmake/3.25.0_gcc-9.5.0
+module load r/4.2.2_gcc-9.5.0
+
+export LANG=en_US.UTF-8
+export LC_ALL=en_US.UTF-8
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export R_LIBS=/old_Users/zchen190/sulnet/linear_sensitivity/Rlib
+
+STUDY_ROOT=/old_Users/zchen190/sulnet/linear_matched_sensitivity
+RESULTS_DIR="$STUDY_ROOT/results/main"
+EXPECTED=120000
+cd "$STUDY_ROOT"
+
+actual=$(find "$RESULTS_DIR/reps" -type f -name '*.rds' | wc -l)
+actual=$(printf '%s' "$actual" | tr -d '[:space:]')
+if test "$actual" -ne "$EXPECTED"; then
+  printf 'Expected %s result files but found %s. Summary was not run.\n' \
+    "$EXPECTED" "$actual" > "$RESULTS_DIR/finalizer_incomplete.txt"
+  exit 2
+fi
+
+rm -f "$RESULTS_DIR/finalizer_incomplete.txt"
+Rscript summarize_matched_sensitivity.R \
+  "$RESULTS_DIR/reps" "$RESULTS_DIR" 500
+Rscript plot_matched_sensitivity.R "$RESULTS_DIR"
+
+Rscript - "$RESULTS_DIR/run_audit.csv" <<'RSCRIPT'
+args <- commandArgs(trailingOnly = TRUE)
+audit <- read.csv(args[1L], stringsAsFactors = FALSE)
+stopifnot(
+  nrow(audit) == 240L,
+  all(audit$n_reps == 500L),
+  all(audit$missing_reps == 0L),
+  sum(audit$failed_method_fits) == 0L
+)
+RSCRIPT
+
+printf 'Production summaries and plots completed at %s\n' "$(date -Is)" \
+  > "$RESULTS_DIR/FINALIZED"

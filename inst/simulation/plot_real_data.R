@@ -23,7 +23,13 @@ read_real_results <- function(dir) {
 method_labels_real <- c(
   suni2D_zeta_tau = "suni2D zt", suni2D_lambda_alpha = "suni2D la",
   suni2D_sum_rate = "suni2D sr", uniLasso = "uniLasso", lasso = "lasso",
-  adalasso_uni = "ada uni", adalasso_lasso = "ada lasso"
+  adalasso_uni = "ada uni", adalasso_lasso = "ada lasso",
+  ## methods of the November 2026 rerun (inst/true_data_argon)
+  suni2D_zeta_tau_std = "suni2D zt std",
+  suni2D_lambda_alpha_std = "suni2D la std",
+  suni2D_sum_rate_std = "suni2D sr std", uniLasso_loo = "uniLasso loo",
+  adalasso_uni_naive = "ada uni naive",
+  adalasso_lasso_naive = "ada lasso naive"
 )
 
 ## Range for one axis. With outline = FALSE the outliers are not drawn, so the
@@ -36,9 +42,12 @@ box_range <- function(v, outline) {
 
 ## One panel: for each method, the error box (left axis) at method - 0.2 and
 ## the support box (right axis) at method + 0.2. The two axes are scaled
-## separately for every dataset.
+## separately for every dataset. Darker separators are drawn after the
+## methods at positions group_after. A method that finished in only some
+## splits is marked with "k/n" at the top.
 plot_real_panel <- function(
-  err, supp, main, sub = NULL, labels, col, outline = TRUE
+  err, supp, main, sub = NULL, labels, col, outline = TRUE,
+  group_after = integer()
 ) {
   M <- ncol(err)
   xlim <- c(0.5, M + 0.5)
@@ -56,11 +65,19 @@ plot_real_panel <- function(
   plot.new()
   draw(err, seq_len(M) - 0.2, col[1], 2)
   abline(v = seq_len(M - 1) + 0.5, col = "#e1e0d9")
+  if (length(group_after)) abline(v = group_after + 0.5, col = "#9a9890")
   ## Methods that never finished have no boxes.
-  failed <- colSums(!is.na(err)) == 0
+  n_fin <- colSums(!is.na(err))
+  failed <- n_fin == 0
   if (any(failed)) {
     text(which(failed), mean(par("usr")[3:4]), "failed",
       srt = 90, col = ink, cex = 0.8
+    )
+  }
+  partial <- n_fin > 0 & n_fin < nrow(err)
+  if (any(partial)) {
+    text(which(partial), par("usr")[4], paste0(n_fin[partial], "/", nrow(err)),
+      pos = 1, col = "#c0392b", cex = 0.7
     )
   }
   par(new = TRUE)
@@ -85,12 +102,14 @@ plot_real_panel <- function(
 ##         which helps when a few splits have a much larger mse
 ## col     colors of the error boxes and left axis, and of the support boxes
 ##         and right axis
-## The error measure (mse or misclass) is the raw column other than support.
-## Returns the file path (or NULL) invisibly.
+## cex     character expansion of the panels
+## group_after  positions after which a darker separator is drawn
+## The error measure (mse or misclass) is the first raw column other than
+## support. Returns the file path (or NULL) invisibly.
 plot_real_results <- function(
   res, file = NULL, ncol = 5, methods = NULL, labels = method_labels_real,
   outline = TRUE, col = c("#2a78d6", "#eb6834"),
-  panel_width = 3.2, panel_height = 3
+  panel_width = 3.2, panel_height = 3, cex = 0.7, group_after = integer()
 ) {
   stopifnot(length(res) > 0, !is.null(names(res)))
   raw1 <- res[[1]]$raw[[1]]
@@ -122,7 +141,7 @@ plot_real_results <- function(
     mfrow = c(nrow, ncol), oma = c(0, 0, 2, 0), mar = c(5, 3, 2.4, 3),
     mgp = c(2, 0.5, 0), tcl = -0.3
   )
-  par(cex = 0.7)
+  par(cex = cex)
 
   for (name in names(res)) {
     raw <- res[[name]]$raw
@@ -134,7 +153,7 @@ plot_real_results <- function(
     sub <- if (!is.null(info)) {
       sprintf("n = %d, p = %d", info[["n"]], info[["p"]])
     }
-    plot_real_panel(err, supp, name, sub, lab, col, outline)
+    plot_real_panel(err, supp, name, sub, lab, col, outline, group_after)
   }
 
   ## Legend across the top outer margin.

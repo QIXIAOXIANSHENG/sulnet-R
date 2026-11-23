@@ -1,0 +1,9 @@
+"scenario","label","covariance","pattern","n","p","snr","id","diagnostic","mean","se","n_reps"
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","support",28,NA,1
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","tp",12,NA,1
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","fp",16,NA,1
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","tpr",1,NA,1
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","fdp",0.571428571428571,NA,1
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","neg",1,NA,1
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","conflict_selected",1,NA,1
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","conflict_sign",1,NA,1

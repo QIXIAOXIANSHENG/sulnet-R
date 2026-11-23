@@ -1,0 +1,37 @@
+#!/bin/sh
+## Resumable SGE job for the matched Gaussian sensitivity study.
+##
+## Submit from /old_Users/zchen190/sulnet/linear_matched_sensitivity after the
+## stdout and stderr directories exist.  Positional arguments are scenarios,
+## replicates, output directory, sweeps, and stale-lock hours.
+##
+## UI example:
+##   qsub -N match_clean_001_050 runjob_matched_sensitivity.txt \
+##     clean_positive,clean_aligned,clean_conflict 1:50
+## all.q example (restartable after eviction):
+##   qsub -N match_corr_001_050 -q all.q -ckpt user -r y \
+##     runjob_matched_sensitivity.txt \
+##     correlated_positive,correlated_aligned,correlated_conflict 1:50
+##
+## Every setting-replicate result is written atomically.  A lock directory is
+## claimed before fitting, a rescheduled SGE job takes over its own old locks,
+## and other jobs can take over locks older than stale_hours.
+#$ -l h_rt=24:00:00
+#$ -l mf=32G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/linear_matched_sensitivity/stdout/
+#$ -e /old_Users/zchen190/sulnet/linear_matched_sensitivity/stderr/
+module load stack/2022.2
+module load cmake/3.25.0_gcc-9.5.0
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export R_LIBS=/old_Users/zchen190/sulnet/linear_sensitivity/Rlib
+STUDY_ROOT=/old_Users/zchen190/sulnet/linear_matched_sensitivity
+cd "$STUDY_ROOT" || exit 1
+Rscript matched_sensitivity_simulation.R \
+  "${1:-all}" "${2:-1:500}" "$NSLOTS" \
+  "${3:-results/main}" "${4:-snr,n,p,factorial}" "${5:-2}"
+

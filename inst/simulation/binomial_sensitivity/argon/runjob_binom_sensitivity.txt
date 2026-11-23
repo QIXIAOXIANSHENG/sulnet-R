@@ -1,0 +1,43 @@
+#!/bin/sh
+## SGE job for binom_sensitivity_simulation.R on Argon.
+## ~/sulnet/binomial_sensitivity mirrors the package root: it holds
+## inst/simulation/compare_binom.R and inst/simulation/binomial_sensitivity/*.R.
+## sulnet comes from the private library of the linear study,
+## ~/sulnet/linear_sensitivity/Rlib (GitHub commit 3660e57). Its binomial code
+## is the same as in b11feb6, the build of the binomial tables; 3660e57 only
+## changed the Gaussian solvers.
+## Arguments: models reps [out_dir] [sweeps] [stale_hours]. Submit from
+## ~/sulnet/binomial_sensitivity (export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+## first if qsub fails with a JSV locale error).
+##
+## Queues (Argon's SGE configuration, November 2026): UI allows 5 running jobs
+## per user and UI-HM 1; all.q has no per-user job limit, but its jobs are
+## evicted (SIGTERM) when a UI/UI-HM or investor job needs the node. Submit to
+## all.q with -ckpt user -r y, so that an evicted job is rescheduled under the
+## same JOB_ID. The driver claims each task before it runs it, so any number
+## of jobs on any queues can work on the same models and replicates; a
+## rescheduled job takes over its own old claims, and claims older than
+## stale_hours (default 2) are taken over by any job.
+##   qsub -N bsens_pilot runjob_binom_sensitivity.txt "c(6, 7)" 1 results/pilot
+##   qsub -N bsens_ui1 runjob_binom_sensitivity.txt "c(6, 7)" 1:200
+##   qsub -N bsens_hm -q UI-HM -pe smp 80 runjob_binom_sensitivity.txt "c(6, 7)" 1:200
+##   qsub -N bsens_all1 -q all.q -ckpt user -r y runjob_binom_sensitivity.txt "c(6, 7)" 1:200
+## Afterwards, on the login node:
+##   Rscript inst/simulation/binomial_sensitivity/summarize_binom_sensitivity.R \
+##     results/main/reps results/main
+#$ -l h_rt=24:00:00
+#$ -l mf=32G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/binomial_sensitivity/stdout/
+#$ -e /old_Users/zchen190/sulnet/binomial_sensitivity/stderr/
+module load stack/2022.2
+module load cmake/3.25.0_gcc-9.5.0
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export R_LIBS=/old_Users/zchen190/sulnet/linear_sensitivity/Rlib
+cd /old_Users/zchen190/sulnet/binomial_sensitivity
+Rscript inst/simulation/binomial_sensitivity/binom_sensitivity_simulation.R \
+  "$1" "$2" $NSLOTS "${3:-results/main}" "${4:-snr,n,p}" "${5:-2}"

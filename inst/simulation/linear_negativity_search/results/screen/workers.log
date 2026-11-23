@@ -1,0 +1,27 @@
+starting worker pid=51688 on localhost:11742 at 16:29:38.566
+starting worker pid=20976 on localhost:11742 at 16:29:38.581
+starting worker pid=18792 on localhost:11742 at 16:29:38.596
+starting worker pid=27756 on localhost:11742 at 16:29:38.602
+starting worker pid=6856 on localhost:11742 at 16:29:38.609
+starting worker pid=45660 on localhost:11742 at 16:29:38.617
+starting worker pid=22080 on localhost:11742 at 16:29:38.618
+Warning messages:
+Warning messages:
+ was built under R version 4.5.2 
+1: package 'glmnet' was built under R version 4.5.2 
+
+2: package 'uniLasso' was built under R version 4.5.3 
+Warning messages:
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+Warning messages:
+Warning messages:
+1: package 'glmnet' was built under R version 4.5.2 
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+2: package 'uniLasso' was built under R version 4.5.3 
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+Warning messages:
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 

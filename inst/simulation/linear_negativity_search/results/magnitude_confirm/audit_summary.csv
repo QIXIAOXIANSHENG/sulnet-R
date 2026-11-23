@@ -1,0 +1,3 @@
+"id","n_files","n_unique_reps","min_rep","max_rep","method_error_reps","warning_reps","incomplete_grid_reps"
+"dense_a30_c1_m1_n200_p500_snr1000",30,30,101,130,0,0,0
+"dense_a30_c1_m1_n300_p1000_snr10000",30,30,101,130,0,0,0

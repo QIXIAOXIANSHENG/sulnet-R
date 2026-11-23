@@ -1,0 +1,35 @@
+#!/bin/sh
+## SGE job for run_real_data.R on Argon.
+## ~/sulnet/true_data mirrors the package root: inst/simulation/compare_linear.R,
+## inst/simulation/plot_real_data.R, inst/true_data_argon/*, and prepared/
+## (the output of prepare_real_data.R). sulnet comes from the private library
+## ~/sulnet/linear_sensitivity/Rlib (GitHub commit 3660e57 = current main).
+## Arguments: [families] [splits] [rep_dir] [stale_hours] [datasets] [methods].
+## Submit from ~/sulnet/true_data (export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+## first if qsub fails with a JSV locale error).
+##
+## Queues: UI allows 5 running jobs per user and UI-HM 1; all.q has no per-user
+## limit, but its jobs are evicted (SIGTERM) when an owner job needs the node.
+## Submit to all.q with -ckpt user -r y, so that an evicted job is rescheduled
+## under the same JOB_ID; it then takes over its own old claims. Any number of
+## jobs on any queues can share results/reps.
+##   qsub -N rd_ui1 argon/runjob_real_data.txt
+##   qsub -N rd_hm -q UI-HM -pe smp 80 argon/runjob_real_data.txt
+##   qsub -N rd_all1 -q all.q -ckpt user -r y argon/runjob_real_data.txt
+#$ -l h_rt=24:00:00
+#$ -l mf=64G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/true_data/stdout/
+#$ -e /old_Users/zchen190/sulnet/true_data/stderr/
+module load stack/2022.2
+module load cmake/3.25.0_gcc-9.5.0
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export R_LIBS=/old_Users/zchen190/sulnet/linear_sensitivity/Rlib
+cd /old_Users/zchen190/sulnet/true_data || exit 1
+Rscript inst/true_data_argon/run_real_data.R \
+  "${1:-gaussian,binomial}" "${2:-1:100}" "$NSLOTS" "${3:-results/reps}" \
+  "${4:-12}" "${5:-all}" "${6:-all}"

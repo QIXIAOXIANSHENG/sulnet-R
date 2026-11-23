@@ -1,0 +1,218 @@
+Work in the current repository and find a reproducible simulation regime in which either `adalasso_uni` or `unilasso` fails sign/support recovery, while an oracle-sign `suni2D` fit contains a two-dimensional penalty pair that substantially improves recovery without materially worsening cross-validated prediction error.
+
+First inspect the implementations and documentation for `adalasso_uni`, `unilasso`, and `suni2D`.
+
+Determine exactly how `suni2D` interprets its `beta` argument and how its two penalty parameters are scaled. Please use `standardize = FALSE` for `suni2D`.
+
+## Definitions
+
+Let
+
+- \(\beta^*\) be the true coefficient vector;
+- \(S=\{j:\beta_j^*\ne0\}\) be the true support;
+- \(s=|S|\).
+
+Treat an estimated coefficient as nonzero when
+
+\[
+|\hat\beta_j|>
+10^{-8}\max(1,\|\hat\beta\|_\infty).
+\]
+
+For every fitted model, compute:
+
+- `TP`: number of true signals selected;
+- `FN = s - TP`: number of missed true signals;
+- `FP`: number of null variables selected;
+- `SC`: number of true signals selected with the correct sign;
+- `WS`: number of selected true signals assigned the wrong sign;
+- `TPR = TP/s`;
+- signed-support Hamming error:
+  \[
+  H=FN+WS+FP.
+  \]
+
+Also report whether the complete signed support was recovered exactly.
+
+## Baseline failure criterion
+
+Evaluate `adalasso_uni` and `unilasso` separately at their minimum-CV-error tuning parameters. A baseline fails if either:
+
+1. `WS >= 1`, meaning at least one selected true coefficient has the wrong sign; or
+2. 
+   \[
+   FN\ge \lceil0.25s\rceil,
+   \]
+   meaning at least 25% of the true signals are missed.
+
+Investigate both baselines, but finding a valid regime for at least one of them is sufficient. If both fail, report comparisons against both separately.
+
+## Cross-validation
+
+Use fixed 10-fold cross-validation. Generate the fold assignments once for each simulated dataset and use exactly the same folds for all methods and all penalty values.
+
+For a failing baseline, let
+
+\[
+L_{\mathrm{base,min}}
+=
+\min_\lambda \overline L_{\mathrm{base}}(\lambda)
+\]
+
+and let \(SE_{\mathrm{base,min}}\) be the estimated standard error of CV loss at the minimizing tuning parameter.
+
+A `suni2D` penalty pair \((\zeta,\tau)\) satisfies the prediction requirement if
+
+\[
+\overline L_{\mathrm{suni2D}}(\zeta,\tau)
+\le
+L_{\mathrm{base,min}}+SE_{\mathrm{base,min}}.
+\]
+
+Use mean squared prediction error unless the existing implementation specifies another loss. Also report the paired fold-level loss difference between `suni2D` and the baseline, with its standard error.
+
+This is a baseline-derived one-standard-error tolerance, not the ordinary within-method `lambda.1se` selection rule. Describe it accordingly.
+
+## Required recovery improvement
+
+Among penalty pairs satisfying the prediction requirement, search for a Pareto improvement satisfying either:
+
+\[
+SC_{\mathrm{suni2D}}>SC_{\mathrm{base}}
+\quad\text{and}\quad
+TP_{\mathrm{suni2D}}\ge TP_{\mathrm{base}},
+\]
+
+or
+
+\[
+TP_{\mathrm{suni2D}}>TP_{\mathrm{base}}
+\quad\text{and}\quad
+SC_{\mathrm{suni2D}}\ge SC_{\mathrm{base}}.
+\]
+
+Prefer a pair that strictly improves both `SC` and `TP`.
+
+For the strongest result, also require
+
+\[
+FP_{\mathrm{suni2D}}\le FP_{\mathrm{base}}.
+\]
+
+If no pair satisfies that false-positive condition, a pair may still qualify if
+
+\[
+H_{\mathrm{suni2D}}<H_{\mathrm{base}},
+\]
+
+but clearly report the increase in false positives.
+
+In particular, identify whether `suni2D`:
+
+- changes a wrong-sign true coefficient to the correct sign; and/or
+- changes a missed zero coefficient into a selected, correctly signed true signal.
+
+## Starting simulation design
+
+Begin with the known UniLasso counterexample:
+
+\[
+n=100,\qquad p=20,
+\]
+
+\[
+X_1\sim N(0,1),\qquad
+X_2=X_1+Z,\quad Z\sim N(0,1),
+\]
+
+with \(Z\) independent of \(X_1\), and
+
+\[
+X_3,\ldots,X_{20}\stackrel{\mathrm{iid}}{\sim}N(0,1).
+\]
+
+Use
+
+\[
+\beta^*=(1,-0.5,0,\ldots,0)
+\]
+
+and Gaussian errors with standard deviation \(0.5\):
+
+\[
+Y=X\beta^*+\epsilon,\qquad
+\epsilon\sim N(0,0.5^2I).
+\]
+
+This design is useful because \(X_2\) can have a positive marginal association with the response even though its true multivariate coefficient is negative.
+
+If this design does not produce a persistent qualifying result, systematically explore nearby regimes by varying:
+
+- sample size;
+- number of predictors and true signals;
+- signal magnitudes;
+- noise level or SNR;
+- correlations among active predictors;
+- correlations between active and inactive predictors;
+- mixed coefficient signs;
+- suppression structures in which marginal and multivariate signs disagree.
+
+Prioritize structural regimes that repeatedly cause failure rather than searching only for a lucky random seed.
+
+## Two-dimensional penalty grid
+
+Construct an initial broad rectangular grid using at least 25 log-spaced values along each penalty dimension. Base its endpoints on the scaling and solution paths of the actual `suni2D` implementation rather than choosing unexplained absolute ranges.
+
+Requirements:
+
+1. The grid should cover models ranging from strongly regularized to weakly regularized.
+2. If a promising or qualifying point lies on a grid boundary, expand the grid in that direction.
+3. Refine promising regions with a denser local grid, such as 31 by 31 points.
+4. Continue until the qualifying region and its best point are stable under further refinement.
+5. Report all original and refined grid values and explain how their endpoints were chosen.
+6. Confirm that the final reported penalty pair is not merely an artifact of a coarse grid.
+
+The use of the truth to identify a qualifying pair is allowed because this is an oracle existence experiment. However, the truth must not be used to compute CV prediction losses.
+
+## Replication and protection against seed cherry-picking
+
+Use a two-stage procedure:
+
+1. Screen candidate simulation regimes using 50 replicates each.
+2. After choosing the data-generating regime and final grid-construction rule, freeze both and evaluate them on at least 100 new, independently seeded replicates.
+
+For replicate \(r\), define the joint event
+
+\[
+E_r=
+\{\text{baseline fails and at least one qualifying `suni2D` pair exists}\}.
+\]
+
+Call the phenomenon persistent if \(E_r\) occurs in at least 70 of the 100 confirmation replicates. Treat at least 80 of 100 as strong persistence. Report a 95% Wilson confidence interval for the event probability.
+
+If computationally feasible, use 500 confirmation replicates for the final paper-level result.
+
+The final grid or grid-construction rule must be fixed before the confirmation stage. Do not redesign it separately for each confirmation replicate using the true coefficients.
+
+## Required deliverables
+
+Provide:
+
+1. A fully reproducible script following the repository’s conventions.
+2. The complete data-generating process.
+3. All discovery and confirmation random seeds.
+4. The fixed CV fold assignments or the code and seeds that generate them.
+5. Baseline and `suni2D` penalty grids, including all refinements.
+6. Coefficient estimates for a representative replicate.
+7. Tables containing CV mean, CV standard error, `TP`, `FN`, `FP`, `SC`, `WS`, `TPR`, Hamming error, and exact signed-support recovery.
+8. The qualifying `suni2D` penalty pairs and an explanation of which baseline errors they repair.
+9. Heatmaps of CV loss and recovery metrics over the final two-dimensional grid when useful.
+10. Confirmation-stage event frequencies and confidence intervals.
+11. A clear distinction between:
+    - a single illustrative dataset;
+    - a simulation regime in which the phenomenon persists.
+12. Any numerical warnings, convergence failures, or implementation limitations encountered.
+
+Do not modify the core statistical methods merely to force the desired result. If a code defect prevents a fair comparison, diagnose and report it before making any narrowly necessary correction.
+
+The final conclusion should state whether a reproducible regime was found, which baseline failed, why it failed, whether `suni2D` corrected the sign/support problem, the prediction cost of doing so, and how often the full phenomenon occurred across independent replicates.

@@ -1,0 +1,433 @@
+"scenario","label","covariance","pattern","n","p","snr","id","sweep","method","criterion","mean","se","n_reps"
+"clean_positive","clean blocks: all positive","clean","positive",75,500,3,"clean_positive_n75_p500_snr3","n","suni2D","rel_sse",0.541959361795628,0.00859478502119449,500
+"clean_positive","clean blocks: all positive","clean","positive",75,500,3,"clean_positive_n75_p500_snr3","n","uniLasso","rel_sse",0.751217521196099,0.0128931854699945,500
+"clean_positive","clean blocks: all positive","clean","positive",75,500,3,"clean_positive_n75_p500_snr3","n","uniLasso_loo","rel_sse",0.604054843111239,0.010749089780899,500
+"clean_positive","clean blocks: all positive","clean","positive",75,500,3,"clean_positive_n75_p500_snr3","n","lasso","rel_sse",0.559385106624176,0.00831008218279114,500
+"clean_positive","clean blocks: all positive","clean","positive",75,500,3,"clean_positive_n75_p500_snr3","n","adalasso_uni","rel_sse",0.538194053009582,0.00830314754612931,500
+"clean_positive","clean blocks: all positive","clean","positive",75,500,3,"clean_positive_n75_p500_snr3","n","adalasso_lasso","rel_sse",0.844434676106047,0.01027820171572,500
+"clean_positive","clean blocks: all positive","clean","positive",800,500,3,"clean_positive_n800_p500_snr3","n","suni2D","rel_sse",0.0245368789977367,0.000491607866355422,500
+"clean_positive","clean blocks: all positive","clean","positive",800,500,3,"clean_positive_n800_p500_snr3","n","uniLasso","rel_sse",0.0430128521431966,0.00108381148100773,500
+"clean_positive","clean blocks: all positive","clean","positive",800,500,3,"clean_positive_n800_p500_snr3","n","uniLasso_loo","rel_sse",0.0256531450573244,0.000510361464654774,500
+"clean_positive","clean blocks: all positive","clean","positive",800,500,3,"clean_positive_n800_p500_snr3","n","lasso","rel_sse",0.0369660136015463,0.000528249750675047,500
+"clean_positive","clean blocks: all positive","clean","positive",800,500,3,"clean_positive_n800_p500_snr3","n","adalasso_uni","rel_sse",0.0245577833429057,0.000492436765560342,500
+"clean_positive","clean blocks: all positive","clean","positive",800,500,3,"clean_positive_n800_p500_snr3","n","adalasso_lasso","rel_sse",0.0288151170562119,0.000629120777230538,500
+"clean_positive","clean blocks: all positive","clean","positive",200,50,3,"clean_positive_n200_p50_snr3","p","suni2D","rel_sse",0.106462984221112,0.00207389828747703,500
+"clean_positive","clean blocks: all positive","clean","positive",200,50,3,"clean_positive_n200_p50_snr3","p","uniLasso","rel_sse",0.112587200207451,0.00215002677892233,500
+"clean_positive","clean blocks: all positive","clean","positive",200,50,3,"clean_positive_n200_p50_snr3","p","uniLasso_loo","rel_sse",0.106689683689292,0.00202092394385027,500
+"clean_positive","clean blocks: all positive","clean","positive",200,50,3,"clean_positive_n200_p50_snr3","p","lasso","rel_sse",0.122200056713802,0.00203501320854072,500
+"clean_positive","clean blocks: all positive","clean","positive",200,50,3,"clean_positive_n200_p50_snr3","p","adalasso_uni","rel_sse",0.105367617372823,0.00202084412556346,500
+"clean_positive","clean blocks: all positive","clean","positive",200,50,3,"clean_positive_n200_p50_snr3","p","adalasso_lasso","rel_sse",0.152710915475626,0.00321308291087527,500
+"clean_positive","clean blocks: all positive","clean","positive",200,2000,3,"clean_positive_n200_p2000_snr3","p","suni2D","rel_sse",0.14731699106644,0.00254916020401179,500
+"clean_positive","clean blocks: all positive","clean","positive",200,2000,3,"clean_positive_n200_p2000_snr3","p","uniLasso","rel_sse",0.410275630074733,0.00983446745497164,500
+"clean_positive","clean blocks: all positive","clean","positive",200,2000,3,"clean_positive_n200_p2000_snr3","p","uniLasso_loo","rel_sse",0.174239052271541,0.00340895622898147,500
+"clean_positive","clean blocks: all positive","clean","positive",200,2000,3,"clean_positive_n200_p2000_snr3","p","lasso","rel_sse",0.201453220366553,0.00301798917308935,500
+"clean_positive","clean blocks: all positive","clean","positive",200,2000,3,"clean_positive_n200_p2000_snr3","p","adalasso_uni","rel_sse",0.147259487673111,0.00255592954645177,500
+"clean_positive","clean blocks: all positive","clean","positive",200,2000,3,"clean_positive_n200_p2000_snr3","p","adalasso_lasso","rel_sse",0.251963816587019,0.00486224793261194,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","snr","suni2D","rel_sse",1.34404008747841,0.0364306917053719,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","snr","uniLasso","rel_sse",5.59666744448622,0.145813323750554,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","snr","uniLasso_loo","rel_sse",1.35621346430773,0.023097798737191,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","snr","lasso","rel_sse",1.18279423655929,0.0289272962258335,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","snr","adalasso_uni","rel_sse",1.34090148252318,0.0355888265305126,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","snr","adalasso_lasso","rel_sse",1.47881396019531,0.0400970903139333,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","snr","suni2D","rel_sse",0.0133135273863495,0.000267016528803288,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","snr","uniLasso","rel_sse",0.0160706638006112,0.000415245090304443,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","snr","uniLasso_loo","rel_sse",0.0143381655430555,0.000290009444646934,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","snr","lasso","rel_sse",0.0215545722138991,0.000358563694347013,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","snr","adalasso_uni","rel_sse",0.0132606488011421,0.000265686453714094,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","snr","adalasso_lasso","rel_sse",0.0134462360516424,0.00030288390201537,500
+"clean_positive","clean blocks: all positive","clean","positive",75,500,3,"clean_positive_n75_p500_snr3","n","suni2D","rpe",0.7254615998229,0.0149419838367395,500
+"clean_positive","clean blocks: all positive","clean","positive",75,500,3,"clean_positive_n75_p500_snr3","n","uniLasso","rpe",1.04572242022189,0.0222014431734175,500
+"clean_positive","clean blocks: all positive","clean","positive",75,500,3,"clean_positive_n75_p500_snr3","n","uniLasso_loo","rpe",0.686470208295267,0.0142834646049823,500
+"clean_positive","clean blocks: all positive","clean","positive",75,500,3,"clean_positive_n75_p500_snr3","n","lasso","rpe",0.852098158457964,0.0132530638574273,500
+"clean_positive","clean blocks: all positive","clean","positive",75,500,3,"clean_positive_n75_p500_snr3","n","adalasso_uni","rpe",0.719603795811299,0.0143707005749447,500
+"clean_positive","clean blocks: all positive","clean","positive",75,500,3,"clean_positive_n75_p500_snr3","n","adalasso_lasso","rpe",0.925375976230727,0.0155982169020342,500
+"clean_positive","clean blocks: all positive","clean","positive",800,500,3,"clean_positive_n800_p500_snr3","n","suni2D","rpe",0.0225539802694769,0.00044751939066572,500
+"clean_positive","clean blocks: all positive","clean","positive",800,500,3,"clean_positive_n800_p500_snr3","n","uniLasso","rpe",0.0449295289861687,0.0012869879547151,500
+"clean_positive","clean blocks: all positive","clean","positive",800,500,3,"clean_positive_n800_p500_snr3","n","uniLasso_loo","rpe",0.0227486436935054,0.000441207559232936,500
+"clean_positive","clean blocks: all positive","clean","positive",800,500,3,"clean_positive_n800_p500_snr3","n","lasso","rpe",0.0518091140354852,0.00069230930138554,500
+"clean_positive","clean blocks: all positive","clean","positive",800,500,3,"clean_positive_n800_p500_snr3","n","adalasso_uni","rpe",0.0225717398590898,0.000449325064813515,500
+"clean_positive","clean blocks: all positive","clean","positive",800,500,3,"clean_positive_n800_p500_snr3","n","adalasso_lasso","rpe",0.0246475008432411,0.000560590276656589,500
+"clean_positive","clean blocks: all positive","clean","positive",200,50,3,"clean_positive_n200_p50_snr3","p","suni2D","rpe",0.0968289454493291,0.00181251938630424,500
+"clean_positive","clean blocks: all positive","clean","positive",200,50,3,"clean_positive_n200_p50_snr3","p","uniLasso","rpe",0.103685042800031,0.00195396934368532,500
+"clean_positive","clean blocks: all positive","clean","positive",200,50,3,"clean_positive_n200_p50_snr3","p","uniLasso_loo","rpe",0.0895485550602368,0.00150200985847833,500
+"clean_positive","clean blocks: all positive","clean","positive",200,50,3,"clean_positive_n200_p50_snr3","p","lasso","rpe",0.134876806743718,0.00201293380818127,500
+"clean_positive","clean blocks: all positive","clean","positive",200,50,3,"clean_positive_n200_p50_snr3","p","adalasso_uni","rpe",0.0955406710444877,0.00172965769686911,500
+"clean_positive","clean blocks: all positive","clean","positive",200,50,3,"clean_positive_n200_p50_snr3","p","adalasso_lasso","rpe",0.129065473240375,0.00260801211680655,500
+"clean_positive","clean blocks: all positive","clean","positive",200,2000,3,"clean_positive_n200_p2000_snr3","p","suni2D","rpe",0.1676730036469,0.00293993235436525,500
+"clean_positive","clean blocks: all positive","clean","positive",200,2000,3,"clean_positive_n200_p2000_snr3","p","uniLasso","rpe",0.581108262079849,0.0160625209638283,500
+"clean_positive","clean blocks: all positive","clean","positive",200,2000,3,"clean_positive_n200_p2000_snr3","p","uniLasso_loo","rpe",0.178436801743259,0.00366421078101984,500
+"clean_positive","clean blocks: all positive","clean","positive",200,2000,3,"clean_positive_n200_p2000_snr3","p","lasso","rpe",0.311846266718403,0.00411778895689222,500
+"clean_positive","clean blocks: all positive","clean","positive",200,2000,3,"clean_positive_n200_p2000_snr3","p","adalasso_uni","rpe",0.167725573187126,0.00295310698190174,500
+"clean_positive","clean blocks: all positive","clean","positive",200,2000,3,"clean_positive_n200_p2000_snr3","p","adalasso_lasso","rpe",0.220162885457203,0.0044340676271031,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","snr","suni2D","rpe",0.149754666078922,0.0026664798264064,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","snr","uniLasso","rpe",0.43413822822405,0.0111621082895388,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","snr","uniLasso_loo","rpe",0.138281733913787,0.00188176799118879,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","snr","lasso","rpe",0.145370752344849,0.0021739144358308,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","snr","adalasso_uni","rpe",0.14953047576142,0.00261491851931278,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","snr","adalasso_lasso","rpe",0.168595745842327,0.00253676273189585,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","snr","suni2D","rpe",0.104301671725968,0.00200866550629884,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","snr","uniLasso","rpe",0.133340981348054,0.00412340341518492,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","snr","uniLasso_loo","rpe",0.10148828789701,0.00203122444008747,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","snr","lasso","rpe",0.238537381536718,0.00341436355419525,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","snr","adalasso_uni","rpe",0.103793888224359,0.00198573727359178,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","snr","adalasso_lasso","rpe",0.0924923110430641,0.00214856007696358,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",75,500,3,"clean_aligned_n75_p500_snr3","n","suni2D","rel_sse",0.974167109043627,0.0038589269719741,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",75,500,3,"clean_aligned_n75_p500_snr3","n","uniLasso","rel_sse",1.01114430132109,0.00561965041196754,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",75,500,3,"clean_aligned_n75_p500_snr3","n","uniLasso_loo","rel_sse",0.973290753125911,0.003823288510317,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",75,500,3,"clean_aligned_n75_p500_snr3","n","lasso","rel_sse",0.964759761613973,0.00347143250120192,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",75,500,3,"clean_aligned_n75_p500_snr3","n","adalasso_uni","rel_sse",0.973754016093848,0.00382278875193037,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",75,500,3,"clean_aligned_n75_p500_snr3","n","adalasso_lasso","rel_sse",0.986443433606401,0.0032870597452515,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",800,500,3,"clean_aligned_n800_p500_snr3","n","suni2D","rel_sse",0.0147130755343412,0.000237809714794017,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",800,500,3,"clean_aligned_n800_p500_snr3","n","uniLasso","rel_sse",0.0162805941520962,0.000261610731732957,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",800,500,3,"clean_aligned_n800_p500_snr3","n","uniLasso_loo","rel_sse",0.00902992484786112,0.000161698067598768,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",800,500,3,"clean_aligned_n800_p500_snr3","n","lasso","rel_sse",0.0350179122615382,0.000370767908173009,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",800,500,3,"clean_aligned_n800_p500_snr3","n","adalasso_uni","rel_sse",0.0146972603620675,0.000236395039301056,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",800,500,3,"clean_aligned_n800_p500_snr3","n","adalasso_lasso","rel_sse",0.00593179718014287,0.000126138699625281,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,50,3,"clean_aligned_n200_p50_snr3","p","suni2D","rel_sse",0.0428103983121718,0.000887105686493986,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,50,3,"clean_aligned_n200_p50_snr3","p","uniLasso","rel_sse",0.0461703655320956,0.00143028440260938,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,50,3,"clean_aligned_n200_p50_snr3","p","uniLasso_loo","rel_sse",0.0890086785480835,0.00324649644606821,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,50,3,"clean_aligned_n200_p50_snr3","p","lasso","rel_sse",0.0505639054388478,0.000756666321582413,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,50,3,"clean_aligned_n200_p50_snr3","p","adalasso_uni","rel_sse",0.0430579387219782,0.000900662488599704,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,50,3,"clean_aligned_n200_p50_snr3","p","adalasso_lasso","rel_sse",0.0271748218420713,0.000561799938978888,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,2000,3,"clean_aligned_n200_p2000_snr3","p","suni2D","rel_sse",0.61518481385727,0.00873777939296399,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,2000,3,"clean_aligned_n200_p2000_snr3","p","uniLasso","rel_sse",0.614559436445377,0.00700331239606031,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,2000,3,"clean_aligned_n200_p2000_snr3","p","uniLasso_loo","rel_sse",0.584363494244752,0.00835501122762507,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,2000,3,"clean_aligned_n200_p2000_snr3","p","lasso","rel_sse",0.556120096666313,0.00808120291862543,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,2000,3,"clean_aligned_n200_p2000_snr3","p","adalasso_uni","rel_sse",0.615219389629474,0.00876442663576252,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,2000,3,"clean_aligned_n200_p2000_snr3","p","adalasso_lasso","rel_sse",0.416438394712881,0.0130402690737797,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","snr","suni2D","rel_sse",1.03303998540317,0.00554614716433314,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","snr","uniLasso","rel_sse",1.92061723088655,0.0296270714779191,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","snr","uniLasso_loo","rel_sse",1.04179467389487,0.00411061860742496,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","snr","lasso","rel_sse",1.02041535468658,0.0042954211177202,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","snr","adalasso_uni","rel_sse",1.03278431250199,0.00553052430348957,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","snr","adalasso_lasso","rel_sse",1.01253125049541,0.00317897823183406,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","snr","suni2D","rel_sse",0.0252737250665559,0.00144790673837992,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","snr","uniLasso","rel_sse",0.0267948926949516,0.00151280588653267,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","snr","uniLasso_loo","rel_sse",0.0577541988764845,0.00163245144707362,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","snr","lasso","rel_sse",0.0275386885434557,0.000355779009233765,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","snr","adalasso_uni","rel_sse",0.0253454292062965,0.00149097457687479,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","snr","adalasso_lasso","rel_sse",0.00285335593456953,6.31210875184654e-05,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",75,500,3,"clean_aligned_n75_p500_snr3","n","suni2D","rpe",3.21640002618449,0.018453973733826,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",75,500,3,"clean_aligned_n75_p500_snr3","n","uniLasso","rpe",3.84735986832254,0.0235802897918261,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",75,500,3,"clean_aligned_n75_p500_snr3","n","uniLasso_loo","rpe",3.26236092280666,0.0181533487791916,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",75,500,3,"clean_aligned_n75_p500_snr3","n","lasso","rpe",3.11530097869967,0.0146041356377808,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",75,500,3,"clean_aligned_n75_p500_snr3","n","adalasso_uni","rpe",3.20983958495145,0.0180004031201651,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",75,500,3,"clean_aligned_n75_p500_snr3","n","adalasso_lasso","rpe",3.14890536455572,0.0157355091528666,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",800,500,3,"clean_aligned_n800_p500_snr3","n","suni2D","rpe",0.0558398163528383,0.000823334346010837,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",800,500,3,"clean_aligned_n800_p500_snr3","n","uniLasso","rpe",0.0746376578654541,0.00130095227027967,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",800,500,3,"clean_aligned_n800_p500_snr3","n","uniLasso_loo","rpe",0.0398820039809088,0.000639049588938268,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",800,500,3,"clean_aligned_n800_p500_snr3","n","lasso","rpe",0.128310731088087,0.00119895920580013,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",800,500,3,"clean_aligned_n800_p500_snr3","n","adalasso_uni","rpe",0.055795785956815,0.000817016351220925,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",800,500,3,"clean_aligned_n800_p500_snr3","n","adalasso_lasso","rpe",0.023926896778945,0.000506373651404616,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,50,3,"clean_aligned_n200_p50_snr3","p","suni2D","rpe",0.197109218907726,0.00372171296757128,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,50,3,"clean_aligned_n200_p50_snr3","p","uniLasso","rpe",0.200245618697927,0.00544480663171982,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,50,3,"clean_aligned_n200_p50_snr3","p","uniLasso_loo","rpe",0.343894353900142,0.0114126182824802,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,50,3,"clean_aligned_n200_p50_snr3","p","lasso","rpe",0.215378423233938,0.00282643598486933,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,50,3,"clean_aligned_n200_p50_snr3","p","adalasso_uni","rpe",0.19511612686605,0.00372205239192228,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,50,3,"clean_aligned_n200_p50_snr3","p","adalasso_lasso","rpe",0.110857442654605,0.00220285587969037,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,2000,3,"clean_aligned_n200_p2000_snr3","p","suni2D","rpe",2.10975644716983,0.0250980786062238,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,2000,3,"clean_aligned_n200_p2000_snr3","p","uniLasso","rpe",2.32391507839824,0.025071645716774,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,2000,3,"clean_aligned_n200_p2000_snr3","p","uniLasso_loo","rpe",2.10090678072859,0.0252719908216533,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,2000,3,"clean_aligned_n200_p2000_snr3","p","lasso","rpe",1.88479566274244,0.0232623968030702,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,2000,3,"clean_aligned_n200_p2000_snr3","p","adalasso_uni","rpe",2.10896449144956,0.0251523808720528,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,2000,3,"clean_aligned_n200_p2000_snr3","p","adalasso_lasso","rpe",1.36681549299113,0.0397807805619628,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","snr","suni2D","rpe",0.213579013424573,0.0024074953256503,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","snr","uniLasso","rpe",0.594238720052025,0.011469453525745,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","snr","uniLasso_loo","rpe",0.221125828465546,0.00166608086096167,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","snr","lasso","rpe",0.208853804041343,0.00189544772521946,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","snr","adalasso_uni","rpe",0.213427413504705,0.00239605396210576,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","snr","adalasso_lasso","rpe",0.2016605598553,0.00138481474455179,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","snr","suni2D","rpe",0.784031066413551,0.0418681243547745,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","snr","uniLasso","rpe",0.829725669073326,0.0438722832705088,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","snr","uniLasso_loo","rpe",1.68418624531861,0.0495862130474596,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","snr","lasso","rpe",0.828562118375099,0.0101074401215779,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","snr","adalasso_uni","rpe",0.787306718190106,0.0433489272956705,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","snr","adalasso_lasso","rpe",0.0918603350123092,0.00186599357137812,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",75,500,3,"clean_conflict_n75_p500_snr3","n","suni2D","rel_sse",0.675043973519699,0.00546589988934518,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",75,500,3,"clean_conflict_n75_p500_snr3","n","uniLasso","rel_sse",0.808358570541925,0.00773039138033512,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",75,500,3,"clean_conflict_n75_p500_snr3","n","uniLasso_loo","rel_sse",0.665956491189629,0.00551263275507224,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",75,500,3,"clean_conflict_n75_p500_snr3","n","lasso","rel_sse",0.686887801216798,0.00430125007590924,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",75,500,3,"clean_conflict_n75_p500_snr3","n","adalasso_uni","rel_sse",0.671574309224444,0.00530169673171052,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",75,500,3,"clean_conflict_n75_p500_snr3","n","adalasso_lasso","rel_sse",0.75901487784514,0.00595572410094727,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",800,500,3,"clean_conflict_n800_p500_snr3","n","suni2D","rel_sse",0.0229345737023061,0.000417703779635227,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",800,500,3,"clean_conflict_n800_p500_snr3","n","uniLasso","rel_sse",0.332981858393434,0.000930249933023163,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",800,500,3,"clean_conflict_n800_p500_snr3","n","uniLasso_loo","rel_sse",0.315230172892652,0.000466538254337658,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",800,500,3,"clean_conflict_n800_p500_snr3","n","lasso","rel_sse",0.0593415457154957,0.000660057209022535,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",800,500,3,"clean_conflict_n800_p500_snr3","n","adalasso_uni","rel_sse",0.0228269829539476,0.000413940731793998,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",800,500,3,"clean_conflict_n800_p500_snr3","n","adalasso_lasso","rel_sse",0.0133209655216828,0.000271071893723757,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","p","suni2D","rel_sse",0.0767580576542618,0.00161912590091235,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","p","uniLasso","rel_sse",0.355715948974342,0.0018324447543168,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","p","uniLasso_loo","rel_sse",0.354530581939892,0.00154589595282146,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","p","lasso","rel_sse",0.0953956959997471,0.00157705464194877,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","p","adalasso_uni","rel_sse",0.0763914744061436,0.00163464892324093,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","p","adalasso_lasso","rel_sse",0.064090137896436,0.00156503899019934,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,2000,3,"clean_conflict_n200_p2000_snr3","p","suni2D","rel_sse",0.401963904051293,0.00313313976612854,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,2000,3,"clean_conflict_n200_p2000_snr3","p","uniLasso","rel_sse",0.660922154572943,0.00682311283756529,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,2000,3,"clean_conflict_n200_p2000_snr3","p","uniLasso_loo","rel_sse",0.430839295463728,0.00249688980307581,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,2000,3,"clean_conflict_n200_p2000_snr3","p","lasso","rel_sse",0.472635239346474,0.00261863697934866,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,2000,3,"clean_conflict_n200_p2000_snr3","p","adalasso_uni","rel_sse",0.40166397732626,0.00315430984688365,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,2000,3,"clean_conflict_n200_p2000_snr3","p","adalasso_lasso","rel_sse",0.430014657994016,0.00411962147930738,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","snr","suni2D","rel_sse",1.04335300342651,0.0200838595378823,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","snr","uniLasso","rel_sse",2.70857767584796,0.0600629162520371,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","snr","uniLasso_loo","rel_sse",1.01875355661176,0.00902525967323832,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","snr","lasso","rel_sse",0.989708435157463,0.0119619564636325,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","snr","adalasso_uni","rel_sse",1.01491864766132,0.0123839851453943,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","snr","adalasso_lasso","rel_sse",1.05587336356934,0.0100964838457711,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","snr","suni2D","rel_sse",0.0368081966982714,0.00196230863915282,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","snr","uniLasso","rel_sse",0.361665745178338,0.00184870929177034,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","snr","uniLasso_loo","rel_sse",0.329536569842696,0.000866979577849301,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","snr","lasso","rel_sse",0.0436625649700509,0.000601101971005935,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","snr","adalasso_uni","rel_sse",0.0365176804996653,0.00195829585606826,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","snr","adalasso_lasso","rel_sse",0.00627283754406012,0.00014094622712014,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",75,500,3,"clean_conflict_n75_p500_snr3","n","suni2D","rpe",1.41558699056444,0.0185921837755,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",75,500,3,"clean_conflict_n75_p500_snr3","n","uniLasso","rpe",1.84617410653855,0.0257913305499867,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",75,500,3,"clean_conflict_n75_p500_snr3","n","uniLasso_loo","rpe",1.36287816256399,0.0176452482847655,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",75,500,3,"clean_conflict_n75_p500_snr3","n","lasso","rpe",1.48809152510394,0.0148888164653665,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",75,500,3,"clean_conflict_n75_p500_snr3","n","adalasso_uni","rpe",1.40560137314987,0.0181360074639893,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",75,500,3,"clean_conflict_n75_p500_snr3","n","adalasso_lasso","rpe",1.56255943412371,0.0204777205731556,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",800,500,3,"clean_conflict_n800_p500_snr3","n","suni2D","rpe",0.043461607002512,0.000744788069637046,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",800,500,3,"clean_conflict_n800_p500_snr3","n","uniLasso","rpe",0.542581162619552,0.00220739845252436,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",800,500,3,"clean_conflict_n800_p500_snr3","n","uniLasso_loo","rpe",0.4972417158715,0.000599172657360605,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",800,500,3,"clean_conflict_n800_p500_snr3","n","lasso","rpe",0.111668650605914,0.00108744796066312,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",800,500,3,"clean_conflict_n800_p500_snr3","n","adalasso_uni","rpe",0.0432571860025775,0.000738848719690163,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",800,500,3,"clean_conflict_n800_p500_snr3","n","adalasso_lasso","rpe",0.0265905587384108,0.000522300046335621,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","p","suni2D","rpe",0.161711849039745,0.0031849728747613,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","p","uniLasso","rpe",0.592874747925963,0.00323968645758857,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","p","uniLasso_loo","rpe",0.576248820727008,0.00230461719184251,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","p","lasso","rpe",0.20250151199012,0.0028463443500123,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","p","adalasso_uni","rpe",0.160691817238452,0.003248308513937,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,50,3,"clean_conflict_n200_p50_snr3","p","adalasso_lasso","rpe",0.13168846357785,0.00289529147946166,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,2000,3,"clean_conflict_n200_p2000_snr3","p","suni2D","rpe",0.686731773012222,0.00588076125983363,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,2000,3,"clean_conflict_n200_p2000_snr3","p","uniLasso","rpe",1.41583780537188,0.0206851148962108,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,2000,3,"clean_conflict_n200_p2000_snr3","p","uniLasso_loo","rpe",0.739519097315384,0.00617076752292223,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,2000,3,"clean_conflict_n200_p2000_snr3","p","lasso","rpe",0.860581852906187,0.0062899539715317,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,2000,3,"clean_conflict_n200_p2000_snr3","p","adalasso_uni","rpe",0.686391584322192,0.00589890766245127,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,2000,3,"clean_conflict_n200_p2000_snr3","p","adalasso_lasso","rpe",0.717948164646983,0.00791217202655474,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","snr","suni2D","rpe",0.176095647886893,0.0038195018332006,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","snr","uniLasso","rpe",0.47335582711265,0.0113466040454717,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","snr","uniLasso_loo","rpe",0.165613645298471,0.00187000665281178,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","snr","lasso","rpe",0.168592648010975,0.00229303937481966,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","snr","adalasso_uni","rpe",0.170751223748861,0.00238959242765757,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","snr","adalasso_lasso","rpe",0.181507737231971,0.001881050881822,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","snr","suni2D","rpe",0.540354861019632,0.0273832584852057,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","snr","uniLasso","rpe",4.72421273582197,0.0350930067864018,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","snr","uniLasso_loo","rpe",4.20268289051842,0.0108381266911815,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","snr","lasso","rpe",0.673449147894189,0.00879853957814068,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","snr","adalasso_uni","rpe",0.537118972209429,0.0273546442638958,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","snr","adalasso_lasso","rpe",0.100062327741127,0.00207587299804633,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",75,500,3,"correlated_positive_n75_p500_snr3","n","suni2D","rel_sse",0.686106187975415,0.0113065541639822,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",75,500,3,"correlated_positive_n75_p500_snr3","n","uniLasso","rel_sse",0.843494247333415,0.0158023914042274,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",75,500,3,"correlated_positive_n75_p500_snr3","n","uniLasso_loo","rel_sse",0.681480263697454,0.00933877939344098,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",75,500,3,"correlated_positive_n75_p500_snr3","n","lasso","rel_sse",0.675289683519309,0.00971164799833716,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",75,500,3,"correlated_positive_n75_p500_snr3","n","adalasso_uni","rel_sse",0.65867180486379,0.00969110156142064,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",75,500,3,"correlated_positive_n75_p500_snr3","n","adalasso_lasso","rel_sse",0.95863215933618,0.0122784484591188,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",800,500,3,"correlated_positive_n800_p500_snr3","n","suni2D","rel_sse",0.0356400260674582,0.000605756744430971,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",800,500,3,"correlated_positive_n800_p500_snr3","n","uniLasso","rel_sse",0.0456925108416276,0.00103514285980166,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",800,500,3,"correlated_positive_n800_p500_snr3","n","uniLasso_loo","rel_sse",0.0350686290364196,0.000595899722188206,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",800,500,3,"correlated_positive_n800_p500_snr3","n","lasso","rel_sse",0.0468207562001897,0.000649127484475348,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",800,500,3,"correlated_positive_n800_p500_snr3","n","adalasso_uni","rel_sse",0.035552974075505,0.000608723716390733,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",800,500,3,"correlated_positive_n800_p500_snr3","n","adalasso_lasso","rel_sse",0.0296948322519967,0.000611618852800512,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,50,3,"correlated_positive_n200_p50_snr3","p","suni2D","rel_sse",0.174249211055022,0.0030844118626488,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,50,3,"correlated_positive_n200_p50_snr3","p","uniLasso","rel_sse",0.168613184071721,0.00283394542129752,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,50,3,"correlated_positive_n200_p50_snr3","p","uniLasso_loo","rel_sse",0.164262662780678,0.00271841243607241,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,50,3,"correlated_positive_n200_p50_snr3","p","lasso","rel_sse",0.181679841336465,0.0031237121385017,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,50,3,"correlated_positive_n200_p50_snr3","p","adalasso_uni","rel_sse",0.173571910821752,0.00305742417125984,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,50,3,"correlated_positive_n200_p50_snr3","p","adalasso_lasso","rel_sse",0.206860689377274,0.00429535612537948,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,2000,3,"correlated_positive_n200_p2000_snr3","p","suni2D","rel_sse",0.207425928133962,0.0031873214554662,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,2000,3,"correlated_positive_n200_p2000_snr3","p","uniLasso","rel_sse",0.373532313512364,0.00907254053851393,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,2000,3,"correlated_positive_n200_p2000_snr3","p","uniLasso_loo","rel_sse",0.223925792988298,0.00370750094939915,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,2000,3,"correlated_positive_n200_p2000_snr3","p","lasso","rel_sse",0.257183041071459,0.00356970897035896,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,2000,3,"correlated_positive_n200_p2000_snr3","p","adalasso_uni","rel_sse",0.206861587341961,0.00314015903490388,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,2000,3,"correlated_positive_n200_p2000_snr3","p","adalasso_lasso","rel_sse",0.304282668529039,0.00543719272510566,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","snr","suni2D","rel_sse",1.42534208295768,0.0462437326771093,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","snr","uniLasso","rel_sse",4.049993806848,0.145562707220188,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","snr","uniLasso_loo","rel_sse",1.36471155240764,0.0195202718441647,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","snr","lasso","rel_sse",1.25196308664595,0.0270095027181206,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","snr","adalasso_uni","rel_sse",1.3874473411433,0.0289851771035024,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","snr","adalasso_lasso","rel_sse",1.55508144763431,0.0314888444367649,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","snr","suni2D","rel_sse",0.0208101285613418,0.000372350712260266,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","snr","uniLasso","rel_sse",0.0220985647210896,0.000428792579187607,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","snr","uniLasso_loo","rel_sse",0.0193617373068421,0.000344670527159158,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","snr","lasso","rel_sse",0.0278612520064153,0.00040187007035743,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","snr","adalasso_uni","rel_sse",0.0205250582952525,0.000359595250637979,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","snr","adalasso_lasso","rel_sse",0.0145661271173527,0.000310150804737603,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",75,500,3,"correlated_positive_n75_p500_snr3","n","suni2D","rpe",0.775516748124134,0.0159655843421284,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",75,500,3,"correlated_positive_n75_p500_snr3","n","uniLasso","rpe",0.97024887501217,0.0222245485934999,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",75,500,3,"correlated_positive_n75_p500_snr3","n","uniLasso_loo","rpe",0.690770788314236,0.0120232726134595,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",75,500,3,"correlated_positive_n75_p500_snr3","n","lasso","rpe",0.8560160605763,0.0130397692308075,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",75,500,3,"correlated_positive_n75_p500_snr3","n","adalasso_uni","rpe",0.734990245794238,0.013184012102709,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",75,500,3,"correlated_positive_n75_p500_snr3","n","adalasso_lasso","rpe",0.978635039362442,0.0165847373515025,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",800,500,3,"correlated_positive_n800_p500_snr3","n","suni2D","rpe",0.0286540172600014,0.00045152776909007,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",800,500,3,"correlated_positive_n800_p500_snr3","n","uniLasso","rpe",0.0407878312618802,0.0010597948283435,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",800,500,3,"correlated_positive_n800_p500_snr3","n","uniLasso_loo","rpe",0.0278969738512922,0.000446494373699048,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",800,500,3,"correlated_positive_n800_p500_snr3","n","lasso","rpe",0.0539371427252186,0.000632462528359872,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",800,500,3,"correlated_positive_n800_p500_snr3","n","adalasso_uni","rpe",0.0286226906081226,0.000448712601968129,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",800,500,3,"correlated_positive_n800_p500_snr3","n","adalasso_lasso","rpe",0.0250061966655335,0.000478880576729803,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,50,3,"correlated_positive_n200_p50_snr3","p","suni2D","rpe",0.131922357092914,0.00215121640463774,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,50,3,"correlated_positive_n200_p50_snr3","p","uniLasso","rpe",0.129032108856135,0.00202938017717535,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,50,3,"correlated_positive_n200_p50_snr3","p","uniLasso_loo","rpe",0.123981698275014,0.00193515006318034,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,50,3,"correlated_positive_n200_p50_snr3","p","lasso","rpe",0.147545438841188,0.00221187784987937,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,50,3,"correlated_positive_n200_p50_snr3","p","adalasso_uni","rpe",0.131407796950536,0.00213001635272309,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,50,3,"correlated_positive_n200_p50_snr3","p","adalasso_lasso","rpe",0.153519986814869,0.00293142203810307,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,2000,3,"correlated_positive_n200_p2000_snr3","p","suni2D","rpe",0.201670784842173,0.00339697646529265,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,2000,3,"correlated_positive_n200_p2000_snr3","p","uniLasso","rpe",0.441513276059885,0.0132307913678357,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,2000,3,"correlated_positive_n200_p2000_snr3","p","uniLasso_loo","rpe",0.20211610499678,0.00367697116144231,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,2000,3,"correlated_positive_n200_p2000_snr3","p","lasso","rpe",0.332183103531897,0.00433543057410063,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,2000,3,"correlated_positive_n200_p2000_snr3","p","adalasso_uni","rpe",0.200790176302968,0.00326983406080465,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,2000,3,"correlated_positive_n200_p2000_snr3","p","adalasso_lasso","rpe",0.257425986209071,0.00510104544098244,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","snr","suni2D","rpe",0.140203659951273,0.00308221650408111,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","snr","uniLasso","rpe",0.29173571885508,0.00888262149024972,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","snr","uniLasso_loo","rpe",0.126947548310918,0.00169029786048894,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","snr","lasso","rpe",0.1355969997401,0.00197216140968385,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","snr","adalasso_uni","rpe",0.13785329016787,0.0022424633418481,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","snr","adalasso_lasso","rpe",0.160500520885049,0.00186300632024156,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","snr","suni2D","rpe",0.139309049514483,0.00255816039037167,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","snr","uniLasso","rpe",0.151742808775964,0.00328472019016855,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","snr","uniLasso_loo","rpe",0.129033209795131,0.0023808532821549,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","snr","lasso","rpe",0.251769260416827,0.00329115437515319,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","snr","adalasso_uni","rpe",0.137102638470851,0.00240583414291902,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","snr","adalasso_lasso","rpe",0.0975287339027746,0.00200622787560396,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",75,500,3,"correlated_aligned_n75_p500_snr3","n","suni2D","rel_sse",0.948423749356978,0.00463591898464452,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",75,500,3,"correlated_aligned_n75_p500_snr3","n","uniLasso","rel_sse",0.918144631002213,0.00670967338638499,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",75,500,3,"correlated_aligned_n75_p500_snr3","n","uniLasso_loo","rel_sse",0.951520938610751,0.00367089828343346,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",75,500,3,"correlated_aligned_n75_p500_snr3","n","lasso","rel_sse",0.931170358168228,0.00457867785944016,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",75,500,3,"correlated_aligned_n75_p500_snr3","n","adalasso_uni","rel_sse",0.950978944497306,0.00435056178861035,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",75,500,3,"correlated_aligned_n75_p500_snr3","n","adalasso_lasso","rel_sse",0.96954499058052,0.00359365078756,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",800,500,3,"correlated_aligned_n800_p500_snr3","n","suni2D","rel_sse",0.0128773966746638,0.000193565534257463,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",800,500,3,"correlated_aligned_n800_p500_snr3","n","uniLasso","rel_sse",0.0130872815261065,0.000211885425999085,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",800,500,3,"correlated_aligned_n800_p500_snr3","n","uniLasso_loo","rel_sse",0.00803162945937922,0.000135951819591482,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",800,500,3,"correlated_aligned_n800_p500_snr3","n","lasso","rel_sse",0.0292112192011757,0.000304569816482766,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",800,500,3,"correlated_aligned_n800_p500_snr3","n","adalasso_uni","rel_sse",0.0128548686694218,0.000193013624755439,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",800,500,3,"correlated_aligned_n800_p500_snr3","n","adalasso_lasso","rel_sse",0.00587164870837682,0.000116488946710947,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,50,3,"correlated_aligned_n200_p50_snr3","p","suni2D","rel_sse",0.0480825575783462,0.00127516795263257,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,50,3,"correlated_aligned_n200_p50_snr3","p","uniLasso","rel_sse",0.0480653122161041,0.00159984468553671,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,50,3,"correlated_aligned_n200_p50_snr3","p","uniLasso_loo","rel_sse",0.091055529486809,0.00317946017909172,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,50,3,"correlated_aligned_n200_p50_snr3","p","lasso","rel_sse",0.0543012290823396,0.000836662563182759,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,50,3,"correlated_aligned_n200_p50_snr3","p","adalasso_uni","rel_sse",0.0495247689123768,0.00129679176696161,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,50,3,"correlated_aligned_n200_p50_snr3","p","adalasso_lasso","rel_sse",0.0301815780292442,0.00068146793882454,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,2000,3,"correlated_aligned_n200_p2000_snr3","p","suni2D","rel_sse",0.502037141232586,0.00888174678541781,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,2000,3,"correlated_aligned_n200_p2000_snr3","p","uniLasso","rel_sse",0.480332638460458,0.00709920031945405,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,2000,3,"correlated_aligned_n200_p2000_snr3","p","uniLasso_loo","rel_sse",0.503967172603554,0.00892908951951258,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,2000,3,"correlated_aligned_n200_p2000_snr3","p","lasso","rel_sse",0.43726860427435,0.00694348831047389,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,2000,3,"correlated_aligned_n200_p2000_snr3","p","adalasso_uni","rel_sse",0.501716839850503,0.00893171149742499,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,2000,3,"correlated_aligned_n200_p2000_snr3","p","adalasso_lasso","rel_sse",0.262750115895948,0.0108461847971095,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","snr","suni2D","rel_sse",1.02688070389899,0.00706701810386531,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","snr","uniLasso","rel_sse",1.74135985120048,0.0409247390726783,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","snr","uniLasso_loo","rel_sse",1.02169531994162,0.0036068622446897,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","snr","lasso","rel_sse",1.00800803690731,0.00380693185716226,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","snr","adalasso_uni","rel_sse",1.01853033536328,0.00401008261017129,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","snr","adalasso_lasso","rel_sse",1.0184540834354,0.00521336054148485,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","snr","suni2D","rel_sse",0.0193765640744513,0.00115125519448411,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","snr","uniLasso","rel_sse",0.0222433199403811,0.00182769651472023,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","snr","uniLasso_loo","rel_sse",0.0662883322937179,0.00174840192015979,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","snr","lasso","rel_sse",0.0211732400235032,0.000277589243321327,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","snr","adalasso_uni","rel_sse",0.019607804090912,0.00117849764370843,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","snr","adalasso_lasso","rel_sse",0.00293894907729066,6.14033284418482e-05,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",75,500,3,"correlated_aligned_n75_p500_snr3","n","suni2D","rpe",3.21988333472195,0.0204422257708696,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",75,500,3,"correlated_aligned_n75_p500_snr3","n","uniLasso","rpe",3.66123987291162,0.0311021030219834,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",75,500,3,"correlated_aligned_n75_p500_snr3","n","uniLasso_loo","rpe",3.14992360627327,0.0153717089452455,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",75,500,3,"correlated_aligned_n75_p500_snr3","n","lasso","rpe",3.08095274745699,0.0163733985758609,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",75,500,3,"correlated_aligned_n75_p500_snr3","n","adalasso_uni","rpe",3.18822095354072,0.017943065790374,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",75,500,3,"correlated_aligned_n75_p500_snr3","n","adalasso_lasso","rpe",3.0976580878484,0.0158540181188154,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",800,500,3,"correlated_aligned_n800_p500_snr3","n","suni2D","rpe",0.0508026721118248,0.000713800826070238,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",800,500,3,"correlated_aligned_n800_p500_snr3","n","uniLasso","rpe",0.0601012527204314,0.00104104399754895,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",800,500,3,"correlated_aligned_n800_p500_snr3","n","uniLasso_loo","rpe",0.0359393775498841,0.000559169371767149,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",800,500,3,"correlated_aligned_n800_p500_snr3","n","lasso","rpe",0.110794108133265,0.00101395437521615,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",800,500,3,"correlated_aligned_n800_p500_snr3","n","adalasso_uni","rpe",0.0506280201164448,0.000713837089651137,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",800,500,3,"correlated_aligned_n800_p500_snr3","n","adalasso_lasso","rpe",0.0236055444892391,0.000453325028195026,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,50,3,"correlated_aligned_n200_p50_snr3","p","suni2D","rpe",0.179303885848744,0.00428312968205729,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,50,3,"correlated_aligned_n200_p50_snr3","p","uniLasso","rpe",0.182729571518182,0.00559110674511679,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,50,3,"correlated_aligned_n200_p50_snr3","p","uniLasso_loo","rpe",0.341768949586665,0.0114226616807674,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,50,3,"correlated_aligned_n200_p50_snr3","p","lasso","rpe",0.192701810632478,0.00276263603103464,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,50,3,"correlated_aligned_n200_p50_snr3","p","adalasso_uni","rpe",0.181890641025212,0.00435636477300984,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,50,3,"correlated_aligned_n200_p50_snr3","p","adalasso_lasso","rpe",0.11336935040853,0.00231239795573799,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,2000,3,"correlated_aligned_n200_p2000_snr3","p","suni2D","rpe",1.82309913926291,0.0266246557591217,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,2000,3,"correlated_aligned_n200_p2000_snr3","p","uniLasso","rpe",1.93427579468823,0.0276092923825534,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,2000,3,"correlated_aligned_n200_p2000_snr3","p","uniLasso_loo","rpe",1.86481049043467,0.0268956602434024,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,2000,3,"correlated_aligned_n200_p2000_snr3","p","lasso","rpe",1.56785320929939,0.021276148202414,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,2000,3,"correlated_aligned_n200_p2000_snr3","p","adalasso_uni","rpe",1.81667234342979,0.026588548607832,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,2000,3,"correlated_aligned_n200_p2000_snr3","p","adalasso_lasso","rpe",0.886335491331955,0.0335805906000056,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","snr","suni2D","rpe",0.211739435465709,0.00252706809822673,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","snr","uniLasso","rpe",0.504787592675892,0.0117857606294756,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","snr","uniLasso_loo","rpe",0.214662586957397,0.00151581508393265,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","snr","lasso","rpe",0.206391273079273,0.00171717697683753,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","snr","adalasso_uni","rpe",0.209054580737417,0.00179344014777145,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","snr","adalasso_lasso","rpe",0.204299792488375,0.0021470493179584,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","snr","suni2D","rpe",0.614643875365828,0.0325023303081272,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","snr","uniLasso","rpe",0.696003645187002,0.0527447654920595,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","snr","uniLasso_loo","rpe",1.86144787283356,0.0520208848688327,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","snr","lasso","rpe",0.652113876625645,0.00806047305249477,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","snr","adalasso_uni","rpe",0.614299632856709,0.0331251063163975,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","snr","adalasso_lasso","rpe",0.0934248720470186,0.00185334990653852,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",75,500,3,"correlated_conflict_n75_p500_snr3","n","suni2D","rel_sse",0.707225058077273,0.00677339136994905,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",75,500,3,"correlated_conflict_n75_p500_snr3","n","uniLasso","rel_sse",0.799813179753682,0.00897230247978747,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",75,500,3,"correlated_conflict_n75_p500_snr3","n","uniLasso_loo","rel_sse",0.681527595603789,0.0052774257550386,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",75,500,3,"correlated_conflict_n75_p500_snr3","n","lasso","rel_sse",0.708517968826311,0.00521552557523367,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",75,500,3,"correlated_conflict_n75_p500_snr3","n","adalasso_uni","rel_sse",0.694834451287531,0.00573028811550908,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",75,500,3,"correlated_conflict_n75_p500_snr3","n","adalasso_lasso","rel_sse",0.779324398853916,0.00659572422369864,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",800,500,3,"correlated_conflict_n800_p500_snr3","n","suni2D","rel_sse",0.0256176615125354,0.000388201389286843,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",800,500,3,"correlated_conflict_n800_p500_snr3","n","uniLasso","rel_sse",0.325439869892051,0.000756340574869286,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",800,500,3,"correlated_conflict_n800_p500_snr3","n","uniLasso_loo","rel_sse",0.315840784128206,0.000436187402443728,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",800,500,3,"correlated_conflict_n800_p500_snr3","n","lasso","rel_sse",0.0511484829061788,0.000566665259665793,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",800,500,3,"correlated_conflict_n800_p500_snr3","n","adalasso_uni","rel_sse",0.0255094942206107,0.00038149016203875,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",800,500,3,"correlated_conflict_n800_p500_snr3","n","adalasso_lasso","rel_sse",0.0129095927616317,0.000255044115289758,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,50,3,"correlated_conflict_n200_p50_snr3","p","suni2D","rel_sse",0.113089121360246,0.00217460780370166,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,50,3,"correlated_conflict_n200_p50_snr3","p","uniLasso","rel_sse",0.367327439617303,0.00219238959173926,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,50,3,"correlated_conflict_n200_p50_snr3","p","uniLasso_loo","rel_sse",0.368742557669289,0.00170629376351675,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,50,3,"correlated_conflict_n200_p50_snr3","p","lasso","rel_sse",0.103523743821491,0.00164488165541392,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,50,3,"correlated_conflict_n200_p50_snr3","p","adalasso_uni","rel_sse",0.112246722266375,0.00218200093223294,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,50,3,"correlated_conflict_n200_p50_snr3","p","adalasso_lasso","rel_sse",0.0715015642289754,0.00166796990685813,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,2000,3,"correlated_conflict_n200_p2000_snr3","p","suni2D","rel_sse",0.396646087577658,0.00367682814227542,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,2000,3,"correlated_conflict_n200_p2000_snr3","p","uniLasso","rel_sse",0.571388232733709,0.00638282373275896,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,2000,3,"correlated_conflict_n200_p2000_snr3","p","uniLasso_loo","rel_sse",0.433391562777906,0.00218035057015155,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,2000,3,"correlated_conflict_n200_p2000_snr3","p","lasso","rel_sse",0.469099832854465,0.00291227905350482,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,2000,3,"correlated_conflict_n200_p2000_snr3","p","adalasso_uni","rel_sse",0.395808062111489,0.00367576872227185,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,2000,3,"correlated_conflict_n200_p2000_snr3","p","adalasso_lasso","rel_sse",0.425524324882898,0.00440735407611719,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","snr","suni2D","rel_sse",1.03092973575842,0.0147826550357174,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","snr","uniLasso","rel_sse",2.19279485099082,0.0701747328086973,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","snr","uniLasso_loo","rel_sse",0.997835039012075,0.00764398429055173,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","snr","lasso","rel_sse",0.995706432671988,0.0130054397547401,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","snr","adalasso_uni","rel_sse",1.02819173095593,0.0138538428915008,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","snr","adalasso_lasso","rel_sse",1.07069194306525,0.0102577245883234,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","snr","suni2D","rel_sse",0.0329440631131492,0.00161058347229282,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","snr","uniLasso","rel_sse",0.34804220589818,0.00136063278391422,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","snr","uniLasso_loo","rel_sse",0.330308714032608,0.000896172892247083,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","snr","lasso","rel_sse",0.036064486701653,0.000482899142676627,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","snr","adalasso_uni","rel_sse",0.0326222712804891,0.00159704998589866,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","snr","adalasso_lasso","rel_sse",0.00640537190465522,0.000129139701339821,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",75,500,3,"correlated_conflict_n75_p500_snr3","n","suni2D","rpe",1.45121506542889,0.0209971771450728,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",75,500,3,"correlated_conflict_n75_p500_snr3","n","uniLasso","rpe",1.72630510230812,0.0274548550377427,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",75,500,3,"correlated_conflict_n75_p500_snr3","n","uniLasso_loo","rpe",1.3492568070608,0.0161330134570523,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",75,500,3,"correlated_conflict_n75_p500_snr3","n","lasso","rpe",1.49131218854984,0.016541202372465,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",75,500,3,"correlated_conflict_n75_p500_snr3","n","adalasso_uni","rpe",1.41509869978926,0.0180936076756892,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",75,500,3,"correlated_conflict_n75_p500_snr3","n","adalasso_lasso","rpe",1.57267269892151,0.0210371011972476,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",800,500,3,"correlated_conflict_n800_p500_snr3","n","suni2D","rpe",0.0467721749156794,0.000678355281099804,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",800,500,3,"correlated_conflict_n800_p500_snr3","n","uniLasso","rpe",0.523455964449702,0.00176535013109302,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",800,500,3,"correlated_conflict_n800_p500_snr3","n","uniLasso_loo","rpe",0.496189981376468,0.000531553524287196,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",800,500,3,"correlated_conflict_n800_p500_snr3","n","lasso","rpe",0.0992803148188601,0.000962629020292276,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",800,500,3,"correlated_conflict_n800_p500_snr3","n","adalasso_uni","rpe",0.0465571860788214,0.00066618033456168,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",800,500,3,"correlated_conflict_n800_p500_snr3","n","adalasso_lasso","rpe",0.0257698770305126,0.000476455132954869,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,50,3,"correlated_conflict_n200_p50_snr3","p","suni2D","rpe",0.198745085793304,0.00354797196192277,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,50,3,"correlated_conflict_n200_p50_snr3","p","uniLasso","rpe",0.596854630498239,0.00349489815725419,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,50,3,"correlated_conflict_n200_p50_snr3","p","uniLasso_loo","rpe",0.595440915017585,0.00256960998153299,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,50,3,"correlated_conflict_n200_p50_snr3","p","lasso","rpe",0.185863204752955,0.0027208826113573,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,50,3,"correlated_conflict_n200_p50_snr3","p","adalasso_uni","rpe",0.196914228705126,0.00355369618884485,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,50,3,"correlated_conflict_n200_p50_snr3","p","adalasso_lasso","rpe",0.132656507933636,0.00277160766645625,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,2000,3,"correlated_conflict_n200_p2000_snr3","p","suni2D","rpe",0.686378231565435,0.00637116724827412,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,2000,3,"correlated_conflict_n200_p2000_snr3","p","uniLasso","rpe",1.14799681056133,0.0193242005986888,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,2000,3,"correlated_conflict_n200_p2000_snr3","p","uniLasso_loo","rpe",0.73203423893984,0.00512908096095954,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,2000,3,"correlated_conflict_n200_p2000_snr3","p","lasso","rpe",0.858287789465792,0.00640628810043489,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,2000,3,"correlated_conflict_n200_p2000_snr3","p","adalasso_uni","rpe",0.685482473308519,0.00637203924323979,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,2000,3,"correlated_conflict_n200_p2000_snr3","p","adalasso_lasso","rpe",0.711113833022571,0.0079444078672415,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","snr","suni2D","rpe",0.167890801695979,0.00276839162253725,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","snr","uniLasso","rpe",0.354472421786124,0.0106108932003407,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","snr","uniLasso_loo","rpe",0.156094392496336,0.00166056622403891,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","snr","lasso","rpe",0.16301105936696,0.00227683180070948,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","snr","adalasso_uni","rpe",0.167363756580597,0.00264075287973453,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","snr","adalasso_lasso","rpe",0.178762728995437,0.00182139109606839,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","snr","suni2D","rpe",0.482972248663219,0.0221071271423417,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","snr","uniLasso","rpe",4.47161142128134,0.0247280217449841,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","snr","uniLasso_loo","rpe",4.19895317248526,0.00990700433856903,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","snr","lasso","rpe",0.566061166528402,0.00711311685136827,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","snr","adalasso_uni","rpe",0.478011046565185,0.0218675406488083,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","snr","adalasso_lasso","rpe",0.101443456874891,0.00195199769368784,500

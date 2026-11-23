@@ -1,0 +1,15 @@
+"id","sweep","value"
+"dense_a30_c1_m1_n300_p1000_snr100","snr",100
+"dense_a30_c1_m1_n300_p1000_snr1000","snr",1000
+"dense_a30_c1_m1_n300_p1000_snr10000","snr",10000
+"dense_a30_c1_m1_n150_p1000_snr10000","n",150
+"dense_a30_c1_m1_n300_p1000_snr10000","n",300
+"dense_a30_c1_m1_n600_p1000_snr10000","n",600
+"dense_a30_c1_m1_n300_p200_snr10000","p",200
+"dense_a30_c1_m1_n300_p500_snr10000","p",500
+"dense_a30_c1_m1_n300_p1000_snr10000","p",1000
+"dense_a30_c1_m1_n300_p2000_snr10000","p",2000
+"dense_a10_c1_m1_n300_p1000_snr10000","support",10
+"dense_a30_c1_m1_n300_p1000_snr10000","support",30
+"dense_a60_c1_m1_n300_p1000_snr10000","support",60
+"dense_a100_c1_m1_n300_p1000_snr10000","support",100

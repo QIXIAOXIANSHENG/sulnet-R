@@ -1,0 +1,163 @@
+"scenario","label","covariance","pattern","n","p","snr","id","diagnostic","mean","se","n_reps"
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","conflict_sign",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","neg",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.1875,"clean_positive_n200_p500_snr0p1875","tpr",0.386833333333333,0.00891103446816405,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.375,"clean_positive_n200_p500_snr0p375","conflict_sign",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.375,"clean_positive_n200_p500_snr0p375","neg",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.375,"clean_positive_n200_p500_snr0p375","tpr",0.632,0.00637354949421429,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.75,"clean_positive_n200_p500_snr0p75","conflict_sign",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.75,"clean_positive_n200_p500_snr0p75","neg",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,0.75,"clean_positive_n200_p500_snr0p75","tpr",0.832166666666667,0.00446073819668984,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,1,"clean_positive_n200_p500_snr1","conflict_sign",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,1,"clean_positive_n200_p500_snr1","neg",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,1,"clean_positive_n200_p500_snr1","tpr",0.893833333333333,0.00374340509683277,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,1.5,"clean_positive_n200_p500_snr1p5","conflict_sign",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,1.5,"clean_positive_n200_p500_snr1p5","neg",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,1.5,"clean_positive_n200_p500_snr1p5","tpr",0.954666666666667,0.00253033257570326,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,3,"clean_positive_n200_p500_snr3","conflict_sign",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,3,"clean_positive_n200_p500_snr3","neg",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,3,"clean_positive_n200_p500_snr3","tpr",0.996833333333333,0.000713259911691014,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,6,"clean_positive_n200_p500_snr6","conflict_sign",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,6,"clean_positive_n200_p500_snr6","neg",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,6,"clean_positive_n200_p500_snr6","tpr",0.999833333333333,0.000166666666666667,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,12,"clean_positive_n200_p500_snr12","conflict_sign",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,12,"clean_positive_n200_p500_snr12","neg",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,12,"clean_positive_n200_p500_snr12","tpr",1,0,500
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","conflict_sign",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","neg",NA,NA,0
+"clean_positive","clean blocks: all positive","clean","positive",200,500,24,"clean_positive_n200_p500_snr24","tpr",1,0,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","conflict_sign",NA,NA,0
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","neg",0.066,0.00592756694416291,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.1875,"clean_aligned_n200_p500_snr0p1875","tpr",0.0706666666666667,0.00498954596287167,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.375,"clean_aligned_n200_p500_snr0p375","conflict_sign",NA,NA,0
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.375,"clean_aligned_n200_p500_snr0p375","neg",0.172666666666667,0.0103670770183858,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.375,"clean_aligned_n200_p500_snr0p375","tpr",0.178833333333333,0.00931634045696761,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.75,"clean_aligned_n200_p500_snr0p75","conflict_sign",NA,NA,0
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.75,"clean_aligned_n200_p500_snr0p75","neg",0.531666666666667,0.0147605771623341,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,0.75,"clean_aligned_n200_p500_snr0p75","tpr",0.534,0.0139610585431271,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,1,"clean_aligned_n200_p500_snr1","conflict_sign",NA,NA,0
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,1,"clean_aligned_n200_p500_snr1","neg",0.714,0.0138045974805852,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,1,"clean_aligned_n200_p500_snr1","tpr",0.721833333333333,0.0130235792361828,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,1.5,"clean_aligned_n200_p500_snr1p5","conflict_sign",NA,NA,0
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,1.5,"clean_aligned_n200_p500_snr1p5","neg",0.923,0.00765457499604475,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,1.5,"clean_aligned_n200_p500_snr1p5","tpr",0.927333333333333,0.00700662917324797,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,3,"clean_aligned_n200_p500_snr3","conflict_sign",NA,NA,0
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,3,"clean_aligned_n200_p500_snr3","neg",0.998,0.000812395617877497,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,3,"clean_aligned_n200_p500_snr3","tpr",0.998833333333333,0.00043829948105423,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,6,"clean_aligned_n200_p500_snr6","conflict_sign",NA,NA,0
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,6,"clean_aligned_n200_p500_snr6","neg",1,0,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,6,"clean_aligned_n200_p500_snr6","tpr",1,0,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,12,"clean_aligned_n200_p500_snr12","conflict_sign",NA,NA,0
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,12,"clean_aligned_n200_p500_snr12","neg",1,0,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,12,"clean_aligned_n200_p500_snr12","tpr",1,0,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","conflict_sign",NA,NA,0
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","neg",1,0,500
+"clean_aligned","clean blocks: mixed signs, aligned","clean","aligned",200,500,24,"clean_aligned_n200_p500_snr24","tpr",1,0,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","conflict_sign",0.00266666666666667,0.00132931927505231,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","neg",0.00266666666666667,0.00132931927505231,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.1875,"clean_conflict_n200_p500_snr0p1875","tpr",0.275333333333333,0.00787799417689357,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.375,"clean_conflict_n200_p500_snr0p375","conflict_sign",0.01,0.0025455109346659,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.375,"clean_conflict_n200_p500_snr0p375","neg",0.01,0.0025455109346659,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.375,"clean_conflict_n200_p500_snr0p375","tpr",0.4835,0.00676324088725535,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.75,"clean_conflict_n200_p500_snr0p75","conflict_sign",0.0393333333333333,0.00566401368208717,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.75,"clean_conflict_n200_p500_snr0p75","neg",0.0393333333333333,0.00566401368208717,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,0.75,"clean_conflict_n200_p500_snr0p75","tpr",0.6535,0.0044720052543936,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,1,"clean_conflict_n200_p500_snr1","conflict_sign",0.0706666666666667,0.00753609292034801,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,1,"clean_conflict_n200_p500_snr1","neg",0.0706666666666667,0.00753609292034801,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,1,"clean_conflict_n200_p500_snr1","tpr",0.701833333333333,0.00392664734104096,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,1.5,"clean_conflict_n200_p500_snr1p5","conflict_sign",0.204666666666667,0.0128104207748037,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,1.5,"clean_conflict_n200_p500_snr1p5","neg",0.204666666666667,0.0128104207748037,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,1.5,"clean_conflict_n200_p500_snr1p5","tpr",0.775333333333333,0.00396836746346588,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,3,"clean_conflict_n200_p500_snr3","conflict_sign",0.642,0.0171734831561362,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,3,"clean_conflict_n200_p500_snr3","neg",0.642,0.0171734831561362,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,3,"clean_conflict_n200_p500_snr3","tpr",0.908333333333333,0.00436645274759406,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,6,"clean_conflict_n200_p500_snr6","conflict_sign",0.977333333333333,0.00524135789218757,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,6,"clean_conflict_n200_p500_snr6","neg",0.977333333333333,0.00524135789218757,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,6,"clean_conflict_n200_p500_snr6","tpr",0.994333333333333,0.00131033947304689,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,12,"clean_conflict_n200_p500_snr12","conflict_sign",0.999333333333333,0.000666666666666667,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,12,"clean_conflict_n200_p500_snr12","neg",0.999333333333333,0.000666666666666667,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,12,"clean_conflict_n200_p500_snr12","tpr",0.999833333333333,0.000166666666666667,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","conflict_sign",1,0,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","neg",1,0,500
+"clean_conflict","clean blocks: sign conflict","clean","conflict",200,500,24,"clean_conflict_n200_p500_snr24","tpr",1,0,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","conflict_sign",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","neg",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.1875,"correlated_positive_n200_p500_snr0p1875","tpr",0.330833333333333,0.00721552838827943,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.375,"correlated_positive_n200_p500_snr0p375","conflict_sign",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.375,"correlated_positive_n200_p500_snr0p375","neg",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.375,"correlated_positive_n200_p500_snr0p375","tpr",0.561,0.00622467704541775,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.75,"correlated_positive_n200_p500_snr0p75","conflict_sign",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.75,"correlated_positive_n200_p500_snr0p75","neg",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,0.75,"correlated_positive_n200_p500_snr0p75","tpr",0.764,0.00493750748683862,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,1,"correlated_positive_n200_p500_snr1","conflict_sign",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,1,"correlated_positive_n200_p500_snr1","neg",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,1,"correlated_positive_n200_p500_snr1","tpr",0.84,0.00423639057705422,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,1.5,"correlated_positive_n200_p500_snr1p5","conflict_sign",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,1.5,"correlated_positive_n200_p500_snr1p5","neg",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,1.5,"correlated_positive_n200_p500_snr1p5","tpr",0.922833333333333,0.00321890257365277,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,3,"correlated_positive_n200_p500_snr3","conflict_sign",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,3,"correlated_positive_n200_p500_snr3","neg",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,3,"correlated_positive_n200_p500_snr3","tpr",0.990833333333333,0.00125901337315853,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,6,"correlated_positive_n200_p500_snr6","conflict_sign",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,6,"correlated_positive_n200_p500_snr6","neg",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,6,"correlated_positive_n200_p500_snr6","tpr",1,0,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,12,"correlated_positive_n200_p500_snr12","conflict_sign",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,12,"correlated_positive_n200_p500_snr12","neg",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,12,"correlated_positive_n200_p500_snr12","tpr",1,0,500
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","conflict_sign",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","neg",NA,NA,0
+"correlated_positive","correlated nulls: all positive","correlated","positive",200,500,24,"correlated_positive_n200_p500_snr24","tpr",1,0,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","conflict_sign",NA,NA,0
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","neg",0.0773333333333333,0.00597210169571774,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.1875,"correlated_aligned_n200_p500_snr0p1875","tpr",0.0751666666666667,0.00526041395910563,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.375,"correlated_aligned_n200_p500_snr0p375","conflict_sign",NA,NA,0
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.375,"correlated_aligned_n200_p500_snr0p375","neg",0.238333333333333,0.0118277833758417,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.375,"correlated_aligned_n200_p500_snr0p375","tpr",0.238,0.0111761467849327,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.75,"correlated_aligned_n200_p500_snr0p75","conflict_sign",NA,NA,0
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.75,"correlated_aligned_n200_p500_snr0p75","neg",0.667666666666667,0.0141837277908831,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,0.75,"correlated_aligned_n200_p500_snr0p75","tpr",0.6725,0.0134179740833498,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,1,"correlated_aligned_n200_p500_snr1","conflict_sign",NA,NA,0
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,1,"correlated_aligned_n200_p500_snr1","neg",0.854666666666667,0.0103049041123241,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,1,"correlated_aligned_n200_p500_snr1","tpr",0.856333333333333,0.00965029826031434,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,1.5,"correlated_aligned_n200_p500_snr1p5","conflict_sign",NA,NA,0
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,1.5,"correlated_aligned_n200_p500_snr1p5","neg",0.980333333333333,0.00302218472870242,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,1.5,"correlated_aligned_n200_p500_snr1p5","tpr",0.980166666666667,0.00273463603542964,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,3,"correlated_aligned_n200_p500_snr3","conflict_sign",NA,NA,0
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,3,"correlated_aligned_n200_p500_snr3","neg",1,0,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,3,"correlated_aligned_n200_p500_snr3","tpr",0.999833333333333,0.000166666666666667,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,6,"correlated_aligned_n200_p500_snr6","conflict_sign",NA,NA,0
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,6,"correlated_aligned_n200_p500_snr6","neg",1,0,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,6,"correlated_aligned_n200_p500_snr6","tpr",1,0,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,12,"correlated_aligned_n200_p500_snr12","conflict_sign",NA,NA,0
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,12,"correlated_aligned_n200_p500_snr12","neg",1,0,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,12,"correlated_aligned_n200_p500_snr12","tpr",1,0,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","conflict_sign",NA,NA,0
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","neg",1,0,500
+"correlated_aligned","correlated nulls: mixed signs, aligned","correlated","aligned",200,500,24,"correlated_aligned_n200_p500_snr24","tpr",1,0,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","conflict_sign",0.00866666666666667,0.00237462275361784,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","neg",0.00866666666666667,0.00237462275361784,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.1875,"correlated_conflict_n200_p500_snr0p1875","tpr",0.258333333333333,0.00695317865344862,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.375,"correlated_conflict_n200_p500_snr0p375","conflict_sign",0.0266666666666667,0.00426258990271064,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.375,"correlated_conflict_n200_p500_snr0p375","neg",0.0266666666666667,0.00426258990271064,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.375,"correlated_conflict_n200_p500_snr0p375","tpr",0.461333333333333,0.00600218916494355,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.75,"correlated_conflict_n200_p500_snr0p75","conflict_sign",0.0673333333333333,0.00714384444619193,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.75,"correlated_conflict_n200_p500_snr0p75","neg",0.0673333333333333,0.00714384444619193,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,0.75,"correlated_conflict_n200_p500_snr0p75","tpr",0.638166666666667,0.00452152254334729,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,1,"correlated_conflict_n200_p500_snr1","conflict_sign",0.132,0.0107104977876405,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,1,"correlated_conflict_n200_p500_snr1","neg",0.132,0.0107104977876405,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,1,"correlated_conflict_n200_p500_snr1","tpr",0.700833333333333,0.00472745855565732,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,1.5,"correlated_conflict_n200_p500_snr1p5","conflict_sign",0.312,0.0156781251179607,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,1.5,"correlated_conflict_n200_p500_snr1p5","neg",0.312,0.0156781251179607,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,1.5,"correlated_conflict_n200_p500_snr1p5","tpr",0.795333333333333,0.00490397663764971,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,3,"correlated_conflict_n200_p500_snr3","conflict_sign",0.810666666666667,0.013913368762716,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,3,"correlated_conflict_n200_p500_snr3","neg",0.810666666666667,0.013913368762716,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,3,"correlated_conflict_n200_p500_snr3","tpr",0.951333333333333,0.00355270148198306,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,6,"correlated_conflict_n200_p500_snr6","conflict_sign",0.994666666666667,0.00265863855010463,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,6,"correlated_conflict_n200_p500_snr6","neg",0.994666666666667,0.00265863855010463,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,6,"correlated_conflict_n200_p500_snr6","tpr",0.998666666666667,0.000664659637526156,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,12,"correlated_conflict_n200_p500_snr12","conflict_sign",1,0,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,12,"correlated_conflict_n200_p500_snr12","neg",1,0,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,12,"correlated_conflict_n200_p500_snr12","tpr",1,0,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","conflict_sign",1,0,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","neg",1,0,500
+"correlated_conflict","correlated nulls: sign conflict","correlated","conflict",200,500,24,"correlated_conflict_n200_p500_snr24","tpr",1,0,500

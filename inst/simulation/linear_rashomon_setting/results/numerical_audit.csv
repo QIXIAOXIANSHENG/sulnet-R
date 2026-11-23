@@ -1,0 +1,11 @@
+"check","value"
+"first_stage_max_abs_error",9.71445146547012e-17
+"KKT_max_absolute_violation",3.94628241158013e-09
+"intercept_gradient_max",2.42395686855801e-15
+"tau0_glmnet_coefficient_max_abs_error",6.56926198439045e-07
+"saturation_coefficient_max_abs_error",4.16333634234434e-17
+"tight_coefficient_max_abs_error",2.68587686536037e-08
+"tight_CV_abs_error",7.07133303301521e-09
+"official_CV_mean_abs_error",1.02870572893377e-08
+"official_observation_SE",0.00835619120651017
+"study_fold_SE",0.0203652666845193

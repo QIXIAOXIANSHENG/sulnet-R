@@ -1,0 +1,44 @@
+starting worker pid=20248 on localhost:11437 at 18:13:38.968
+starting worker pid=19152 on localhost:11437 at 18:13:38.968
+Warning messages:
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+Warning messages:
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+Warning messages:
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+Warning messages:
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+starting worker pid=24228 on localhost:11574 at 18:15:08.830
+starting worker pid=55808 on localhost:11574 at 18:15:08.845
+starting worker pid=55376 on localhost:11574 at 18:15:08.862
+starting worker pid=46164 on localhost:11574 at 18:15:08.875
+starting worker pid=39000 on localhost:11574 at 18:15:08.879
+starting worker pid=26540 on localhost:11574 at 18:15:08.882
+starting worker pid=14500 on localhost:11574 at 18:15:08.883
+starting worker pid=39772 on localhost:11574 at 18:15:08.887
+Warning messages:
+Warning messages:
+ was built under R version 4.5.2 
+Warning messages:
+ was built under R version 4.5.2 
+
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+1: package 'glmnet' was built under R version 4.5.2 
+
+2: package 'uniLasso' was built under R version 4.5.3 
+1: package 'glmnet' was built under R version 4.5.2 
+Warning messages:
+o' was built under R version 4.5.3 
+Warning messages:
+ was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+Warning messages:
+ was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 

@@ -1,0 +1,44 @@
+starting worker pid=12292 on localhost:11361 at 19:10:25.772
+starting worker pid=48872 on localhost:11361 at 19:10:25.778
+starting worker pid=58472 on localhost:11361 at 19:10:25.786
+starting worker pid=12368 on localhost:11361 at 19:10:25.791
+Warning messages:
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+Warning messages:
+Warning messages:
+1: package 'glmnet' was built under2: package 'uniLasso' was built under R version 4.5.3 
+1: package 'glmnet' was built under R version 4.5.2 
+
+2: package 'uniLasso' was built under R version 4.5.3 
+starting worker pid=50180 on localhost:11241 at 19:12:35.016
+starting worker pid=36816 on localhost:11241 at 19:12:35.041
+starting worker pid=28936 on localhost:11241 at 19:12:35.055
+starting worker pid=11852 on localhost:11241 at 19:12:35.063
+starting worker pid=58052 on localhost:11241 at 19:12:35.063
+starting worker pid=34140 on localhost:11241 at 19:12:35.072
+starting worker pid=59076 on localhost:11241 at 19:12:35.077
+Warning messages:
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+Warning messages:
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+Warning messages:
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+Warning messages:
+1: package 'glmnet' was built under R version 4.5.2 
+Warning messages:
+o' was built under R version 4.5.3 
+Warning messages:
+ was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+Warning messages:
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 
+Warning messages:
+1: package 'glmnet' was built under R version 4.5.2 
+2: package 'uniLasso' was built under R version 4.5.3 

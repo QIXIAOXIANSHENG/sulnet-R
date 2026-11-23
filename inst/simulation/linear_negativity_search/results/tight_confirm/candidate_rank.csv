@@ -1,0 +1,2 @@
+"id","mean_difference.adalasso_uni","se_difference.adalasso_uni","win_rate.adalasso_uni","mean_difference.uniLasso","se_difference.uniLasso","win_rate.uniLasso","tau_strength_mean","tau_strength_se","worst_endpoint_rpe_difference"
+"tight_dense_s100_c1_m2_n300_p1000_snr10000_r0p3",-5.71690584990664,1.76913221018796,0.9,-68.0739591763012,2.37870280583883,1,0.153333333333333,0.0114804514843069,-5.71690584990664

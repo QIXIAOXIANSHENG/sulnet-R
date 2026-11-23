@@ -70,7 +70,7 @@ SUBROUTINE betaFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, fit)
 
     DO j = 1, nvars
         IF(beta_ju(j) /= 0) THEN
-            beta(j) = beta(j) * c
+            beta(j) = beta(j) * c * sdratio(j)
         ELSE
             beta(j) = sdratio(j) * xycor(j)
         END IF

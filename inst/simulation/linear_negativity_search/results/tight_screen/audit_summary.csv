@@ -1,0 +1,4 @@
+"id","n_files","n_unique_reps","min_rep","max_rep","method_error_reps","warning_reps","incomplete_grid_reps"
+"tight_dense_s100_c1_m2_n300_p1000_snr10000_r0p3",4,4,1,4,0,0,0
+"tight_dense_s80_c1_m1_n300_p1000_snr10000_r0p5",4,4,1,4,0,0,0
+"tight_dense_s60_c1_m2_n200_p500_snr3000_r0p5",4,4,1,4,0,0,0

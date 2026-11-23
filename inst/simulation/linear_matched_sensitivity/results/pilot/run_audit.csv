@@ -1,0 +1,2 @@
+"scenario","id","n_reps","min_rep","max_rep","warning_reps","warning_count","failed_method_fits","mean_task_seconds","se_task_seconds"
+"clean_conflict","clean_conflict_n200_p50_snr3",1,1,1,0,0,0,1.95,NA

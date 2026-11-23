@@ -1,0 +1,2 @@
+"id","n","p","snr","s","n_files","n_unique_reps","min_rep","max_rep","expected_reps","missing_reps","method_error_reps","warning_reps","incomplete_grid_reps","suni_jerr_reps","suni_zeta_at_end","suni_tau0_zeta_at_end","suni_oracle_zeta_at_end","strict_row_max_neg_theta","adalasso_gamma_lambda_at_end","lasso_lambda_at_end","unilasso_lambda_at_end","median_seconds","max_seconds","median_suni_seconds"
+"n300_p1000_snr10000_s100",300,1000,10000,100,50,50,1001,1050,NA,NA,0,0,0,0,0.08,0.12,0.08,0,0.291428571428571,0.26,0.02,3582.823,6662.836,2996.0585

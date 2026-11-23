@@ -1,0 +1,27 @@
+#!/bin/sh
+## Assemble the results once every shard and the repair pass have left the
+## queue. assemble_real_data.R is run with require_complete = TRUE, so a
+## missing task result stops it before anything is written (see
+## results/FINALIZE_FAILED).
+#$ -N rd_finish
+#$ -l h_rt=12:00:00
+#$ -l mf=16G
+#$ -q UI
+#$ -pe smp 1
+#$ -o /old_Users/zchen190/sulnet/true_data/stdout/
+#$ -e /old_Users/zchen190/sulnet/true_data/stderr/
+module load stack/2022.2
+module load cmake/3.25.0_gcc-9.5.0
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export R_LIBS=/old_Users/zchen190/sulnet/linear_sensitivity/Rlib
+cd /old_Users/zchen190/sulnet/true_data || exit 1
+rm -f results/FINALIZED results/FINALIZE_FAILED
+if Rscript inst/true_data_argon/assemble_real_data.R results/reps results 100 TRUE
+then
+  printf 'assembled at %s\n' "$(date -Is)" > results/FINALIZED
+else
+  printf 'assemble failed at %s; see stderr\n' "$(date -Is)" \
+    > results/FINALIZE_FAILED
+  exit 2
+fi

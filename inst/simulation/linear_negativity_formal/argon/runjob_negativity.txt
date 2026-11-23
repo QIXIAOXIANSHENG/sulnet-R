@@ -1,0 +1,31 @@
+#!/bin/sh
+## Resumable SGE job for the Gaussian negativity-penalty study.
+##
+## Submit from /old_Users/zchen190/sulnet/linear_negativity_formal after the
+## stdout and stderr directories exist.  Positional arguments are passed to
+## negativity_formal_simulation.R: grid, settings, replicates, output
+## directory, stale-lock hours and keep_matrices.
+##
+## all.q example (restartable after eviction):
+##   qsub -N nf_verify1 -q all.q -ckpt user -r y -pe smp 10 -l mf=40G \
+##     argon/runjob_negativity.txt verify baseline 1001:1050 \
+##     results/verify 6 TRUE
+##
+## Every setting-replicate result is written atomically.  A lock directory is
+## claimed before fitting, a rescheduled SGE job takes over its own old locks,
+## and other jobs can take over locks older than stale_hours.
+#$ -l h_rt=72:00:00
+#$ -o /old_Users/zchen190/sulnet/linear_negativity_formal/stdout/
+#$ -e /old_Users/zchen190/sulnet/linear_negativity_formal/stderr/
+module load stack/2022.2
+module load cmake/3.25.0_gcc-9.5.0
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export R_LIBS=/old_Users/zchen190/sulnet/linear_sensitivity/Rlib
+STUDY_ROOT=/old_Users/zchen190/sulnet/linear_negativity_formal
+cd "$STUDY_ROOT" || exit 1
+Rscript negativity_formal_simulation.R \
+  "${1:-formal}" "${2:-all}" "${3:-1:100}" "$NSLOTS" \
+  "${4:-results/formal}" "${5:-6}" "${6:-FALSE}"

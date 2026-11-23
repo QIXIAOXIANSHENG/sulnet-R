@@ -1,0 +1,20 @@
+#!/bin/sh
+## Resumable SGE job for the zeta-tau grid comparison.  Uses base R and the
+## stand-alone solver compiled in $ROOT/build; the sulnet package is not used.
+##
+## Submit from /old_Users/zchen190/sulnet/zt_grid_compare, e.g.
+##   qsub -N gc1 -q all.q -ckpt user -r y -pe smp 20 -l mf=32G \
+##     argon/runjob_gc.txt all 1:50 results
+#$ -l h_rt=72:00:00
+#$ -o /old_Users/zchen190/sulnet/zt_grid_compare/stdout/
+#$ -e /old_Users/zchen190/sulnet/zt_grid_compare/stderr/
+module load stack/2022.2
+module load cmake/3.25.0_gcc-9.5.0
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+ROOT=/old_Users/zchen190/sulnet/zt_grid_compare
+cd "$ROOT" || exit 1
+Rscript run_grid_compare.R "${1:-all}" "${2:-1:50}" "$NSLOTS" \
+  "${3:-results}" "$ROOT/build" "${4:-24}"

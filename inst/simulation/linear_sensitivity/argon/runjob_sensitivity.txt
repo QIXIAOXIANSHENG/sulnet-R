@@ -1,0 +1,54 @@
+#!/bin/sh
+## SGE job for sensitivity_simulation.R on Argon.
+## ~/sulnet/linear_sensitivity mirrors the package root: it holds
+## inst/simulation/compare_linear.R, inst/simulation/linear_tuned/fit_methods_tuned.R
+## and inst/simulation/linear_sensitivity/*.R, and Rlib/ holds sulnet installed
+## from GitHub commit 3660e57 (with the 2026-11-12 Gaussian solver fix):
+##   remotes::install_github("QIXIAOXIANSHENG/sulnet-R", ref = "3660e57",
+##     lib = "Rlib", dependencies = FALSE, upgrade = "never", force = TRUE)
+## Arguments: models reps [out_dir] [sweeps] [stale_hours]. Submit from
+## ~/sulnet/linear_sensitivity (export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+## first if qsub fails with a JSV locale error).
+##
+## Queues (Argon's SGE configuration, November 2026): UI allows 5 running jobs
+## per user and UI-HM 1; all.q has no per-user job limit, but its jobs are
+## evicted (SIGTERM) when a UI/UI-HM or investor job needs the node. Submit to
+## all.q with -ckpt user -r y, so that an evicted job is rescheduled under the
+## same JOB_ID. The driver claims each task before it runs it, so any number
+## of jobs on any queues can work on the same models and replicates; a
+## rescheduled job takes over its own old claims, and claims older than
+## stale_hours (default 2) are taken over by any job.
+##   qsub -N lin_sens_ui1 runjob_sensitivity.txt 6 1:200
+##   qsub -N lin_sens_hm -q UI-HM -pe smp 80 runjob_sensitivity.txt 6 1:200
+##   qsub -N lin_sens_all1 -q all.q -ckpt user -r y runjob_sensitivity.txt 6 1:200
+##
+## History of the run in November 2026:
+##   qsub -N lin_sens_pilot runjob_sensitivity.txt "c(1, 6)" 1 results/pilot
+##   qsub -N lin_sens_m1 runjob_sensitivity.txt 1 1:200
+##   qsub -N lin_sens_m6a runjob_sensitivity.txt 6 1:50   (m6b-m6d: 51:100, 101:150, 151:200)
+## The pilot took about 1,460 core-seconds per replicate for model 1 and
+## 5,900 for model 6 (all 19 settings, 40 tasks per 40-thread node); peak memory
+## was 18 GB for 40 workers. Replicate 1 of the pilot was copied into
+## results/main/reps before the main jobs started. Model 1 and m6d finished in
+## 2.7 h. m6a-m6c (two jobs per node) were stopped with qdel after 2.8 h, about
+## 870 tasks short. The rest was run with the claiming driver on UI, UI-HM
+## and all.q, with the commands above.
+## Afterwards, on the login node:
+##   Rscript inst/simulation/linear_sensitivity/summarize_sensitivity.R \
+##     results/main/reps results/main
+#$ -l h_rt=12:00:00
+#$ -l mf=32G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/linear_sensitivity/stdout/
+#$ -e /old_Users/zchen190/sulnet/linear_sensitivity/stderr/
+module load stack/2022.2
+module load cmake/3.25.0_gcc-9.5.0
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export R_LIBS=/old_Users/zchen190/sulnet/linear_sensitivity/Rlib
+cd /old_Users/zchen190/sulnet/linear_sensitivity
+Rscript inst/simulation/linear_sensitivity/sensitivity_simulation.R \
+  "$1" "$2" $NSLOTS "${3:-results/main}" "${4:-snr,n,p}" "${5:-2}"

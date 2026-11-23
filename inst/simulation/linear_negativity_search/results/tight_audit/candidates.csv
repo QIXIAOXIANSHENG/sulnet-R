@@ -1,0 +1,2 @@
+"id","family","n","p","snr","rho","block_size","active_blocks","active_per_block","conflict_blocks","negative_magnitude","beta_magnitude","sigma"
+"tight_dense_s40_c1_m2_n200_p500_snr1000_r0p5","dense",200,500,1000,0.5,500,1,40,1,2,NA,NA
