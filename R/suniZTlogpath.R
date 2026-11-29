@@ -4,7 +4,7 @@
 suniZTlogpath <- function(
   x, y, nzeta, ntau, flminz, flmint, uzeta, utau,
   isd, intr, beta, beta_ju, eps, pmax, jd, pf, pf2, pf3, maxit, lam2,
-  nobs, nvars, vnames
+  nobs, nvars, vnames, ianchor, tau.grid = "rectangular"
 ) {
   y <- as.factor(y)
   y <- c(-1, 1)[as.numeric(y)]
@@ -19,7 +19,7 @@ suniZTlogpath <- function(
 
   betaFIT <- .Fortran("betalogFIT", as.integer(nobs),
     as.integer(nvars), x, y,
-    beta0 = double(nvars), beta = beta, beta_ju, medpj,
+    beta0 = double(nvars), beta = beta, beta_ju, medpj, as.integer(ianchor),
     fit = double(nobs * nvars), jerr = integer(nvars),
     PACKAGE = "sulnet"
   )
@@ -30,20 +30,19 @@ suniZTlogpath <- function(
 
   lam <- getztR(nobs, nvars, nzeta, ntau, f,
     y, uzeta, utau, gridpf(pf, jd), flminz, flmint, isd, intr,
-    family = "binomial"
+    family = "binomial", tau.grid = tau.grid, pf3 = pf3
   )
-  uzeta <- as.double(lam$uzeta)
-  utau <- as.double(lam$utau)
-  diffz <- as.double(lam$diffz)
-  difft <- as.double(lam$difft)
 
   fit <- .Fortran("suniZTlogNET", lam2, nobs, nvars, f, y, jd, pf, pf2,
     pf3, pmax,
-    nzeta = nzeta, ntau = ntau, uzeta = uzeta, utau = utau, eps,
-    isd, intr, maxit, napenalty = integer(1),
+    nzeta = nzeta, ntau = ntau, uzeta = lam$uzeta, utau = lam$utau, eps,
+    isd, intr, maxit,
+    itgrid = lam$itgrid, as.double(flmint), lam$kappa,
+    napenalty = integer(1),
     theta0 = double(1 * nzeta * ntau), theta = double(pmax * nzeta * ntau),
     itheta = integer(pmax * nzeta * ntau), ntheta = integer(nzeta * ntau),
-    apenalty = double(nzeta * ntau * 2), npass = integer(1), diffz, difft,
+    apenalty = double(nzeta * ntau * 2), npass = integer(1),
+    tausat = double(nzeta), lam$diffz, lam$difft,
     jerr = integer(1),
     PACKAGE = "sulnet"
   )
@@ -56,6 +55,9 @@ suniZTlogpath <- function(
     dim = gam$dim,
     zeta = gam$zeta,
     tau = gam$tau,
+    tau.grid = gam$tau.grid,
+    tau.sat = gam$tau.sat,
+    kappa = lam$kappa,
     npass = fit$npass,
     jerr = fit$jerr,
     method = "zeta_tau",

@@ -8,7 +8,9 @@
 #' @details Transformed coordinates are matched to the stored traversal path.
 #'   Missing or inconsistent grid metadata produces an error. Zero tau values
 #'   are mapped to negative infinity on the log axis, with a warning in the
-#'   transformed-coordinate branch.
+#'   transformed-coordinate branch. On the axis of a zeta-tau fit, tau = 0
+#'   and tau = Inf are drawn one grid step below and above the other tau
+#'   values; a negative-threshold tau grid is drawn by tau position instead.
 #'
 #' @param x A \code{cv.suni2D} object.
 #' @param use_axis \code{"original"} uses the fitted parameterization;
@@ -62,13 +64,24 @@ plot.cv.suni2D <- function(
 
   if (method == "zeta_tau") {
     xlab <- "log(zeta)"
-    ylab <- "log(tau)"
     x <- log(cvobj$zeta)
-    y <- log(cvobj$tau)
-    y.min <- log(y.min)
-    y.1se <- log(y.1se)
     x.min <- log(x.min)
     x.1se <- log(x.1se)
+    if (is.matrix(cvobj$tau)) {
+      ## negative-threshold grid: losses are compared by tau position
+      ylab <- "tau position (0: tau = 0, top: tau = Inf)"
+      y <- rev(seq_len(ncol(cvobj$tau))) - 1L
+      y.min <- cvobj$cv.min$position
+      y.1se <- cvobj$cv.1se$position
+    } else {
+      ylab <- "log(tau)"
+      if (any(cvobj$tau == 0 | is.infinite(cvobj$tau))) {
+        ylab <- "log(tau); tau = 0 and Inf drawn one grid step beyond"
+      }
+      y <- ztTauAxis(cvobj$tau)
+      y.min <- y[match(y.min, cvobj$tau)]
+      y.1se <- y[match(y.1se, cvobj$tau)]
+    }
   } else if (use_axis == "original") {
     xlab <- paste0("log(", strsplit(method, "_")[[1]][1], ")")
     ylab <- switch(method,
@@ -248,4 +261,18 @@ plot.cv.suni2D <- function(
     )
     invisible()
   }
+}
+
+## log(tau) for a plot axis, with tau = 0 and tau = Inf drawn one typical
+## grid step below the smallest and above the largest positive finite value.
+ztTauAxis <- function(tau) {
+  y <- log(tau)
+  fin <- is.finite(y)
+  if (!any(fin)) {
+    return(rev(seq_along(tau)) - 1)
+  }
+  step <- if (sum(fin) > 1L) stats::median(abs(diff(sort(y[fin])))) else 1
+  y[tau == 0] <- min(y[fin]) - step
+  y[is.infinite(tau)] <- max(y[fin]) + step
+  y
 }

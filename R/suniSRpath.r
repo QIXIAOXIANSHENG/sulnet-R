@@ -1,27 +1,29 @@
 #' @import Matrix
 #' @importFrom stats median
 
-suniSRpath <- function(x, y, nsum, nrate, flmins, flminr, usum, urate, isd, intr, beta, beta_ju, eps, pmax, jd, pf, pf2, pf3, maxit, lam2, nobs, nvars, vnames) {
+suniSRpath <- function(x, y, nsum, nrate, flmins, flminr, usum, urate, isd, intr, beta, beta_ju, eps, pmax, jd, pf, pf2, pf3, maxit, lam2, nobs, nvars, vnames, ianchor) {
   y <- as.double(y)
   storage.mode(x) <- "double"
 
   medpj <- median(abs(beta[beta_ju != 0]))
   if (is.na(medpj)) medpj <- as.double(1)
 
-  betaFIT <- .Fortran("betaFIT", as.integer(nobs), as.integer(nvars), x, y, beta0 = double(nvars), beta = beta, beta_ju, medpj, fit = double(nobs * nvars), PACKAGE = "sulnet")
+  betaFIT <- .Fortran("betaFIT", as.integer(nobs), as.integer(nvars), x, y, beta0 = double(nvars), beta = beta, beta_ju, medpj, as.integer(ianchor), fit = double(nobs * nvars), PACKAGE = "sulnet")
 
   f <- matrix(betaFIT$fit, nobs, nvars)
   storage.mode(f) <- "double"
+  design <- solverDesign(x, f, betaFIT, intr)
+  fs <- design$f
 
   lam <- getsrR(
-    nobs, nvars, nsum, nrate, f, y, usum,
+    nobs, nvars, nsum, nrate, fs, y, usum,
     urate, gridpf(pf, jd), flmins, flminr, isd, intr,
     family = "gaussian"
   )
   usum <- as.double(lam$usum)
   urate <- as.double(sort(lam$urate))
 
-  fit <- .Fortran("suniSRNET", lam2, nobs, nvars, f, y, jd, pf, pf2, pf3, pmax,
+  fit <- .Fortran("suniSRNET", lam2, nobs, nvars, fs, y, jd, pf, pf2, pf3, pmax,
     nsum = nsum, nrate = nrate, usum = usum, urate = urate,
     eps, isd, intr, maxit,
     napenalty = integer(1),
@@ -30,7 +32,7 @@ suniSRpath <- function(x, y, nsum, nrate, flmins, flminr, usum, urate, isd, intr
     apenalty = double(nsum * nrate * 2), npass = integer(1), jerr = integer(1),
     PACKAGE = "sulnet"
   )
-  output <- getoutputSR(fit, maxit, pmax, nvars, vnames)
+  output <- shiftTheta0(getoutputSR(fit, maxit, pmax, nvars, vnames), design$shift)
   tol <- sqrt(.Machine$double.eps)
   which <- abs(output$penalty.path[, 4] - 0) < tol
   output$penalty.path[which, 4] <- 0

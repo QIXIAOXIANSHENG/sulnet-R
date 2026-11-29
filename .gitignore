@@ -18,3 +18,7 @@ inst/binomial_true_data/data/UCI_data
 # Ignore simulation repeat saves; keep each model's consolidated result.
 inst/simulation/**/*.rds
 !inst/simulation/**/res_model*.rds
+
+# Ignore development simulation replicates; keep consolidated summaries.
+dev/**/*.rds
+!dev/**/summary.rds

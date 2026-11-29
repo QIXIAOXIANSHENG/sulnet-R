@@ -3,8 +3,8 @@
 
 suniZTpath <- function(
   x, y, nzeta, ntau, flminz, flmint, uzeta, utau,
-  isd, intr, beta, beta_ju, eps, pmax, jd, pf, pf2, pf3, maxit, lam2,
-  nobs, nvars, vnames
+  isd, intr, beta, beta_ju, eps, pmax, jd, pf, pf2, pf3, pf3.adjust,
+  maxit, lam2, nobs, nvars, vnames, ianchor, tau.grid = "rectangular"
 ) {
   y <- as.double(y)
   storage.mode(x) <- "double"
@@ -14,37 +14,56 @@ suniZTpath <- function(
 
   betaFIT <- .Fortran("betaFIT",
     as.integer(nobs), as.integer(nvars), x, y,
-    beta0 = double(nvars), beta = beta, beta_ju, medpj,
+    beta0 = double(nvars), beta = beta, beta_ju, medpj, as.integer(ianchor),
     fit = double(nobs * nvars),
     PACKAGE = "sulnet"
   )
 
   f <- matrix(betaFIT$fit, nobs, nvars)
   storage.mode(f) <- "double"
+  design <- solverDesign(x, f, betaFIT, intr)
+  fs <- design$f
 
+  if (pf3.adjust) {
+    if (any(!is.finite(pf3))) {
+      stop("pf3.adjust = TRUE requires finite pf3 values")
+    }
+    y.sd <- stats::sd(y)
+    if (!is.finite(y.sd) || y.sd <= 0) {
+      stop("pf3.adjust = TRUE requires a response with positive finite SD")
+    }
+    standardized.magnitude <- abs(betaFIT$beta) *
+      apply(x, 2L, stats::sd) / y.sd
+    if (any(!is.finite(standardized.magnitude))) {
+      stop("pf3.adjust = TRUE requires predictors with finite SD")
+    }
+    pf3 <- as.double(pf3 * standardized.magnitude)
+  }
+
+  ## The automatic tau grid is built by the solver from the saturation values
+  ## of its sign-constrained first column, with the factors it actually uses
+  ## (the adjusted pf3 above), so it needs no separate bound.
   lam <- getztR(
-    nobs, nvars, nzeta, ntau, f, y, uzeta, utau,
+    nobs, nvars, nzeta, ntau, fs, y, uzeta, utau,
     gridpf(pf, jd), flminz, flmint, isd, intr,
-    family = "gaussian"
+    family = "gaussian", tau.grid = tau.grid, pf3 = pf3
   )
-  uzeta <- as.double(lam$uzeta)
-  utau <- as.double(lam$utau)
-  diffz <- as.double(lam$diffz)
-  difft <- as.double(lam$difft)
 
   fit <- .Fortran("suniZTNET",
-    lam2, nobs, nvars, f, y, jd, pf, pf2, pf3, pmax,
-    nzeta = nzeta, ntau = ntau, uzeta = uzeta, utau = utau,
+    lam2, nobs, nvars, fs, y, jd, pf, pf2, pf3, pmax,
+    nzeta = nzeta, ntau = ntau, uzeta = lam$uzeta, utau = lam$utau,
     eps, isd, intr, maxit,
+    itgrid = lam$itgrid, as.double(flmint), lam$kappa,
     napenalty = integer(1),
     theta0 = double(1 * nzeta * ntau), theta = double(pmax * nzeta * ntau),
     itheta = integer(pmax * nzeta * ntau), ntheta = integer(nzeta * ntau),
     apenalty = double(nzeta * ntau * 2), npass = integer(1),
-    diffz, difft, jerr = integer(1),
+    tausat = double(nzeta),
+    lam$diffz, lam$difft, jerr = integer(1),
     PACKAGE = "sulnet"
   )
 
-  output <- getoutputZT(fit, maxit, pmax, nvars, vnames)
+  output <- shiftTheta0(getoutputZT(fit, maxit, pmax, nvars, vnames), design$shift)
   gam <- theta2gamma(output, betaFIT)
   outlist <- list(
     gamma = gam$gamma,
@@ -53,6 +72,9 @@ suniZTpath <- function(
     dim = gam$dim,
     zeta = gam$zeta,
     tau = gam$tau,
+    tau.grid = gam$tau.grid,
+    tau.sat = gam$tau.sat,
+    kappa = lam$kappa,
     npass = fit$npass,
     jerr = fit$jerr,
     method = "zeta_tau",

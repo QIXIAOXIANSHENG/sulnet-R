@@ -43,8 +43,9 @@ sampled with approximately equal fold sizes.}
 \item{zeta}{Optional zeta grid for the corresponding parameterization, passed
 to \code{suni2D}. The full-data fitted grid is reused in training folds.}
 
-\item{tau}{Optional tau grid for the corresponding parameterization, passed
-to \code{suni2D}. The full-data fitted grid is reused in training folds.}
+\item{tau}{Optional tau grid (vector or zeta by tau matrix) for the
+corresponding parameterization, passed to \code{suni2D}. The full-data
+fitted grid is reused in training folds.}
 
 \item{lambda}{Optional lambda grid passed to the full-data fit; the resulting
 fitted grid is reused in each fold.}
@@ -69,9 +70,12 @@ A list of class \code{cv.suni2D} with components:
   \describe{
     \item{Penalty coordinates}{Two vectors named according to \code{method}:
       \code{zeta} and \code{tau}, \code{lambda} and \code{alpha}, or
-      \code{sum} and \code{rate}.}
+      \code{sum} and \code{rate}. For the negative-threshold grid (or a
+      supplied tau matrix) \code{tau} is the full-data zeta by position
+      matrix.}
     \item{cvm}{Matrix of mean held-out losses. columns correspond to the
-      first penalty coordinate and rows to the second.}
+      first penalty coordinate and rows to the second (for a tau matrix,
+      to the positions M, ..., 0).}
     \item{cvsd}{Matrix of estimated standard errors for \code{cvm}, computed
       per observation as \eqn{\sqrt{\operatorname{mean}_i (L_i -
       \mathrm{cvm})^2 / (N - 1)}}. This is generally smaller than a per-fold
@@ -81,9 +85,11 @@ A list of class \code{cv.suni2D} with components:
     \item{name}{Name of the cross-validation loss.}
     \item{suni2D.fit}{The \code{suni2D} fit to all observations.}
     \item{cv.min}{A list of the penalty-coordinate pair attaining the
-      minimum mean cross-validation loss.}
+      minimum mean cross-validation loss. For a tau matrix it also holds
+      the selected \code{position}.}
     \item{cv.1se}{A list of the penalty-coordinate pair selected by the
-      one-standard-error rule.}
+      one-standard-error rule (see Details), with a \code{position} as for
+      \code{cv.min}.}
   }
   In each loss matrix, second-coordinate values index rows and
   first-coordinate values index columns.
@@ -95,9 +101,24 @@ Refit the model on training folds and summarize held-out prediction loss over
 \details{
 Fit once on all observations, then once per training fold. Ties at
   the minimum favor the larger second-coordinate value, then the larger
-  first-coordinate value. The one-standard-error rule searches the eligible
-  region at least as strongly penalized in both coordinates, favoring the
-  larger second coordinate first.
+  first-coordinate value. For \code{"lambda_alpha"} and \code{"sum_rate"}
+  the one-standard-error rule searches the eligible region at least as
+  strongly penalized in both coordinates, favoring the larger second
+  coordinate first.
+
+  For \code{"zeta_tau"} every tau at or above the saturation value
+  \eqn{\tau_{sat}(\zeta)} (\code{tau.sat} of the fit) gives the
+  sign-constrained fit, so the one-standard-error rule works with the
+  effective tau \eqn{t = \min(\tau, \tau_{sat}(\zeta))}. A cell is
+  eligible when its loss is within one standard error of the minimum, its
+  zeta is at least that of the minimum, and its negative threshold
+  \eqn{\zeta + \kappa t} is at least that of the minimum, where
+  \eqn{\kappa} (\code{kappa} of the fit) is the median of
+  \code{pf3}/\code{pf1} (1 for the default factors). Among the eligible
+  cells the rule takes the largest share of the way to sign saturation,
+  \eqn{t/\tau_{sat}(\zeta)} (1 for a sign-constrained fit), then the
+  smallest zeta (the closest to the minimum's, so the rule moves zeta only
+  as far as needed to reach that share), then the largest tau.
 
   A grid cell that the full-data fit or any fold did not compute (for
   example beyond \code{pmax} or the pass limit, or, for binomial fits, past
@@ -105,6 +126,16 @@ Fit once on all observations, then once per training fold. Ties at
   \code{\link{suni2D}}) has NA in \code{cvm} and
   \code{cvsd} and is never selected. The selected pairs are values of the
   full-data grid.
+
+  Every fold refits the full-data penalty grid, so each loss is averaged
+  over fits at the same penalty pair. With \code{tau.grid =
+  "negative_threshold"} (or a supplied \code{tau} matrix) the tau values
+  depend on zeta: the folds refit the full-data zeta by position matrix,
+  and \code{cvm} has one row per position m, from M = \code{ntau} - 1 (the
+  largest tau, Inf) down to 0 (the smallest, 0). Cell (zeta, m) is the
+  full-data pair (zeta, \code{tau[zeta, m]}) in every fold. The
+  minimum and one-standard-error searches run over (zeta, position), and
+  the reported tau is the full-data value of the selected cell.
 }
 \examples{
 set.seed(1)

@@ -31,6 +31,52 @@ SUBROUTINE sunilogpath(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, pmax, &
 
     IMPLICIT NONE
 
+    INTEGER :: nobs
+    INTEGER :: nvars
+    INTEGER :: pmax
+    INTEGER :: n1
+    INTEGER :: n2
+    INTEGER :: maxit
+    INTEGER :: intr
+    INTEGER :: napenalty
+    INTEGER :: npass
+    INTEGER :: jerr
+    INTEGER :: ju(nvars)
+    INTEGER :: ind(n1*n2, 4)
+    INTEGER :: itheta(pmax, n1, n2)
+    INTEGER :: ntheta(n1, n2)
+
+    DOUBLE PRECISION :: lam2
+    DOUBLE PRECISION :: eps
+    DOUBLE PRECISION :: x(nobs, nvars)
+    DOUBLE PRECISION :: y(nobs)
+    DOUBLE PRECISION :: pf(nvars)
+    DOUBLE PRECISION :: pf2(nvars)
+    DOUBLE PRECISION :: pf3(nvars)
+    DOUBLE PRECISION :: pen(n1*n2, 3)
+    DOUBLE PRECISION :: theta0(1, n1, n2)
+    DOUBLE PRECISION :: theta(pmax, n1, n2)
+
+    jerr = 0
+    CALL sunilogpathrange(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, pmax, &
+        & n1, n2, pen, ind, 1, n1*n2, eps, maxit, intr, napenalty, theta0, &
+        & theta, itheta, ntheta, npass, jerr)
+    RETURN
+END SUBROUTINE sunilogpath
+
+
+! The traversal of sunilogpath restricted to the cells lfirst..llast of ind,
+! so that a grid can be solved in stages (suniZTlogNETpath fits its first
+! column before it knows the tau values of the others). Every second-
+! coordinate level must lie within one stage, because the per-level
+! termination state and pass budget start afresh in each call. jerr keeps
+! the code of an earlier stage; napenalty is the last traversal index done.
+SUBROUTINE sunilogpathrange(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, &
+    & pmax, n1, n2, pen, ind, lfirst, llast, eps, maxit, intr, napenalty, &
+    & theta0, theta, itheta, ntheta, npass, jerr)
+
+    IMPLICIT NONE
+
     DOUBLE PRECISION, PARAMETER :: devmax = 0.999D0
     INTEGER, PARAMETER :: mnl = 5
 
@@ -39,6 +85,8 @@ SUBROUTINE sunilogpath(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, pmax, &
     INTEGER :: pmax
     INTEGER :: n1
     INTEGER :: n2
+    INTEGER :: lfirst
+    INTEGER :: llast
     INTEGER :: maxit
     INTEGER :: intr
     INTEGER :: napenalty
@@ -77,21 +125,25 @@ SUBROUTINE sunilogpath(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, pmax, &
     INTEGER :: status
     INTEGER :: npass0
     INTEGER :: ierr
+    INTEGER :: ialloc
     INTEGER, DIMENSION(:), ALLOCATABLE :: mm
     INTEGER, DIMENSION(:), ALLOCATABLE :: nlevel
     INTEGER, DIMENSION(:), ALLOCATABLE :: lpass
     INTEGER, DIMENSION(:), ALLOCATABLE :: stopped
 
-    ALLOCATE (t(0:nvars), STAT=jerr)
+    ALLOCATE (t(0:nvars), STAT=ialloc)
     ALLOCATE (mm(1:nvars), STAT=ierr)
-    jerr = jerr + ierr
+    ialloc = ialloc + ierr
     ALLOCATE (nlevel(1:n2), STAT=ierr)
-    jerr = jerr + ierr
+    ialloc = ialloc + ierr
     ALLOCATE (lpass(1:n2), STAT=ierr)
-    jerr = jerr + ierr
+    ialloc = ialloc + ierr
     ALLOCATE (stopped(1:n2), STAT=ierr)
-    jerr = jerr + ierr
-    IF (jerr /= 0) RETURN
+    ialloc = ialloc + ierr
+    IF (ialloc /= 0) THEN
+        jerr = ialloc
+        RETURN
+    END IF
 
     ! convergence threshold: eps times the null deviance per observation
     ! (y is coded -1/+1; 2*log(2) without intercept or with a single class)
@@ -108,7 +160,7 @@ SUBROUTINE sunilogpath(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, pmax, &
     lpass = 0
     stopped = 0
 
-    DO l = 1, n1*n2
+    DO l = lfirst, llast
         i1 = ind(l, 1)
         i2 = ind(l, 2)
         IF (stopped(i2) == 1) THEN
@@ -180,7 +232,7 @@ SUBROUTINE sunilogpath(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, pmax, &
     END DO
     DEALLOCATE (t, mm, nlevel, lpass, stopped)
     RETURN
-END SUBROUTINE sunilogpath
+END SUBROUTINE sunilogpathrange
 
 
 ! Fit one cell by IRLS from the warm start in t, whose active set is

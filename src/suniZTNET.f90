@@ -2,9 +2,25 @@
 ! Apply exclusions and optional centering/scaling, then restore theta to the
 ! input scale. Compressed arrays use (active slot, zeta index, tau index);
 ! apenalty records traversal and napenalty counts completed grid fits.
+!
+! utau(nzeta, ntau) holds the tau value of every cell, so the tau grid may
+! depend on zeta; a negative value is tau = infinity, fitted as the hard
+! constraint theta_j >= 0 for every j with pf3_j > 0. itgrid = 0 fits the
+! supplied utau, the same tau vector in every row. itgrid = 1 (rectangular)
+! or 2 (negative threshold) builds the tau grid during the fit: the first
+! column is the sign-constrained fit, and its saturation values tausat
+! (output) set the other columns (see ztgrid in getlambda.f90; flmint and
+! kappa are its parameters). utau returns the grid. itgrid = 3 fits supplied
+! rows utau (one row per zeta, as returned by itgrid = 2, so that CV folds
+! refit the full-data grid) in the order of the automatic grids: the first
+! column first, then its saturation values seed the other columns. tausat is
+! returned for every itgrid: the saturation value of each zeta from its
+! first-column fit, capped at that column's tau when it is finite (-1 for a
+! missing fit with itgrid = 0 or 3).
 SUBROUTINE suniZTNET(lam2, nobs, nvars, x, y, jd, pf, pf2, pf3, pmax, nzeta,&
-& ntau, uzeta, utau, eps, isd, intr, maxit, napenalty, theta0, &
-& theta, itheta, ntheta, apenalty, npass, diffzeta, difftau, jerr)
+& ntau, uzeta, utau, eps, isd, intr, maxit, itgrid, flmint, kappa, &
+& napenalty, theta0, theta, itheta, ntheta, apenalty, npass, tausat, &
+& diffzeta, difftau, jerr)
     IMPLICIT NONE
 
     INTEGER :: nobs
@@ -14,6 +30,7 @@ SUBROUTINE suniZTNET(lam2, nobs, nvars, x, y, jd, pf, pf2, pf3, pmax, nzeta,&
     INTEGER :: ntau
     INTEGER :: isd
     INTEGER :: intr
+    INTEGER :: itgrid
     INTEGER :: napenalty
     INTEGER :: npass
     INTEGER :: jerr
@@ -23,6 +40,8 @@ SUBROUTINE suniZTNET(lam2, nobs, nvars, x, y, jd, pf, pf2, pf3, pmax, nzeta,&
     INTEGER :: ntheta(nzeta, ntau)
     DOUBLE PRECISION :: lam2
     DOUBLE PRECISION :: eps
+    DOUBLE PRECISION :: flmint
+    DOUBLE PRECISION :: kappa
     DOUBLE PRECISION :: diffzeta
     DOUBLE PRECISION :: difftau
     DOUBLE PRECISION :: x(nobs, nvars)
@@ -31,7 +50,8 @@ SUBROUTINE suniZTNET(lam2, nobs, nvars, x, y, jd, pf, pf2, pf3, pmax, nzeta,&
     DOUBLE PRECISION :: pf2(nvars)
     DOUBLE PRECISION :: pf3(nvars)
     DOUBLE PRECISION :: uzeta(nzeta)
-    DOUBLE PRECISION :: utau(ntau)
+    DOUBLE PRECISION :: utau(nzeta, ntau)
+    DOUBLE PRECISION :: tausat(nzeta)
     DOUBLE PRECISION :: theta0(1, nzeta, ntau)
     DOUBLE PRECISION :: theta(pmax, nzeta, ntau)
     DOUBLE PRECISION :: apenalty(nzeta * ntau, 2)
@@ -81,10 +101,18 @@ SUBROUTINE suniZTNET(lam2, nobs, nvars, x, y, jd, pf, pf2, pf3, pmax, nzeta,&
     pf2 = MAX(0.0D0, pf2)
     pf3 = MAX(0.0D0, pf3)
     CALL standard(nobs, nvars, x, ju, isd, intr, xmean, xnorm, maj)
-    CALL gridIndexZT(nzeta, ntau, uzeta, utau, ind, diffzeta, difftau)
+    IF (itgrid == 0) THEN
+        CALL gridIndexZT(nzeta, ntau, uzeta, utau(1, :), ind, diffzeta, &
+            & difftau)
+    ELSE
+        ! Automatic tau grid: the first column is seeded along zeta; the
+        ! other columns are re-seeded once their tau values are known.
+        CALL gridIndexZT(nzeta, ntau, uzeta, utau(1, :), ind, 0.0D0, 1.0D0)
+    END IF
     CALL suniZTNETpath(lam2, maj, nobs, nvars, x, y, ju, pf, pf2, pf3, &
-        & pmax, nzeta, ntau, uzeta, utau, eps, maxit, napenalty, theta0, &
-        & theta, itheta, ntheta, apenalty, npass, ind, intr, jerr)
+        & pmax, nzeta, ntau, uzeta, utau, eps, maxit, itgrid, flmint, kappa, &
+        & napenalty, theta0, theta, itheta, ntheta, apenalty, npass, tausat, &
+        & ind, intr, jerr)
     IF (jerr > 0) RETURN
 
     ! -------- ORGANIZE THETA AFTERWARDS -------- !
@@ -108,11 +136,16 @@ END SUBROUTINE suniZTNET
 
 
 ! Coordinate updates with positive threshold zeta*pf and negative
-! threshold zeta*pf + tau*pf3. Reuse coefficients and residuals from the
+! threshold zeta*pf + tau*pf3 (no negative values for pf3 > 0 when tau < 0,
+! that is tau = infinity). Reuse coefficients and residuals from the
 ! predecessor recorded in ind; return jerr for incomplete or failed fits.
+! With itgrid = 1 or 2, the tau grid is built after the first nzeta cells (the
+! first column; see suniZTNET); with itgrid = 3 those cells only set the
+! saturation values that order the remaining cells.
 SUBROUTINE suniZTNETpath(lam2, maj, nobs, nvars, x, y, ju, pf, pf2, pf3, &
-    & pmax, nzeta, ntau, uzeta, utau, eps, maxit, napenalty, theta0, theta, &
-    & itheta, ntheta, apenalty, npass, ind, intr, jerr)
+    & pmax, nzeta, ntau, uzeta, utau, eps, maxit, itgrid, flmint, kappa, &
+    & napenalty, theta0, theta, itheta, ntheta, apenalty, npass, tausat, &
+    & ind, intr, jerr)
 
     IMPLICIT NONE
 
@@ -122,6 +155,7 @@ SUBROUTINE suniZTNETpath(lam2, maj, nobs, nvars, x, y, ju, pf, pf2, pf3, &
     INTEGER :: nzeta
     INTEGER :: ntau
     INTEGER :: maxit
+    INTEGER :: itgrid
     INTEGER :: napenalty
     INTEGER :: npass
     INTEGER :: intr
@@ -139,8 +173,11 @@ SUBROUTINE suniZTNETpath(lam2, maj, nobs, nvars, x, y, ju, pf, pf2, pf3, &
     DOUBLE PRECISION :: pf2(nvars)
     DOUBLE PRECISION :: pf3(nvars)
     DOUBLE PRECISION :: uzeta(nzeta)
-    DOUBLE PRECISION :: utau(ntau)
+    DOUBLE PRECISION :: utau(nzeta, ntau)
     DOUBLE PRECISION :: eps
+    DOUBLE PRECISION :: flmint
+    DOUBLE PRECISION :: kappa
+    DOUBLE PRECISION :: tausat(nzeta)
     DOUBLE PRECISION :: theta0(1, nzeta, ntau)
     DOUBLE PRECISION :: theta(pmax, nzeta, ntau)
     DOUBLE PRECISION :: apenalty(nzeta*ntau, 2)
@@ -156,6 +193,8 @@ SUBROUTINE suniZTNETpath(lam2, maj, nobs, nvars, x, y, ju, pf, pf2, pf3, &
     DOUBLE PRECISION :: tau
     DOUBLE PRECISION :: negpenalty
     DOUBLE PRECISION :: pospenalty
+    DOUBLE PRECISION :: taumax
+    DOUBLE PRECISION :: big
     DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: t
     DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: oldtheta
     DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: r
@@ -171,9 +210,14 @@ SUBROUTINE suniZTNETpath(lam2, maj, nobs, nvars, x, y, ju, pf, pf2, pf3, &
     INTEGER :: prevz
     INTEGER :: prevt
     INTEGER :: npenalty
+    INTEGER :: hard
+    INTEGER :: built
+    INTEGER :: lp
     INTEGER, DIMENSION(:), ALLOCATABLE :: mm
+    INTEGER, DIMENSION(:), ALLOCATABLE :: satok
 
     npenalty = nzeta * ntau
+    big = HUGE(1.0D0)
 
     ALLOCATE (t(0:nvars), STAT=jerr)
     ALLOCATE (oldtheta(0:nvars), STAT = ierr)
@@ -181,6 +225,8 @@ SUBROUTINE suniZTNETpath(lam2, maj, nobs, nvars, x, y, ju, pf, pf2, pf3, &
     ALLOCATE (mm(1:nvars), STAT=ierr)
     jerr = jerr + ierr
     ALLOCATE (r(1:nobs), STAT=ierr)
+    jerr = jerr + ierr
+    ALLOCATE (satok(1:nzeta), STAT=ierr)
     jerr = jerr + ierr
     IF (jerr /= 0) RETURN
 
@@ -202,13 +248,21 @@ SUBROUTINE suniZTNETpath(lam2, maj, nobs, nvars, x, y, ju, pf, pf2, pf3, &
     IF (nulldev <= 0.0D0) nulldev = 1.0D0
     thr = eps*nulldev
 
-    DO l = 1, npenalty
+    satok = 0
+    tausat = 0.0D0
+    taumax = 0.0D0
+    built = 0
+    IF (itgrid == 1 .OR. itgrid == 2) utau(:, 1) = -1.0D0
+
+    cells: DO l = 1, npenalty
         iz = ind(l, 1)
         it = ind(l, 2)
         prevz = ind(l, 3)
         prevt = ind(l, 4)
         zeta = uzeta(iz)
-        tau = utau(it)
+        tau = utau(iz, it)
+        hard = 0
+        IF (tau < 0.0D0) hard = 1
         t = 0.0D0
         oldtheta = 0.0D0
         mm = 0
@@ -245,6 +299,7 @@ SUBROUTINE suniZTNETpath(lam2, maj, nobs, nvars, x, y, ju, pf, pf2, pf3, &
                         u = maj(k) * t(k) + u/DBLE(nobs)
                         pospenalty = zeta * pf(k)
                         negpenalty = tau * pf3(k) + pospenalty
+                        IF (hard == 1 .AND. pf3(k) > 0.0D0) negpenalty = big
                         IF (u > pospenalty) THEN
                             t(k) = (u - pospenalty) / &
                                 & (maj(k) + pf2(k)*lam2)
@@ -279,7 +334,7 @@ SUBROUTINE suniZTNETpath(lam2, maj, nobs, nvars, x, y, ju, pf, pf2, pf3, &
                 IF (dif < thr) EXIT
                 IF (npass > maxit) THEN
                     jerr = -l
-                    RETURN
+                    EXIT cells
                 END IF
                 ! -------- INNER LOOP -------- !
                 DO
@@ -292,6 +347,7 @@ SUBROUTINE suniZTNETpath(lam2, maj, nobs, nvars, x, y, ju, pf, pf2, pf3, &
                         u = maj(k) * t(k) + u/DBLE(nobs)
                         pospenalty = zeta * pf(k)
                         negpenalty = tau * pf3(k) + pospenalty
+                        IF (hard == 1 .AND. pf3(k) > 0.0D0) negpenalty = big
                         IF (u > pospenalty) THEN
                             t(k) = (u - pospenalty)/(maj(k) + pf2(k)*lam2)
                         ELSE IF (u < -negpenalty) THEN
@@ -316,7 +372,7 @@ SUBROUTINE suniZTNETpath(lam2, maj, nobs, nvars, x, y, ju, pf, pf2, pf3, &
                     IF (dif < thr) EXIT
                     IF (npass > maxit) THEN
                         jerr = -l
-                        RETURN
+                        EXIT cells
                     END IF
                 END DO
             END DO
@@ -345,9 +401,49 @@ SUBROUTINE suniZTNETpath(lam2, maj, nobs, nvars, x, y, ju, pf, pf2, pf3, &
         apenalty(l, 1) = zeta
         apenalty(l, 2) = tau
         napenalty = l
-    END DO
-    DEALLOCATE (t, oldtheta, mm, r)
+
+        ! -------- SATURATION VALUES -------- !
+        ! r is the residual of the first-column fit just computed, the
+        ! sign-constrained fit when that column is tau = infinity.
+        IF (it == 1 .AND. ni >= 0) THEN
+            CALL ztsat(nobs, nvars, x, r, 1.0D0/DBLE(nobs), ju, pf, pf3, &
+                & zeta, tausat(iz))
+            ! supplied finite first column: no fitted tau exceeds it
+            IF (hard == 0) tausat(iz) = MIN(tausat(iz), tau)
+            satok(iz) = 1
+        END IF
+        ! -------- AUTOMATIC TAU GRID -------- !
+        IF (itgrid == 3 .AND. l == nzeta) THEN
+            ! supplied rows: keep utau, only re-seed the other columns
+            CALL gridIndexZTauto(nzeta, ntau, uzeta, utau, tausat, kappa, ind)
+        ELSE IF (itgrid > 0 .AND. l == nzeta) THEN
+            CALL ztgrid(nzeta, ntau, uzeta, tausat, satok, itgrid, flmint, &
+                & kappa, utau, taumax)
+            built = 1
+            ! the cells fitted so far (column 1) take their grid label
+            DO lp = 1, napenalty
+                apenalty(lp, 2) = utau(ind(lp, 1), ind(lp, 2))
+            END DO
+            ! taumax = 0: tau has no effect, so one column is enough
+            IF (itgrid == 1 .AND. taumax <= 0.0D0) EXIT cells
+            CALL gridIndexZTauto(nzeta, ntau, uzeta, utau, tausat, kappa, ind)
+        END IF
+    END DO cells
+
+    ! The traversal stopped inside the first column: build the grid from the
+    ! rows that were computed, so that utau is defined.
+    IF ((itgrid == 1 .OR. itgrid == 2) .AND. built == 0) THEN
+        CALL ztgrid(nzeta, ntau, uzeta, tausat, satok, itgrid, flmint, &
+            & kappa, utau, taumax)
+        DO lp = 1, napenalty
+            apenalty(lp, 2) = utau(ind(lp, 1), ind(lp, 2))
+        END DO
+    END IF
+    ! supplied grids: rows whose first-column fit is missing have no
+    ! saturation value (-1, NA in R)
+    IF (itgrid == 0 .OR. itgrid == 3) THEN
+        WHERE (satok == 0) tausat = -1.0D0
+    END IF
+    DEALLOCATE (t, oldtheta, mm, r, satok)
     RETURN
 END SUBROUTINE suniZTNETpath
-
-            

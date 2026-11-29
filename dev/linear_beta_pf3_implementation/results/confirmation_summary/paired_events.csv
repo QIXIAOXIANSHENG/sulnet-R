@@ -1,0 +1,4 @@
+"baseline","both","corrected_only","proposed_only","neither"
+"adalasso_uni",0,0,0,500
+"unilasso",470,0,0,30
+"unilasso_no_loo",469,0,0,31

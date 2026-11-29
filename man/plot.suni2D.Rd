@@ -31,7 +31,8 @@ when TRUE, leave colors to \code{matplot} and arguments in \code{...}.}
 \item{...}{Additional graphical arguments passed to \code{matplot}.}
 }
 \value{
-Creates one panel per second-coordinate value, restores the previous
+Creates one panel per second-coordinate value (per tau position
+  for a negative-threshold zeta-tau grid), restores the previous
   graphics settings, and invisibly returns the settings replaced by the final
   \code{par} call.
 }

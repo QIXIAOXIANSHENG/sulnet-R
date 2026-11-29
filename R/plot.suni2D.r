@@ -17,7 +17,8 @@
 #' @param label Whether to label curves with one-based predictor indices.
 #' @param ... Additional graphical arguments passed to \code{matplot}.
 #'
-#' @return Creates one panel per second-coordinate value, restores the previous
+#' @return Creates one panel per second-coordinate value (per tau position
+#'   for a negative-threshold zeta-tau grid), restores the previous
 #'   graphics settings, and invisibly returns the settings replaced by the final
 #'   \code{par} call.
 #' @examples
@@ -48,7 +49,15 @@ plot.suni2D <- function(x, xvar = c("penalty", "norm"), yvar = c("final_coef", "
   pen1 <- x[[penname[1]]]
   pen2 <- x[[penname[2]]]
   dfall <- x$df
-  plotname <- paste0(penname[2], pen2)
+  if (is.matrix(pen2)) {
+    ## negative-threshold grid: one panel per position, tau = Inf down to 0
+    position <- rev(seq_len(ncol(pen2))) - 1L
+    plotname <- paste0("tau position ", position)
+    plotname[1L] <- paste0(plotname[1L], " (Inf)")
+    plotname[length(plotname)] <- paste0(plotname[length(plotname)], " (0)")
+  } else {
+    plotname <- paste0(penname[2], pen2)
+  }
   ncanvas <- length(plotname)
   par(mfrow = canvas_structure(ncanvas), mar = c(3, 3, 2, 1))
   for (i in seq_along(gammaall)) {

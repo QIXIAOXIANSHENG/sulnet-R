@@ -4,7 +4,7 @@
 suniLAlogpath <- function(
   x, y, nlambda, nalpha, flmin, flmina,
   ulambda, ualpha, isd, intr, beta, beta_ju, eps, pmax, jd, pf, pf2, pf3,
-  maxit, lam2, nobs, nvars, vnames
+  maxit, lam2, nobs, nvars, vnames, ianchor
 ) {
   y <- as.factor(y)
   y <- c(-1, 1)[as.numeric(y)]
@@ -19,7 +19,7 @@ suniLAlogpath <- function(
 
   betaFIT <- .Fortran("betalogFIT",
     as.integer(nobs), as.integer(nvars), x, y,
-    beta0 = double(nvars), beta = beta, beta_ju, medpj,
+    beta0 = double(nvars), beta = beta, beta_ju, medpj, as.integer(ianchor),
     fit = double(nobs * nvars), jerr = integer(nvars),
     PACKAGE = "sulnet"
   )

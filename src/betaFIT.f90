@@ -1,14 +1,17 @@
 ! Construct the univariate transformed design used by the grid solvers.
 ! Nonzero beta_ju entries mark supplied priors; other entries use univariate
-! slopes. Scale priors by medr/medpj, then return beta, predictor offsets
-! beta0, and fit(:,j) = x(:,j)*beta(j) + beta0(j). No LOO step is performed.
-SUBROUTINE betaFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, fit)
+! slopes. Scale priors by kappa/medpj, where kappa is the largest (ianchor = 1)
+! or the median (ianchor = 0) absolute correlation over nonconstant
+! predictors, then return beta, predictor offsets beta0, and
+! fit(:,j) = x(:,j)*beta(j) + beta0(j). No LOO step is performed.
+SUBROUTINE betaFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, ianchor, fit)
     ! -----------------------------------------------------------------------
     IMPLICIT NONE
     ! -------- INPUT VARIABLES -------- !
     INTEGER :: nobs
     INTEGER :: nvars
     INTEGER, INTENT(IN) :: beta_ju(nvars)
+    INTEGER, INTENT(IN) :: ianchor
     DOUBLE PRECISION :: x(nobs, nvars)
     DOUBLE PRECISION :: y(nobs)
     DOUBLE PRECISION, INTENT(IN) :: medpj
@@ -65,7 +68,13 @@ SUBROUTINE betaFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, fit)
         xmean(j) = xmj
     END DO
 
-    CALL median(ABS(xycor), nvars, ju, medr)
+    ! anchor: a prior of median size gets this standardized weight
+    IF (ianchor == 1) THEN
+        medr = 0.0D0
+        IF (ANY(ju /= 0)) medr = MAXVAL(ABS(xycor), MASK = ju /= 0)
+    ELSE
+        CALL median(ABS(xycor), nvars, ju, medr)
+    END IF
     c = medr / medpj
 
     DO j = 1, nvars
@@ -85,13 +94,17 @@ END SUBROUTINE betaFIT
 ! Logistic version of betaFIT with y in {-1, 1}. jerr(j) is the unilogFIT code
 ! for predictor j: -1 (no convergence, typically separation) keeps the last
 ! iterate; 8001 or 8002 (invalid or single-class y) returns immediately.
-SUBROUTINE betalogFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, fit, jerr)
+! The anchor is taken over the standardized slopes b*sd(x) of nonconstant
+! predictors; the largest one (ianchor = 1) skips fits that did not converge,
+! whose slopes are inflated, unless no fit converged.
+SUBROUTINE betalogFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, ianchor, fit, jerr)
     ! -----------------------------------------------------------------------
     IMPLICIT NONE
     ! -------- INPUT VARIABLES -------- !
     INTEGER :: nobs
     INTEGER :: nvars
     INTEGER, INTENT(IN) :: beta_ju(nvars)
+    INTEGER, INTENT(IN) :: ianchor
     DOUBLE PRECISION :: x(nobs, nvars)
     DOUBLE PRECISION :: y(nobs)
     DOUBLE PRECISION, INTENT(IN) :: medpj
@@ -131,7 +144,16 @@ SUBROUTINE betalogFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, fit, jerr)
         r(j) = b*xsd
     END DO
      
-    CALL median(ABS(r), nvars, ju, medr)
+    IF (ianchor == 1) THEN
+        medr = 0.0D0
+        IF (ANY(ju /= 0 .AND. jerr == 0)) THEN
+            medr = MAXVAL(ABS(r), MASK = ju /= 0 .AND. jerr == 0)
+        ELSE IF (ANY(ju /= 0)) THEN
+            medr = MAXVAL(ABS(r), MASK = ju /= 0)
+        END IF
+    ELSE
+        CALL median(ABS(r), nvars, ju, medr)
+    END IF
     c = medr / medpj
 
     DO j = 1, nvars

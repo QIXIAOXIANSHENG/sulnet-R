@@ -1,0 +1,72 @@
+﻿diff --git a/R/suniZTpath.r b/dev/linear_beta_pf3_implementation/suniZTpath.r
+index 16c400a..c2011e7 100644
+--- a/R/suniZTpath.r
++++ b/dev/linear_beta_pf3_implementation/suniZTpath.r
+@@ -1,6 +1,10 @@
+ #' @import Matrix
+ #' @importFrom stats median
+ 
++# EXPERIMENTAL COPY: Gaussian zeta_tau, standardize = FALSE only.
++# Input pf3 represents confidence per unit of standardized final coefficient.
++# The installed package and R/suniZTpath.r are not modified by this file.
++
+ suniZTpath <- function(
+   x, y, nzeta, ntau, flminz, flmint, uzeta, utau,
+   isd, intr, beta, beta_ju, eps, pmax, jd, pf, pf2, pf3, maxit, lam2,
+@@ -9,6 +13,13 @@ suniZTpath <- function(
+   y <- as.double(y)
+   storage.mode(x) <- "double"
+ 
++  if (isd != 0L) {
++    stop("Experimental confidence scaling requires standardize = FALSE")
++  }
++  if (any(!is.finite(pf3)) || any(pf3 < 0)) {
++    stop("Sign confidence (pf3) must be finite and nonnegative")
++  }
++
+   medpj <- median(abs(beta[beta_ju != 0]))
+   if (is.na(medpj)) medpj <- as.double(1)
+ 
+@@ -22,6 +33,21 @@ suniZTpath <- function(
+   f <- matrix(betaFIT$fit, nobs, nvars)
+   storage.mode(f) <- "double"
+ 
++  # betaFIT already converts priors to slope units using sd(y)/sd(x_j).
++  # Recover the standardized magnitude a_j, then cancel its inverse in
++  # the coefficient-scale sign-disagreement penalty: pf3_solver = a_j*c_j.
++  # This runs separately in every training-fold fit.
++  y_sd <- stats::sd(y)
++  if (!is.finite(y_sd) || y_sd <= 0) stop("Response must have positive SD")
++  x_sd <- apply(x, 2L, stats::sd)
++  magnitude <- abs(betaFIT$beta) * x_sd / y_sd
++  confidence <- pf3
++  pf3.effective <- as.double(magnitude * confidence)
++  # The current native solver rejects an entirely zero factor vector.
++  if (!any(pf3.effective > 0)) {
++    stop("All effective confidences are zero: use the installed method with tau = 0")
++  }
++
+   lam <- getztR(
+     nobs, nvars, nzeta, ntau, f, y, uzeta, utau,
+     gridpf(pf, jd), flminz, flmint, isd, intr,
+@@ -33,7 +59,7 @@ suniZTpath <- function(
+   difft <- as.double(lam$difft)
+ 
+   fit <- .Fortran("suniZTNET",
+-    lam2, nobs, nvars, f, y, jd, pf, pf2, pf3, pmax,
++    lam2, nobs, nvars, f, y, jd, pf, pf2, pf3.effective, pmax,
+     nzeta = nzeta, ntau = ntau, uzeta = uzeta, utau = utau,
+     eps, isd, intr, maxit,
+     napenalty = integer(1),
+@@ -63,7 +89,10 @@ suniZTpath <- function(
+     ),
+     penalty.path = output$penalty.path,
+     beta = betaFIT$beta,
+-    beta0 = betaFIT$beta0
++    beta0 = betaFIT$beta0,
++    sign.confidence = confidence,
++    standardized.magnitude = magnitude,
++    pf3.effective = pf3.effective
+   )
+   class(outlist) <- c("sunipath")
+   return(outlist)

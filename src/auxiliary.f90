@@ -169,8 +169,11 @@ SUBROUTINE standard(nobs, nvars, x, ju, isd, intr, xmean, xnorm, maj)
                 xmean(j) = 0.0D0
                 maj(j) = DOT_PRODUCT(x(:, j), x(:, j))/nobs
                 IF (isd == 1) THEN
-                    xmsq = (SUM(x(:, j))/nobs)**2
-                    xvar = maj(j) - xmsq
+                    ! two-pass variance: maj - mean**2 cancels to zero or a
+                    ! negative value when |mean| >> sd (NaN scale factor)
+                    xmsq = SUM(x(:, j))/nobs
+                    xvar = DOT_PRODUCT(x(:, j) - xmsq, x(:, j) - xmsq)/nobs
+                    xmsq = xmsq**2
                     xnorm(j) = SQRT(xvar)
                     x(:, j) = x(:, j)/xnorm(j)
                     maj(j) = 1.0D0 + xmsq/xvar
@@ -335,6 +338,60 @@ SUBROUTINE gridIndexZT(nzeta, ntau, uzeta, utau, ind, diffzeta, difftau)
     END DO
 
 END SUBROUTINE gridIndexZT
+
+
+! Re-seed columns 2, ..., ntau of an automatic zeta-tau grid once ztgrid has
+! filled in their tau values (utau < 0 is tau = infinity). The traversal order
+! in ind(:, 1:2) and the seeds of the first row and column are kept. At zeta_i
+! every tau >= tausat(i) gives the same fit, so cells are compared on the
+! effective negative threshold e(i, j) = zeta_i + kappa*min(tau_ij, tausat(i)):
+! cell (i, j) starts from (i, j - 1), the larger tau at the same zeta, when
+! the log change of e along the row is smaller than the larger of the log
+! changes of zeta and e from (i - 1, j); otherwise from (i - 1, j). Rows whose
+! duplicate tau values all exceed tausat thus copy the fit just computed.
+SUBROUTINE gridIndexZTauto(nzeta, ntau, uzeta, utau, tausat, kappa, ind)
+
+    IMPLICIT NONE
+
+    INTEGER, INTENT(IN) :: nzeta, ntau
+    DOUBLE PRECISION, INTENT(IN) :: uzeta(nzeta), utau(nzeta, ntau)
+    DOUBLE PRECISION, INTENT(IN) :: tausat(nzeta), kappa
+    INTEGER, INTENT(INOUT) :: ind(nzeta*ntau, 4)
+
+    INTEGER :: iz, it, k
+    DOUBLE PRECISION :: drow, dzeta
+
+    DO it = 2, ntau
+        DO iz = 2, nzeta
+            k = (it - 1)*nzeta + iz
+            drow = HUGE(1.0D0)
+            dzeta = HUGE(1.0D0)
+            IF (uzeta(iz) > 0.0D0 .AND. uzeta(iz - 1) > 0.0D0) THEN
+                drow = ABS(LOG(effneg(iz, it - 1)) - LOG(effneg(iz, it)))
+                dzeta = MAX(ABS(LOG(uzeta(iz - 1)) - LOG(uzeta(iz))), &
+                    & ABS(LOG(effneg(iz - 1, it)) - LOG(effneg(iz, it))))
+            END IF
+            IF (drow < dzeta) THEN
+                ind(k, 3) = iz
+                ind(k, 4) = it - 1
+            ELSE
+                ind(k, 3) = iz - 1
+                ind(k, 4) = it
+            END IF
+        END DO
+    END DO
+
+CONTAINS
+
+    DOUBLE PRECISION FUNCTION effneg(i, j)
+        INTEGER, INTENT(IN) :: i, j
+        DOUBLE PRECISION :: t
+        t = tausat(i)
+        IF (utau(i, j) >= 0.0D0) t = MIN(utau(i, j), tausat(i))
+        effneg = uzeta(i) + kappa*t
+    END FUNCTION effneg
+
+END SUBROUTINE gridIndexZTauto
 
 
 ! Visit rate values within decreasing sum levels and select a

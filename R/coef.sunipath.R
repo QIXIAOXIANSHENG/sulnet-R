@@ -5,7 +5,10 @@
 #'
 #' @details Coefficients are interpolated linearly in each grid coordinate, with
 #'   out-of-range requests clamped to the fitted endpoints. The requested
-#'   coordinates form a Cartesian grid. Original-predictor coefficients are
+#'   coordinates form a Cartesian grid. For a zeta-tau fit, a requested tau
+#'   is placed within each zeta row: every tau at or above that row's
+#'   saturation value (\code{tau.sat}) gives the sign-constrained fit, and a
+#'   tau value of the grid gives its own cell. Original-predictor coefficients are
 #'   \eqn{\gamma_j = \beta_j\theta_j}; their intercept is \eqn{\gamma_0 =
 #'   \theta_0 + \sum_j \beta_{0j}\theta_j}.
 #'
@@ -38,6 +41,12 @@ coef.sunipath <- function(
   type <- match.arg(type)
 
   using <- object$method
+  ## requested tau values: per-row interpolation that knows where each zeta
+  ## row saturates (see coefZTrows)
+  if (using == "zeta_tau" && !is.null(penalty2) &&
+    (is.matrix(object$tau) || !is.null(object$tau.sat))) {
+    return(coefZTrows(object, penalty1, penalty2, type))
+  }
   pen <- switch(using,
     zeta_tau = pen_zt(object, penalty1, penalty2),
     lambda_alpha = pen_la(object, penalty1, penalty2),
@@ -125,6 +134,9 @@ coef.sunipath <- function(
   }
 }
 
+## A tau matrix (zeta-dependent tau grid) reaches here only with penalty2 =
+## NULL, which selects every tau column; requested tau values go through
+## coefZTrows.
 pen_zt <- function(object, penalty1, penalty2) {
   if (!is.null(penalty1)) {
     pen1 <- lambda.interp(object$zeta, penalty1)
@@ -135,13 +147,14 @@ pen_zt <- function(object, penalty1, penalty2) {
       right = seq_along(object$zeta)
     )
   }
+  ntau <- if (is.matrix(object$tau)) ncol(object$tau) else length(object$tau)
   if (!is.null(penalty2)) {
-    pen2 <- lambda.interp(object$tau, penalty2)
+    pen2 <- tau.interp(object$tau, penalty2)
   } else {
     pen2 <- list(
-      left = seq_along(object$tau),
-      frac = rep(1, length(object$tau)),
-      right = seq_along(object$tau)
+      left = seq_len(ntau),
+      frac = rep(1, ntau),
+      right = seq_len(ntau)
     )
   }
   return(list(pen1 = pen1, pen2 = pen2))

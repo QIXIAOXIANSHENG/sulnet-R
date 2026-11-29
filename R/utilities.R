@@ -240,6 +240,62 @@ getmin2D <- function(pen1, pen2, cvm, cvsd, method) {
   return(list(cv.min = cv.min, cv.1se = cv.1se))
 }
 
+#' One-standard-error choice on a zeta-tau grid
+#'
+#' @details Every tau at or above \eqn{\tau_{sat}(\zeta)} gives the
+#'   sign-constrained fit, so each cell is described by its effective tau
+#'   \eqn{t = \min(\tau, \tau_{sat}(\zeta))}, its negative threshold
+#'   \eqn{e = \zeta + \kappa t} (that of a predictor with pf3/pf1 =
+#'   \eqn{\kappa}) and its share of the way to sign saturation \eqn{f =
+#'   t/\tau_{sat}(\zeta)} (1 when \eqn{\tau_{sat}(\zeta) = 0}, where every
+#'   tau gives the same fit). A cell is eligible when it was computed, its
+#'   loss is within one standard error of the minimum (\code{cvm} at most
+#'   \code{cvm + cvsd} of the minimum cell) and both its zeta and its
+#'   negative threshold are at least those of the minimum cell. The eligible
+#'   cell with the largest f is chosen, then the one with the smallest zeta
+#'   (the closest to the minimum's), then the one with the largest nominal
+#'   tau. Where \eqn{\tau_{sat}} is
+#'   unknown (NA), t is the nominal tau and f is unknown, which ranks last.
+#' @param zeta Full-data zeta grid.
+#' @param tau Full-data tau grid: a vector shared by every zeta, or an nzeta
+#'   by ntau matrix.
+#' @param tau.sat Saturation value of every zeta (NA where unknown), or
+#'   \code{NULL}.
+#' @param kappa Reference ratio pf3/pf1 (1 if \code{NULL}).
+#' @param cvm,cvsd ntau by nzeta loss matrices (rows follow the tau columns).
+#' @param kmin,amin zeta index and tau column of the minimum cell.
+#' @return \code{list(zeta, tau)} of the chosen cell, with its
+#'   \code{position} (ntau - column) for a tau matrix.
+#' @noRd
+get1seZT <- function(zeta, tau, tau.sat, kappa, cvm, cvsd, kmin, amin) {
+  nz <- length(zeta)
+  taum <- if (is.matrix(tau)) unname(tau) else matrix(tau, nz, length(tau), byrow = TRUE)
+  na <- ncol(taum)
+  if (is.null(tau.sat)) tau.sat <- rep(NA_real_, nz)
+  if (is.null(kappa)) kappa <- 1
+  tsm <- matrix(tau.sat, nz, na)
+  teff <- ifelse(is.na(tsm), taum, pmin(taum, tsm))
+  frac <- ifelse(is.na(tsm), NA_real_, ifelse(tsm > 0, teff / tsm, 1))
+  zm <- matrix(zeta, nz, na)
+  negthr <- zm + kappa * teff
+  loss <- t(cvm)
+  thr <- loss[kmin, amin] + t(cvsd)[kmin, amin]
+  if (is.na(thr)) thr <- loss[kmin, amin]
+  ok <- !is.na(loss) & loss <= thr & zm >= zeta[kmin] &
+    negthr >= negthr[kmin, amin]
+  ok[kmin, amin] <- TRUE
+  cand <- which(ok, arr.ind = TRUE)
+  fkey <- frac[cand]
+  fkey[is.na(fkey)] <- -1
+  ## largest f, then smallest zeta (all are >= the minimum's), then largest tau
+  best <- order(fkey, -zm[cand], taum[cand], decreasing = TRUE)[1L]
+  k <- cand[best, 1L]
+  a <- cand[best, 2L]
+  out <- list(zeta = zeta[k], tau = taum[k, a])
+  if (is.matrix(tau)) out$position <- na - a
+  out
+}
+
 
 
 #' Unpack a native zeta-tau coefficient grid
@@ -248,40 +304,56 @@ getmin2D <- function(pen1, pen2, cvm, cvsd, method) {
 #'   preserve grid coordinates and the computed traversal path.
 #'
 #' @details Native arrays are column-major: active coefficients vary fastest,
-#'   then zeta, then tau. Predictor indices in itheta are one-based. Only the
-#'   first napenalty rows of apenalty identify computed grid cells, except
-#'   cells with a negative ntheta, which the solver skipped for exceeding pmax
-#'   (they are also dropped from penalty.path); traversal
-#'   order need not match the rectangular storage order. Invalid counts, indices
-#'   or grid matches stop. Positive native errors stop and negative errors warn
-#'   before partial output is returned. Uncomputed cells have NA intercepts,
-#'   degrees of freedom and active-set counts, but zero sparse slope
-#'   placeholders.
+#'   then zeta, then tau. Predictor indices in itheta are one-based. The solver
+#'   visits the cells in storage order (zeta fastest, then tau), and only the
+#'   first napenalty of them are computed, except cells with a negative ntheta,
+#'   which the solver skipped for exceeding pmax or, for binomial fits, after
+#'   their tau column stopped (they are also dropped from penalty.path).
+#'   Invalid counts or indices, or a path that does not match the grid, stop.
+#'   Positive native errors stop and negative errors warn before partial
+#'   output is returned. Uncomputed cells have NA intercepts, degrees of
+#'   freedom and active-set counts, but zero sparse slope placeholders.
+#'
+#'   The solver returns one tau value per cell in utau, with -1 for tau = Inf.
+#'   A supplied grid (itgrid 0) or an automatic rectangular grid (itgrid 1,
+#'   first value Inf) has the same tau values in every zeta row and returns
+#'   them as a vector; the negative-threshold grid (itgrid 2) and supplied
+#'   rows (itgrid 3) return the nzeta by ntau matrix.
+#'   A rectangular grid whose saturation values are all zero has every tau
+#'   equal to 0; the solver then fits only the first column, which is
+#'   returned as the single tau value 0.
 #'
 #' @param fit List returned by the corresponding native grid solver, including
-#'   grid dimensions and vectors, napenalty, theta0, theta, itheta, ntheta,
-#'   apenalty, and jerr.
+#'   grid dimensions, uzeta, utau, itgrid, tausat, napenalty, theta0, theta,
+#'   itheta, ntheta, apenalty, and jerr.
 #' @param maxit Pass limit used to format native convergence messages.
 #' @param pmax Leading dimension of the compressed native coefficient arrays.
 #' @param nvars Number of predictors in the full design.
 #' @param vnames Predictor names for coefficient matrix rows.
 #' @return A list containing theta (one nvars by first-grid-length sparse matrix
-#'   per second-coordinate value), theta0 and df matrices, dim, the zeta and tau
-#'   vectors, ntheta, napenalty, a logical computed matrix, and penalty.path.
-#'   Theta coefficients refer to the transformed predictors, before
-#'   reconstruction.
+#'   per second-coordinate value), theta0 and df matrices, dim, zeta, tau (a
+#'   vector, or a matrix for the negative-threshold grid and supplied rows),
+#'   tau.grid ("user", "rectangular" or "negative_threshold"), tau.sat (the
+#'   saturation value of every zeta from its first-column fit; with a finite
+#'   first column tau_1, min(tau_1, saturation value); NA where a supplied
+#'   grid's first-column fit is missing), ntheta, napenalty, a logical
+#'   computed matrix, and penalty.path. Theta coefficients refer to the
+#'   transformed predictors, before reconstruction.
 #' @noRd
 getoutputZT <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
   nzeta <- as.integer(fit$nzeta[1L])
-  ntau <- as.integer(fit$ntau[1L])
+  ntau.fit <- as.integer(fit$ntau[1L])
+  itgrid <- if (is.null(fit$itgrid)) 0L else as.integer(fit$itgrid[1L])
 
   zeta <- as.numeric(fit$uzeta[seq_len(nzeta)])
-  tau <- as.numeric(fit$utau[seq_len(ntau)])
+  taumat <- matrix(as.numeric(fit$utau[seq_len(nzeta * ntau.fit)]),
+    nzeta, ntau.fit)
+  taumat[taumat < 0] <- Inf
 
-  npenalty <- nzeta * ntau
+  npenalty.fit <- nzeta * ntau.fit
   napenalty <- as.integer(fit$napenalty[1L])
 
-  if (napenalty < 0L || napenalty > npenalty) {
+  if (napenalty < 0L || napenalty > npenalty.fit) {
     stop("invalid napenalty returned by suniZTNET", call. = FALSE)
   }
 
@@ -289,6 +361,15 @@ getoutputZT <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
   ## Check Fortran error
   ## ------------------------------------------------------------
   grid_err(fit$jerr, maxit, pmax, perlevel)
+
+  ## A rectangular automatic grid without any saturation keeps one column.
+  ntau <- ntau.fit
+  if (itgrid == 1L && all(taumat == 0)) {
+    ntau <- 1L
+    taumat <- taumat[, 1L, drop = FALSE]
+  }
+  tau <- if (itgrid >= 2L) taumat else taumat[1L, ]
+  npenalty <- nzeta * ntau
 
   ## ------------------------------------------------------------
   ## Names
@@ -337,14 +418,15 @@ getoutputZT <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
   ## Only rows 1:napenalty are valid.
   ## ------------------------------------------------------------
   apenalty <- matrix(
-    as.numeric(fit$apenalty[seq_len(2L * npenalty)]),
-    nrow = npenalty,
+    as.numeric(fit$apenalty[seq_len(2L * npenalty.fit)]),
+    nrow = npenalty.fit,
     ncol = 2L
   )
   colnames(apenalty) <- c("zeta", "tau")
 
   if (napenalty > 0L) {
     penalty.path <- apenalty[seq_len(napenalty), , drop = FALSE]
+    penalty.path[penalty.path[, 2L] < 0, 2L] <- Inf
     rownames(penalty.path) <- paste0(
       "p",
       seq_len(napenalty) - 1L
@@ -367,10 +449,13 @@ getoutputZT <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
   )
 
   if (napenalty > 0L) {
-    iz.path <- match(penalty.path[, 1L], zeta)
-    it.path <- match(penalty.path[, 2L], tau)
+    l.path <- seq_len(napenalty) - 1L
+    iz.path <- l.path %% nzeta + 1L
+    it.path <- l.path %/% nzeta + 1L
 
-    if (anyNA(iz.path) || anyNA(it.path)) {
+    if (any(it.path > ntau) ||
+      any(penalty.path[, 1L] != zeta[iz.path]) ||
+      any(penalty.path[, 2L] != taumat[cbind(iz.path, it.path)])) {
       stop(
         "apenalty returned by suniZTNET does not match uzeta/utau",
         call. = FALSE
@@ -506,6 +591,16 @@ getoutputZT <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
   ## interpreted as a valid active-set size.
   ntheta[!computed] <- NA_integer_
 
+  if (itgrid >= 2L) {
+    dimnames(tau) <- list(zetanames, taunames)
+  }
+  ## -1: a supplied grid whose first-column fit is missing in that row
+  tau.sat <- NULL
+  if (!is.null(fit$tausat)) {
+    tau.sat <- as.numeric(fit$tausat[seq_len(nzeta)])
+    tau.sat[tau.sat < 0] <- NA_real_
+  }
+
   list(
     theta0 = theta0,
     theta = theta,
@@ -513,6 +608,8 @@ getoutputZT <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
     dim = c(nvars, nzeta, ntau),
     zeta = zeta,
     tau = tau,
+    tau.grid = c("user", "rectangular", "negative_threshold", "user")[itgrid + 1L],
+    tau.sat = tau.sat,
     ntheta = ntheta,
     napenalty = napenalty,
     computed = computed,
@@ -1166,6 +1263,149 @@ lambda.interp <- function(lambda, s) {
   list(left = left, right = right, frac = sfrac)
 }
 
+## lambda.interp for a decreasing tau grid that may start with Inf (the
+## sign-constrained fit, a hard constraint rather than a large tau): a request
+## of Inf gets that column, and finite requests are interpolated among the
+## finite values only.
+tau.interp <- function(tau, s) {
+  if (!length(tau) || is.finite(tau[1L])) {
+    return(lambda.interp(tau, s))
+  }
+  nums <- length(s)
+  out <- list(left = rep(1L, nums), right = rep(1L, nums), frac = rep(1, nums))
+  fin <- is.finite(s)
+  if (length(tau) > 1L && any(fin)) {
+    sub <- lambda.interp(tau[-1L], s[fin])
+    out$left[fin] <- sub$left + 1L
+    out$right[fin] <- sub$right + 1L
+    out$frac[fin] <- sub$frac
+  }
+  out
+}
+
+## Weights of one zeta row of a zeta-tau grid at tau = s. v holds the row's
+## tau values in decreasing order (possibly from Inf); every tau >= ts, the
+## row's saturation value, gives the sign-constrained fit of the first
+## column (ts = NA: unknown, no such cap). A value of the row is returned
+## exactly (its first column); otherwise s is interpolated linearly between
+## the two neighbouring values of the row.
+ztRowWeights <- function(v, ts, s) {
+  n <- length(v)
+  hit <- which(v == s)
+  if (length(hit)) {
+    return(list(pos = hit[1L], w = 1))
+  }
+  if (is.na(ts)) ts <- Inf
+  v <- pmin(v, ts)
+  if (s >= v[1L]) {
+    return(list(pos = 1L, w = 1))
+  }
+  if (s <= v[n]) {
+    return(list(pos = n, w = 1))
+  }
+  i <- max(which(v >= s))
+  if (v[i] == s) {
+    return(list(pos = i, w = 1))
+  }
+  w <- (s - v[i + 1L]) / (v[i] - v[i + 1L])
+  list(pos = c(i, i + 1L), w = c(w, 1 - w))
+}
+
+#' Coefficients of a zeta-tau fit at requested tau values
+#'
+#' Evaluate the coefficients of a zeta-tau fit (tau vector, or an nzeta by
+#'   ntau matrix for the negative-threshold grid or supplied rows) at the
+#'   requested (zeta, tau) pairs, using the saturation values.
+#'
+#' @details A requested zeta is interpolated linearly between its two
+#'   neighbouring zeta rows. Within each of those rows, a tau value of the
+#'   row gives that cell; any other tau is interpolated linearly between the
+#'   row's own tau values, where every tau at or above the row's saturation
+#'   value \code{tau.sat} counts as the sign-constrained fit of the first
+#'   column. Each pair thus combines at most four computed cells, and a grid
+#'   cell itself is returned exactly.
+#' @param object A zeta-tau fit.
+#' @param penalty1 Requested zeta values, or \code{NULL} for the fitted grid.
+#' @param penalty2 Requested tau values (not \code{NULL}).
+#' @param type As in \code{coef.sunipath}.
+#' @return As \code{coef.sunipath}: one element per requested tau value.
+#' @noRd
+coefZTrows <- function(object, penalty1, penalty2, type) {
+  zeta <- object$zeta
+  nzeta <- length(zeta)
+  tau <- object$tau
+  if (!is.matrix(tau)) {
+    tau <- matrix(tau, nzeta, length(tau), byrow = TRUE)
+  }
+  tsat <- object$tau.sat
+  if (is.null(tsat)) {
+    tsat <- rep(NA_real_, nzeta)
+  }
+  if (is.null(penalty1)) {
+    pen1 <- list(
+      left = seq_len(nzeta), right = seq_len(nzeta), frac = rep(1, nzeta)
+    )
+  } else {
+    pen1 <- lambda.interp(zeta, penalty1)
+  }
+  nz <- length(pen1$frac)
+  inner <- type == "inner"
+  coefs <- if (inner) object$inner$theta else object$gamma
+  coefs0 <- if (inner) object$inner$theta0 else object$gamma0
+  using <- strsplit(object$method, "_")[[1]]
+
+  out <- lapply(as.numeric(penalty2), function(s) {
+    ii <- integer(0)
+    jj <- integer(0)
+    ww <- numeric(0)
+    pp <- integer(0)
+    for (c in seq_len(nz)) {
+      rows <- c(pen1$left[c], pen1$right[c])
+      wz <- c(pen1$frac[c], 1 - pen1$frac[c])
+      if (rows[1L] == rows[2L]) wz <- c(1, 0)
+      for (side in 1:2) {
+        if (wz[side] == 0) next
+        k <- rows[side]
+        rw <- ztRowWeights(tau[k, ], tsat[k], s)
+        ii <- c(ii, rep(k, length(rw$pos)))
+        jj <- c(jj, rep(c, length(rw$pos)))
+        ww <- c(ww, wz[side] * rw$w)
+        pp <- c(pp, rw$pos)
+      }
+    }
+    keep <- ww != 0
+    ii <- ii[keep]
+    jj <- jj[keep]
+    ww <- ww[keep]
+    pp <- pp[keep]
+    g <- NULL
+    for (a in unique(pp)) {
+      sel <- pp == a
+      W <- Matrix::sparseMatrix(
+        i = ii[sel], j = jj[sel], x = ww[sel], dims = c(nzeta, nz)
+      )
+      ga <- coefs[[a]] %*% W
+      g <- if (is.null(g)) ga else g + ga
+    }
+    g0 <- as.numeric(tapply(
+      ww * coefs0[cbind(ii, pp)], factor(jj, levels = seq_len(nz)), sum
+    ))
+    g <- rbind(g0, g)
+    rownames(g)[1L] <- ""
+    if (!inner) {
+      colnames(g) <- paste0(using[1L], seq_len(ncol(g)))
+    }
+    g
+  })
+  names(out) <- paste0(using[2L], seq_along(out))
+  if (type == "nonzero") {
+    return(lapply(out, function(x) {
+      nonzero(x[-1, , drop = FALSE], bystep = TRUE)
+    }))
+  }
+  out
+}
+
 lamextend <- function(lambda, flmin, nlam, ulam) {
   if (flmin >= 1) {
     ulam
@@ -1276,6 +1516,58 @@ nonzero <- function(beta, bystep = FALSE) {
       which
     }
   }
+}
+
+#' Design matrix handed to the Gaussian grid solvers
+#'
+#' With an intercept the solvers center the columns of F, so
+#'   \eqn{F_j = \beta_j x_j + \beta_{0j}} and \eqn{\beta_j (x_j -
+#'   \bar{x}_j)} give the same theta. Forming F adds the offset
+#'   \eqn{\beta_{0j}} (about mean(y)) to every entry, which costs about
+#'   \eqn{\epsilon|\bar{y}|/\operatorname{sd}(F_j)} of relative precision
+#'   before the solver centers it again. With an intercept the solvers
+#'   therefore get the centered columns, built without the offset, and
+#'   \code{shiftTheta0} moves their intercepts back to the scale of F.
+#' @param x Predictor matrix.
+#' @param f The n by p matrix F returned by \code{betaFIT}.
+#' @param betaFIT First-stage native result with \code{beta} and \code{beta0}.
+#' @param intr Integer intercept flag.
+#' @return A list with \code{f}, the matrix for the solver, and \code{shift},
+#'   the column constants \eqn{F_j - f_j} (\code{NULL} without an intercept,
+#'   when \code{f} is F itself).
+#' @noRd
+solverDesign <- function(x, f, betaFIT, intr) {
+  if (intr != 1L) {
+    return(list(f = f, shift = NULL))
+  }
+  beta <- as.double(betaFIT$beta)
+  xb <- sweep(x, 2L, beta, "*")
+  m <- colMeans(xb)
+  fs <- sweep(xb, 2L, m)
+  storage.mode(fs) <- "double"
+  list(f = fs, shift = as.double(betaFIT$beta0) + m)
+}
+
+#' Move solver intercepts to the scale of F
+#'
+#' A fit \eqn{\theta_0^s + \sum_j \theta_j f_j} on columns
+#'   \eqn{f_j = F_j - c_j} equals \eqn{\theta_0 + \sum_j \theta_j F_j} with
+#'   \eqn{\theta_0 = \theta_0^s - \sum_j c_j \theta_j}.
+#' @param out Converted grid output with \code{theta} (list of p by
+#'   first-grid sparse matrices) and \code{theta0} (first-grid by second-grid).
+#' @param shift Column constants \eqn{c_j}, or \code{NULL} for no change.
+#' @return \code{out} with \code{theta0} on the scale of F; uncomputed (NA)
+#'   cells stay NA.
+#' @noRd
+shiftTheta0 <- function(out, shift) {
+  if (is.null(shift)) {
+    return(out)
+  }
+  for (k in seq_along(out$theta)) {
+    out$theta0[, k] <- out$theta0[, k] -
+      as.numeric(crossprod(shift, out$theta[[k]]))
+  }
+  out
 }
 
 #' Reconstruct coefficients on the original predictor scale

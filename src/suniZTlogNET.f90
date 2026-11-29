@@ -1,6 +1,12 @@
+! Binomial zeta-tau grid; the arguments are those of suniZTNET (utau holds
+! one tau value per cell, a negative value is tau = infinity, itgrid = 1 or 2
+! builds the tau grid from the sign-constrained first column, and itgrid = 3
+! fits supplied rows in the order of the automatic grids; tausat is returned
+! for every itgrid as in suniZTNET).
 SUBROUTINE suniZTlogNET(lam2, nobs, nvars, x, y, jd, pf, pf2, pf3, pmax, nzeta,&
-& ntau, uzeta, utau, eps, isd, intr, maxit, napenalty, theta0, &
-& theta, itheta, ntheta, apenalty, npass, diffzeta, difftau, jerr)
+& ntau, uzeta, utau, eps, isd, intr, maxit, itgrid, flmint, kappa, &
+& napenalty, theta0, theta, itheta, ntheta, apenalty, npass, tausat, &
+& diffzeta, difftau, jerr)
     IMPLICIT NONE
 
     INTEGER :: nobs
@@ -10,6 +16,7 @@ SUBROUTINE suniZTlogNET(lam2, nobs, nvars, x, y, jd, pf, pf2, pf3, pmax, nzeta,&
     INTEGER :: ntau
     INTEGER :: isd
     INTEGER :: intr
+    INTEGER :: itgrid
     INTEGER :: napenalty
     INTEGER :: npass
     INTEGER :: jerr
@@ -19,6 +26,8 @@ SUBROUTINE suniZTlogNET(lam2, nobs, nvars, x, y, jd, pf, pf2, pf3, pmax, nzeta,&
     INTEGER :: ntheta(nzeta, ntau)
     DOUBLE PRECISION :: lam2
     DOUBLE PRECISION :: eps
+    DOUBLE PRECISION :: flmint
+    DOUBLE PRECISION :: kappa
     DOUBLE PRECISION :: diffzeta
     DOUBLE PRECISION :: difftau
     DOUBLE PRECISION :: x(nobs, nvars)
@@ -27,7 +36,8 @@ SUBROUTINE suniZTlogNET(lam2, nobs, nvars, x, y, jd, pf, pf2, pf3, pmax, nzeta,&
     DOUBLE PRECISION :: pf2(nvars)
     DOUBLE PRECISION :: pf3(nvars)
     DOUBLE PRECISION :: uzeta(nzeta)
-    DOUBLE PRECISION :: utau(ntau)
+    DOUBLE PRECISION :: utau(nzeta, ntau)
+    DOUBLE PRECISION :: tausat(nzeta)
     DOUBLE PRECISION :: theta0(1, nzeta, ntau)
     DOUBLE PRECISION :: theta(pmax, nzeta, ntau)
     DOUBLE PRECISION :: apenalty(nzeta * ntau, 2)
@@ -77,10 +87,16 @@ SUBROUTINE suniZTlogNET(lam2, nobs, nvars, x, y, jd, pf, pf2, pf3, pmax, nzeta,&
     pf2 = MAX(0.0D0, pf2)
     pf3 = MAX(0.0D0, pf3)
     CALL standard(nobs, nvars, x, ju, isd, intr, xmean, xnorm, maj)
-    CALL gridIndexZT(nzeta, ntau, uzeta, utau, ind, diffzeta, difftau)
+    IF (itgrid == 0) THEN
+        CALL gridIndexZT(nzeta, ntau, uzeta, utau(1, :), ind, diffzeta, &
+            & difftau)
+    ELSE
+        CALL gridIndexZT(nzeta, ntau, uzeta, utau(1, :), ind, 0.0D0, 1.0D0)
+    END IF
     CALL suniZTlogNETpath(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, &
-        & pmax, nzeta, ntau, uzeta, utau, eps, maxit, napenalty, theta0, &
-        & theta, itheta, ntheta, apenalty, npass, ind, intr, jerr)
+        & pmax, nzeta, ntau, uzeta, utau, eps, maxit, itgrid, flmint, kappa, &
+        & napenalty, theta0, theta, itheta, ntheta, apenalty, npass, tausat, &
+        & ind, intr, jerr)
     IF (jerr > 0) RETURN
 
     ! -------- ORGANIZE THETA AFTERWARDS -------- !
@@ -105,11 +121,21 @@ END SUBROUTINE suniZTlogNET
 
 ! Positive threshold zeta*pf and negative threshold zeta*pf + tau*pf3,
 ! solved cell by cell by the shared IRLS grid solver in sunilogpath.f90.
+! tau = infinity (utau < 0) gets a huge tau multiplier, so a column with
+! pf3 > 0 never turns negative while one with pf3 = 0 keeps both signs.
+! With itgrid > 0 the first column (tau = infinity) is solved first; its
+! saturation values set the tau values of the other columns (ztgrid in
+! getlambda.f90; itgrid = 3 keeps the supplied values) and order them, and
+! those columns are then solved.
 SUBROUTINE suniZTlogNETpath(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, &
-    & pmax, nzeta, ntau, uzeta, utau, eps, maxit, napenalty, theta0, theta, &
-    & itheta, ntheta, apenalty, npass, ind, intr, jerr)
+    & pmax, nzeta, ntau, uzeta, utau, eps, maxit, itgrid, flmint, kappa, &
+    & napenalty, theta0, theta, itheta, ntheta, apenalty, npass, tausat, &
+    & ind, intr, jerr)
 
     IMPLICIT NONE
+
+    DOUBLE PRECISION, PARAMETER :: bigtau = 1.0D300
+    DOUBLE PRECISION, PARAMETER :: pmin = 1.0D-9
 
     INTEGER :: nobs
     INTEGER :: nvars
@@ -117,6 +143,7 @@ SUBROUTINE suniZTlogNETpath(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, &
     INTEGER :: nzeta
     INTEGER :: ntau
     INTEGER :: maxit
+    INTEGER :: itgrid
     INTEGER :: napenalty
     INTEGER :: npass
     INTEGER :: intr
@@ -133,33 +160,134 @@ SUBROUTINE suniZTlogNETpath(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, &
     DOUBLE PRECISION :: pf2(nvars)
     DOUBLE PRECISION :: pf3(nvars)
     DOUBLE PRECISION :: uzeta(nzeta)
-    DOUBLE PRECISION :: utau(ntau)
+    DOUBLE PRECISION :: utau(nzeta, ntau)
     DOUBLE PRECISION :: eps
+    DOUBLE PRECISION :: flmint
+    DOUBLE PRECISION :: kappa
+    DOUBLE PRECISION :: tausat(nzeta)
     DOUBLE PRECISION :: theta0(1, nzeta, ntau)
     DOUBLE PRECISION :: theta(pmax, nzeta, ntau)
     DOUBLE PRECISION :: apenalty(nzeta*ntau, 2)
 
+    DOUBLE PRECISION :: taumax
+    DOUBLE PRECISION :: fmax
+    DOUBLE PRECISION :: q
     DOUBLE PRECISION, DIMENSION(:,:), ALLOCATABLE :: pen
+    DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: eta
+    DOUBLE PRECISION, DIMENSION(:), ALLOCATABLE :: rr
 
+    INTEGER :: i
+    INTEGER :: j
+    INTEGER :: k
     INTEGER :: l
     INTEGER :: iz
     INTEGER :: it
+    INTEGER :: ierr
+    INTEGER :: ncell
+    INTEGER, DIMENSION(:), ALLOCATABLE :: satok
 
-    ALLOCATE (pen(1:(nzeta*ntau), 1:3), STAT=jerr)
+    ncell = nzeta*ntau
+    ALLOCATE (pen(1:ncell, 1:3), STAT=jerr)
+    ALLOCATE (eta(1:nobs), STAT=ierr)
+    jerr = jerr + ierr
+    ALLOCATE (rr(1:nobs), STAT=ierr)
+    jerr = jerr + ierr
+    ALLOCATE (satok(1:nzeta), STAT=ierr)
+    jerr = jerr + ierr
     IF (jerr /= 0) RETURN
 
-    DO l = 1, nzeta*ntau
+    satok = 0
+    tausat = 0.0D0
+    taumax = 0.0D0
+    IF (itgrid == 1 .OR. itgrid == 2) utau(:, 1) = -1.0D0
+
+    IF (itgrid == 0) THEN
+        CALL ztlogpen(1, ncell)
+        CALL sunilogpathrange(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, &
+            & pmax, nzeta, ntau, pen, ind, 1, ncell, eps, maxit, intr, &
+            & napenalty, theta0, theta, itheta, ntheta, npass, jerr)
+        CALL colsat()
+    ELSE
+        ! -------- FIRST COLUMN: TAU = INFINITY -------- !
+        CALL ztlogpen(1, nzeta)
+        CALL sunilogpathrange(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, &
+            & pmax, nzeta, ntau, pen, ind, 1, nzeta, eps, maxit, intr, &
+            & napenalty, theta0, theta, itheta, ntheta, npass, jerr)
+        CALL colsat()
+        IF (itgrid /= 3) THEN
+            CALL ztgrid(nzeta, ntau, uzeta, tausat, satok, itgrid, flmint, &
+                & kappa, utau, taumax)
+        END IF
+        ! -------- OTHER COLUMNS -------- !
+        ! taumax = 0 (rectangular): tau has no effect, one column is enough
+        IF (.NOT. (itgrid == 1 .AND. taumax <= 0.0D0) .AND. ntau > 1) THEN
+            CALL gridIndexZTauto(nzeta, ntau, uzeta, utau, tausat, kappa, ind)
+            CALL ztlogpen(nzeta + 1, ncell)
+            CALL sunilogpathrange(lam2, nobs, nvars, x, y, ju, pf, pf2, &
+                & pf3, pmax, nzeta, ntau, pen, ind, nzeta + 1, ncell, eps, &
+                & maxit, intr, napenalty, theta0, theta, itheta, ntheta, &
+                & npass, jerr)
+        END IF
+    END IF
+
+    DO l = 1, napenalty
         iz = ind(l, 1)
         it = ind(l, 2)
-        pen(l, 1) = uzeta(iz)
-        pen(l, 2) = utau(it)
-        pen(l, 3) = uzeta(iz)
         apenalty(l, 1) = uzeta(iz)
-        apenalty(l, 2) = utau(it)
+        apenalty(l, 2) = utau(iz, it)
     END DO
-    CALL sunilogpath(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, pmax, &
-        & nzeta, ntau, pen, ind, eps, maxit, intr, napenalty, theta0, theta, &
-        & itheta, ntheta, npass, jerr)
-    DEALLOCATE (pen)
+    ! supplied grids: rows whose first-column fit is missing have no
+    ! saturation value (-1, NA in R)
+    IF (itgrid == 0 .OR. itgrid == 3) THEN
+        WHERE (satok == 0) tausat = -1.0D0
+    END IF
+    DEALLOCATE (pen, eta, rr, satok)
     RETURN
+
+CONTAINS
+
+    ! Saturation values from the loss gradient at the computed fits of
+    ! column 1 (the sign-constrained fits when that column is tau =
+    ! infinity), capped at that column's tau when it is finite.
+    SUBROUTINE colsat()
+        INTEGER :: lc
+        fmax = LOG(1.0D0/pmin - 1.0D0)
+        DO lc = 1, napenalty
+            iz = ind(lc, 1)
+            IF (ind(lc, 2) /= 1 .OR. ntheta(iz, 1) < 0) CYCLE
+            eta = theta0(1, iz, 1)
+            DO j = 1, ntheta(iz, 1)
+                k = itheta(j, iz, 1)
+                eta = eta + x(:, k)*theta(j, iz, 1)
+            END DO
+            DO i = 1, nobs
+                IF (eta(i) < -fmax) THEN
+                    q = 0.0D0
+                ELSE IF (eta(i) > fmax) THEN
+                    q = 1.0D0
+                ELSE
+                    q = 1.0D0/(1.0D0 + EXP(-eta(i)))
+                END IF
+                rr(i) = 0.5D0*(1.0D0 + y(i)) - q
+            END DO
+            CALL ztsat(nobs, nvars, x, rr, 1.0D0/DBLE(nobs), ju, pf, pf3, &
+                & uzeta(iz), tausat(iz))
+            IF (utau(iz, 1) >= 0.0D0) tausat(iz) = MIN(tausat(iz), utau(iz, 1))
+            satok(iz) = 1
+        END DO
+    END SUBROUTINE colsat
+
+    ! Multipliers of cells l1..l2: positive threshold zeta*pf, negative
+    ! threshold tau*pf3 + zeta*pf.
+    SUBROUTINE ztlogpen(l1, l2)
+        INTEGER, INTENT(IN) :: l1, l2
+        INTEGER :: ll
+        DO ll = l1, l2
+            pen(ll, 1) = uzeta(ind(ll, 1))
+            pen(ll, 2) = utau(ind(ll, 1), ind(ll, 2))
+            IF (pen(ll, 2) < 0.0D0) pen(ll, 2) = bigtau
+            pen(ll, 3) = uzeta(ind(ll, 1))
+        END DO
+    END SUBROUTINE ztlogpen
+
 END SUBROUTINE suniZTlogNETpath

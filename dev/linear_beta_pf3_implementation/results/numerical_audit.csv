@@ -1,0 +1,14 @@
+"check","value"
+"installed_SD_correction",1
+"candidate_factor_error",0
+"tau0_coefficient_difference",0
+"tau0_CV_difference",0
+"KKT_max_violation",4.03879572322097e-09
+"intercept_max_gradient",1.21583298984262e-16
+"saturated_coefficient_difference",0
+"confidence_times2_tau_div2_error",0
+"predictor_units_error",3.81639164714898e-17
+"response_units_error",1.11022302462516e-16
+"tighter_tolerance_error",1.7801934104611e-07
+"confidence_after_magnitude_rescaling_error",0
+"one_zero_confidence_factor",0

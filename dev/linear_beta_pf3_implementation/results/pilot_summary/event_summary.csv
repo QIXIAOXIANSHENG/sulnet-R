@@ -1,0 +1,7 @@
+"method","baseline","n","failures","events","rate","lower95","upper95","strongest","both_strict","tau0_events"
+"corrected","adalasso_uni",50,0,0,0,0,0.0713475991333587,0,0,0
+"corrected","unilasso",50,50,45,0.9,0.786397685625204,0.95652423506811,45,45,45
+"corrected","unilasso_no_loo",50,50,45,0.9,0.786397685625204,0.95652423506811,45,45,45
+"proposed","adalasso_uni",50,0,0,0,0,0.0713475991333587,0,0,0
+"proposed","unilasso",50,50,45,0.9,0.786397685625204,0.95652423506811,45,45,45
+"proposed","unilasso_no_loo",50,50,45,0.9,0.786397685625204,0.95652423506811,45,45,45

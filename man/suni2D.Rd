@@ -16,7 +16,7 @@ suni2D(
   nalpha = 20,
   nsum = 100,
   nrate = 20,
-  lambda.factor = ifelse(nobs < nvars, 0.01, 1e-04),
+  lambda.factor = 1e-04,
   zeta = NULL,
   tau = NULL,
   lambda = NULL,
@@ -29,10 +29,15 @@ suni2D(
   pf3 = rep(1, nvars),
   exclude,
   pmax = nvars,
-  standardize = TRUE,
+  standardize = FALSE,
   intercept = TRUE,
   eps = 1e-08,
-  maxit = 1e+05
+  maxit = 1e+05,
+  pf3.adjust = FALSE,
+  prior.scale = c("standardized", "raw"),
+  sign.penalty = c("all", "prior"),
+  prior.anchor = c("max", "median"),
+  tau.grid = c("rectangular", "negative_threshold")
 )
 }
 \arguments{
@@ -45,9 +50,11 @@ character, or factor) without missing values; it is converted to a factor
 and the first level is coded -1 and the second +1.}
 
 \item{beta}{Optional prior weights: a two-element list of predictor indices
-and values, or a length-p vector. List indices are clamped to [1, p] and
-duplicate indices rejected. Zero or NA priors fall back to data-derived
-slopes.}
+(or column names of \code{x}) and numeric values, or a length-p numeric
+vector. List indices must be whole numbers in 1, ..., p; out-of-range,
+fractional, unknown or duplicate entries are errors. Zero or NA priors
+fall back to data-derived slopes. See \code{prior.scale} for their units
+and Details for how they are rescaled.}
 
 \item{method}{Penalty parameterization: \code{"zeta_tau"},
 \code{"lambda_alpha"}, or \code{"sum_rate"}. Default is \code{"zeta_tau"}.}
@@ -59,8 +66,9 @@ uses the logistic first-stage fit and logistic grid routines.}
 \item{nzeta}{Requested number of automatically generated zeta values; default
 100. Ignored when \code{zeta} or other \code{method} is supplied.}
 
-\item{ntau}{Requested number of automatically generated tau values; default
-20. Ignored when \code{tau} or other \code{method} is supplied.}
+\item{ntau}{Requested number of automatically generated tau values per
+zeta, including tau = Inf and 0; default 20, at least 3. Ignored when
+\code{tau} or other \code{method} is supplied.}
 
 \item{nlambda}{Requested number of automatically generated lambda values;
 default 100. Ignored when \code{lambda} or other \code{method} is supplied.}
@@ -75,14 +83,25 @@ default 20. Ignored when \code{alpha} or other \code{method} is supplied.}
 20. Ignored when \code{rate} or other \code{method} is supplied.}
 
 \item{lambda.factor}{Ratio controlling the lower end of an automatically
-generated penalty path; defaults to 0.01 when observations are fewer than
-predictors, and 0.0001 otherwise.}
+generated penalty path; default 0.0001. With \code{standardize = FALSE},
+the zeta value at which predictor \eqn{j} enters scales with its squared
+marginal correlation, so 0.0001 spans roughly the range that 0.01 spans
+on a lasso path. For zeta_tau it sets the lower end of the zeta grid and,
+with \code{tau.grid = "rectangular"}, the smallest positive tau relative
+to the largest. Values below 1e-6 are raised to 1e-6.}
 
 \item{zeta}{Optional nonnegative zeta grid, sorted in decreasing order.
 \code{NULL} requests an automatically generated grid of length \code{nzeta}.}
 
-\item{tau}{Optional nonnegative tau grid, sorted in decreasing order.
-\code{NULL} requests an automatically generated grid of length \code{ntau}.}
+\item{tau}{Optional nonnegative tau grid, sorted in decreasing order and
+used for every zeta. \code{Inf} is allowed and is fitted as the hard sign
+constraint (no predictor with a positive \code{pf3} takes the penalized
+sign). A matrix gives tau values that depend on zeta: one row per value
+of \code{zeta}, which must then be supplied in strictly decreasing order,
+each row in decreasing order (for example \code{fit$tau} and
+\code{fit$zeta} of a negative-threshold fit, to refit its grid on other
+data). \code{NULL} requests an automatically generated grid of
+\code{ntau} values per zeta (see \code{tau.grid}).}
 
 \item{lambda}{Optional nonnegative lambda values, sorted in decreasing order.
 \code{NULL} requests an automatically generated grid of length \code{nlambda}.}
@@ -122,8 +141,14 @@ the penalized fit.}
 \item{pmax}{Maximum active-set size allowed at each grid cell; default p.
 Cells that would exceed it are skipped (left uncomputed) with a warning.}
 
-\item{standardize}{Whether the native solver scales its input predictors.
-Returned coefficients are rescaled by the solver.}
+\item{standardize}{Whether the native solver scales the columns of F;
+default \code{FALSE}. With \code{FALSE} the penalties act on F as
+constructed, so the magnitudes of the first-stage weights \eqn{\beta_j}
+(univariate slopes and rescaled priors) act as adaptive-lasso weights,
+\eqn{1/|\beta_j|} on the original scale. With \code{TRUE} standardizing
+\eqn{F_j} removes \eqn{|\beta_j|}: only the signs of \eqn{\beta_j} are
+used and the fit is a sign-penalized lasso on the standardized
+predictors. Returned coefficients are on the original scale either way.}
 
 \item{intercept}{Whether to fit an intercept in the penalized stage.
 Univariate preprocessing, when used, computes its own predictor-specific
@@ -160,6 +185,52 @@ total is at most the largest integer): a value whose cells use it up
 stops at the cell that did not converge, its remaining cells are left
 uncomputed with a warning, and the traversal continues with the other
 values.}
+
+\item{pf3.adjust}{Whether to multiply \code{pf3} by the standardized size
+\eqn{|\beta_j|\operatorname{sd}(X_j)/\operatorname{sd}(y)} of the
+first-stage weights (the absolute univariate correlation, or the rescaled
+prior); default \code{FALSE}. The extra negative penalty is then the same
+for every predictor on the standardized-coefficient scale, while the L1
+part keeps its univariate weights. The automatic tau grid uses the
+adjusted factors. Only for Gaussian \code{"zeta_tau"} fits with
+\code{standardize = FALSE}.}
+
+\item{prior.scale}{Units of the nonzero priors in \code{beta}.
+\code{"standardized"} (default) reads them as standardized coefficients,
+on the scale of \eqn{\beta_j\operatorname{sd}(X_j)/\operatorname{sd}(y)}
+(\eqn{\beta_j\operatorname{sd}(X_j)} for \code{family = "binomial"}),
+like correlations. \code{"raw"} reads them as coefficients on the
+original scale of the predictors and response, such as the coefficients
+of a source study. They are multiplied by
+\eqn{\operatorname{sd}(X_j)/\operatorname{sd}(y)}
+(\eqn{\operatorname{sd}(X_j)} for \code{"binomial"}) of the data at hand
+before the rescaling in Details, so their relative sizes on the original
+scale are kept. Raw priors on constant predictors are dropped. With
+\code{standardize = TRUE} only the signs of the priors are used, so the
+choice does not matter.}
+
+\item{sign.penalty}{Predictors that receive the negative-side penalty
+\code{pf3}. \code{"all"} (default) penalizes every coefficient whose sign
+is opposite to its first-stage weight \eqn{\beta_j}, whether that sign
+comes from a supplied prior or from the univariate fit. \code{"prior"}
+sets \code{pf3} to zero for predictors without a nonzero prior, so tau
+enforces only the user-supplied signs and the other predictors get the
+symmetric L1 penalty. Only for \code{method = "zeta_tau"}, where
+\code{pf3} multiplies the extra negative penalty; it needs at least one
+nonzero prior with a positive \code{pf3}.}
+
+\item{prior.anchor}{Standardized weight given to a supplied prior of
+median size (see Details): \code{"max"} (default), the largest absolute
+univariate correlation (binomial: standardized logistic slope), or
+\code{"median"}, their median. With \code{"median"} the anchor is about
+the size of a null predictor's correlation in sparse problems, so priors
+are penalized like noise variables; it is kept for comparison. Ignored
+without nonzero priors.}
+
+\item{tau.grid}{How the automatic zeta-tau tau grid is built when
+\code{tau} is \code{NULL}: \code{"rectangular"} (default), one tau
+sequence for every zeta, or \code{"negative_threshold"}, tau values that
+depend on zeta. See Details. Ignored for the other \code{method}s.}
 }
 \value{
 A list of classes \code{suni2D} and \code{sunipath} with components:
@@ -176,7 +247,18 @@ A list of classes \code{suni2D} and \code{sunipath} with components:
       cells).}
     \item{dim}{Dimensions of the coefficient grid.}
     \item{zeta, tau}{Penalty-coordinate vectors for a \code{"zeta_tau"}
-      fit.}
+      fit. For \code{tau.grid = "negative_threshold"} or a supplied
+      \code{tau} matrix, \code{tau} is a matrix with one row per zeta and
+      one column per position, from the largest tau (Inf for the
+      negative-threshold grid) down to the smallest; the elements of
+      \code{gamma} follow its columns.}
+    \item{tau.grid, tau.sat, kappa}{For a \code{"zeta_tau"} fit, how the
+      tau grid was made (\code{"user"}, \code{"rectangular"} or
+      \code{"negative_threshold"}), the saturation value of every zeta
+      (see Details; NA where a supplied grid's first-column fit is
+      missing), and the reference ratio \eqn{\kappa}, the median of
+      \code{pf3}/\code{pf1} over the predictors with both positive (1 for
+      the default factors).}
     \item{lambda, alpha}{Penalty-coordinate vectors for a
       \code{"lambda_alpha"} fit.}
     \item{sum, rate}{Penalty-coordinate vectors for a \code{"sum_rate"}
@@ -215,12 +297,24 @@ and \eqn{\epsilon} is a length-n random noise with zero mean.
 
   For nonconstant predictors without priors, beta is the univariate
   slope: correlation of \eqn{X_j} and \eqn{y} times \eqn{sd(y)/sd(x)}.
-  Supplied priors are multiplied by the median absolute correlation over
-  nonconstant predictors divided by the median absolute supplied
-  prior \eqn{p_s},
-  \eqn{\frac{\operatorname{med}_j\|\operatorname{Cor}(X_j,y)\|}
-  {\operatorname{med}_k|p_k|}p_s}.
-  An NA prior median is replaced by 1.
+  Supplied priors \eqn{p_s} are read as standardized coefficients (see
+  \code{prior.scale}) and become
+  \eqn{\beta_s = \frac{\kappa}{\operatorname{med}_k|p_k|}\, p_s\,
+  \frac{\operatorname{sd}(y)}{\operatorname{sd}(X_s)}}, with the median of
+  priors over the nonzero supplied priors (an NA prior median is replaced
+  by 1). The anchor \eqn{\kappa} is the largest absolute correlation
+  \eqn{\max_j|\operatorname{Cor}(X_j,y)|} over nonconstant predictors
+  (\code{prior.anchor = "max"}, default) or their median (\code{"median"}).
+  On the standardized scale a prior of median size thus gets the weight of
+  the strongest marginal predictor: with \code{standardize = FALSE} its
+  L1 weight \eqn{1/\kappa} is the smallest any predictor gets, so a sign
+  prior never makes a predictor harder to select than its own univariate
+  slope would. Only the relative sizes of the priors matter: a single
+  prior, or priors of equal size, carry sign information only, and a prior
+  much smaller than the others marks a coefficient expected to be near
+  zero, which is heavily penalized, not a weak belief in its sign. With
+  \code{standardize = TRUE} the magnitudes of all \eqn{\beta_j} cancel and
+  only their signs are used.
   It then constructs \eqn{F_{ij} = X_{ij}\beta_j +
   \beta_{0j}}, where \eqn{\beta_{0j} = \operatorname{mean}(y - X_j\beta_j)}.
 
@@ -228,11 +322,14 @@ and \eqn{\epsilon} is a length-n random noise with zero mean.
   slope and intercept of the univariate logistic regression of y on
   \eqn{X_j}. If that fit does not converge (typically under separation) its
   last iterate is used and a warning names the predictor. Supplied priors
-  \eqn{p_s} become \eqn{p_s m / (\operatorname{med}_k|p_k|\,
-  \operatorname{sd}(X_s))}, where \eqn{m} is the median absolute
-  standardized univariate logistic slope \eqn{|\beta_j \operatorname{sd}(X_j)|}
-  over nonconstant predictors, and their \eqn{\beta_{0s}} is the logistic
-  intercept fitted with that slope held fixed.
+  \eqn{p_s} become \eqn{p_s \kappa / (\operatorname{med}_k|p_k|\,
+  \operatorname{sd}(X_s))}, where \eqn{\kappa} is the largest (or, with
+  \code{prior.anchor = "median"}, the median) absolute standardized
+  univariate logistic slope \eqn{|\beta_j \operatorname{sd}(X_j)|} over
+  nonconstant predictors, and their \eqn{\beta_{0s}} is the logistic
+  intercept fitted with that slope held fixed. The largest slope skips the
+  fits that did not converge, whose slopes are inflated, unless none
+  converged.
   The native solver optionally centers/scales F and returns theta on its
   input scale. Reconstruction uses \eqn{\gamma_j = \beta_j\theta_j} and
   \eqn{\gamma_0 = \theta_0 + \sum_j \beta_{0j}\theta_j}; disabling the
@@ -301,6 +398,43 @@ For \code{family = "binomial"} each cell is solved by iteratively
   value with all coefficients zero, raised by a relative \eqn{10^{-9}} so
   that rounding cannot leave a tiny nonzero coefficient. Excluded
   predictors do not affect the automatic grids.
+
+  For \code{method = "zeta_tau"} the automatic tau grid comes from the
+  sign-constrained fits (tau = Inf: \eqn{\theta_j \ge 0} for every
+  predictor with a positive \code{pf3}), which the solver fits first, along
+  the zeta grid. At each zeta the KKT conditions give the saturation value
+  \eqn{\tau_{sat}(\zeta)}, the smallest tau at which the sign-constrained
+  fit is the solution; larger tau values give that same fit. The
+  saturation values are returned as \code{tau.sat}, and \code{tau.grid}
+  turns them into tau values:
+  \describe{
+    \item{\code{"rectangular"}}{(default) One tau sequence for every zeta:
+      tau = Inf (the sign-constrained fit), then \code{ntau} - 2 values
+      falling geometrically from one step below \eqn{\tau_{max} = (1 +
+      10^{-6})\max_\zeta \tau_{sat}(\zeta)} to \code{lambda.factor} times
+      \eqn{\tau_{max}}, then 0. If \eqn{\tau_{max} = 0}, tau has no effect
+      and the grid is the single value 0.}
+    \item{\code{"negative_threshold"}}{Tau values that depend on zeta.
+      Every zeta row has \code{ntau} positions \eqn{m = M, \ldots, 0},
+      \eqn{M} = \code{ntau} - 1: tau = Inf at \eqn{m = M}, 0 at \eqn{m = 0},
+      and in between \eqn{\tau_m = (\zeta/\kappa)\{(1 +
+      \kappa\tau_{sat}(\zeta)/\zeta)^{m/M} - 1\}}, so that the negative
+      threshold \eqn{\zeta + \kappa\tau} runs geometrically from
+      \eqn{\zeta} to \eqn{\zeta + \kappa\tau_{sat}(\zeta)}. \eqn{\kappa} is
+      the median of \code{pf3}/\code{pf1} over the predictors with both
+      positive (1 for unit factors). \code{tau} is then a zeta by position
+      matrix, which every training fold of \code{\link{cv.suni2D}} refits
+      as it is.}
+  }
+  In simulations the two grids chose equally good penalties. The
+  negative-threshold grid places every point where the fits differ, at a
+  somewhat larger cost per tau value; the rectangular grid repeats the
+  sign-constrained fit at every tau above
+  \eqn{\tau_{sat}(\zeta)}. A supplied \code{tau} vector is used for every
+  zeta, as given; a supplied matrix gives every zeta its own row. Every
+  zeta-tau fit, supplied grids included, returns \code{tau.sat} from the
+  fits of its first tau column; when that column is a finite \eqn{\tau_1}
+  it is at most \eqn{\tau_1}, since no larger tau was fitted.
 }
 \examples{
 set.seed(1)

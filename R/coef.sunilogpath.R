@@ -8,6 +8,12 @@ coef.sunilogpath <- function(
 ) {
   type <- match.arg(type)
   using <- object$method
+  ## requested tau values: per-row interpolation that knows where each zeta
+  ## row saturates (see coefZTrows)
+  if (using == "zeta_tau" && !is.null(penalty2) &&
+    (is.matrix(object$tau) || !is.null(object$tau.sat))) {
+    return(coefZTrows(object, penalty1, penalty2, type))
+  }
   pen <- switch(using,
     zeta_tau = pen_zt(object, penalty1, penalty2),
     lambda_alpha = pen_la(object, penalty1, penalty2),

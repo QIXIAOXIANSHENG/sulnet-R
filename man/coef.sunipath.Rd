@@ -42,7 +42,10 @@ Select and interpolate coefficients from a two-dimensional univariate-guided
 \details{
 Coefficients are interpolated linearly in each grid coordinate, with
   out-of-range requests clamped to the fitted endpoints. The requested
-  coordinates form a Cartesian grid. Original-predictor coefficients are
+  coordinates form a Cartesian grid. For a zeta-tau fit, a requested tau
+  is placed within each zeta row: every tau at or above that row's
+  saturation value (\code{tau.sat}) gives the sign-constrained fit, and a
+  tau value of the grid gives its own cell. Original-predictor coefficients are
   \eqn{\gamma_j = \beta_j\theta_j}; their intercept is \eqn{\gamma_0 =
   \theta_0 + \sum_j \beta_{0j}\theta_j}.
 }

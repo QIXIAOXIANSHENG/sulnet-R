@@ -33,7 +33,9 @@ Show the mean validation loss, plus and minus one standard error, and the
 Transformed coordinates are matched to the stored traversal path.
   Missing or inconsistent grid metadata produces an error. Zero tau values
   are mapped to negative infinity on the log axis, with a warning in the
-  transformed-coordinate branch.
+  transformed-coordinate branch. On the axis of a zeta-tau fit, tau = 0
+  and tau = Inf are drawn one grid step below and above the other tau
+  values; a negative-threshold tau grid is drawn by tau position instead.
 }
 \examples{
 set.seed(1)

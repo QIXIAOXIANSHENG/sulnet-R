@@ -13,10 +13,10 @@
 /* .Fortran calls */
 extern void F77_NAME(loofit)(void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(traverse_zigzag)(void *, void *, void *, void *, void *, void *, void *);
-extern void F77_NAME(suniztnet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
+extern void F77_NAME(suniztnet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(sunilanet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(sunisrnet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-extern void F77_NAME(suniztlognet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
+extern void F77_NAME(suniztlognet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(sunilalognet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(sunisrlognet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(suniwalpha)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
@@ -39,16 +39,16 @@ extern void F77_NAME(coxnet)(void *, void *, void *, void *, void *, void *, voi
 extern void F77_NAME(coxsuninet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(loglike)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(loofit_binom)(void *, void *, void *, void *, void *, void *, void *, void *);
-extern void F77_NAME(betafit)(void *, void *, void *, void *, void *, void *, void *, void *, void *);
-extern void F77_NAME(betalogfit)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
+extern void F77_NAME(betafit)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
+extern void F77_NAME(betalogfit)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 
 static const R_FortranMethodDef FortranEntries[] = {
     {"loofit",        (DL_FUNC) &F77_NAME(loofit),        8},
     {"traverse_zigzag", (DL_FUNC) &F77_NAME(traverse_zigzag), 7},
-    {"suniztnet",     (DL_FUNC) &F77_NAME(suniztnet),     28},
+    {"suniztnet",     (DL_FUNC) &F77_NAME(suniztnet),     32},
     {"sunilanet",    (DL_FUNC) &F77_NAME(sunilanet),      26},
     {"sunisrnet",    (DL_FUNC) &F77_NAME(sunisrnet),      26},
-    {"suniztlognet",     (DL_FUNC) &F77_NAME(suniztlognet),     28},
+    {"suniztlognet",     (DL_FUNC) &F77_NAME(suniztlognet),     32},
     {"sunilalognet",    (DL_FUNC) &F77_NAME(sunilalognet),      26},
     {"sunisrlognet",    (DL_FUNC) &F77_NAME(sunisrlognet),      26},
     {"suniwalpha",    (DL_FUNC) &F77_NAME(suniwalpha),    28},
@@ -71,8 +71,8 @@ static const R_FortranMethodDef FortranEntries[] = {
     {"coxsuninet",    (DL_FUNC) &F77_NAME(coxsuninet),    30},
     {"loglike",       (DL_FUNC) &F77_NAME(loglike),       11},
     {"loofit_binom",  (DL_FUNC) &F77_NAME(loofit_binom),  8},
-    {"betafit",       (DL_FUNC) &F77_NAME(betafit),       9},
-    {"betalogfit",    (DL_FUNC) &F77_NAME(betalogfit),    10},
+    {"betafit",       (DL_FUNC) &F77_NAME(betafit),       10},
+    {"betalogfit",    (DL_FUNC) &F77_NAME(betalogfit),    11},
     {NULL, NULL, 0}
 };
 
