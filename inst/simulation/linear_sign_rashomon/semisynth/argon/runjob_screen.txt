@@ -1,0 +1,28 @@
+#!/bin/sh
+## Resumable SGE job for the semi-synthetic screen. Submit from
+## /old_Users/zchen190/sulnet/sign_rashomon/semisynth after stdout/ and stderr/
+## exist. Builds results/configs.rds first if it is missing (correlation
+## matrices of the prepared real datasets and the sign-prior datasets).
+## Arguments: replicates (R expression), stale-lock hours.
+##   qsub -N ss_screen argon/runjob_screen.txt 1:20
+## Several jobs can share the task list (lock-directory claims).
+#$ -l h_rt=12:00:00
+#$ -l mf=16G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/sign_rashomon/semisynth/stdout/
+#$ -e /old_Users/zchen190/sulnet/sign_rashomon/semisynth/stderr/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+## sulnet installed from GitHub QIXIAOXIANSHENG/sulnet-R (commit 3afdd73)
+export R_LIBS=/old_Users/zchen190/sulnet/sign_rashomon/Rlib
+SS_ROOT=/old_Users/zchen190/sulnet/sign_rashomon/semisynth
+cd "$SS_ROOT" || exit 1
+if [ ! -f results/configs.rds ]; then
+  Rscript make_screen_configs.R /old_Users/zchen190/sulnet/true_data/prepared \
+    /old_Users/zchen190/sulnet/sign_data/prepared_sign results || exit 1
+fi
+Rscript run_screen.R results/configs.rds "${1:-1:20}" "$NSLOTS" results/screen "${2:-6}"

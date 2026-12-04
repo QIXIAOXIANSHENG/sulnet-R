@@ -2,9 +2,14 @@
 ! Nonzero beta_ju entries mark supplied priors; other entries use univariate
 ! slopes. Scale priors by kappa/medpj, where kappa is the largest (ianchor = 1)
 ! or the median (ianchor = 0) absolute correlation over nonconstant
-! predictors, then return beta, predictor offsets beta0, and
+! predictors (ianchor = 2: no rescaling, the priors are standardized
+! coefficients used as given), then return beta, predictor offsets beta0, and
 ! fit(:,j) = x(:,j)*beta(j) + beta0(j). No LOO step is performed.
-SUBROUTINE betaFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, ianchor, fit)
+! The standardized weights (rescaled priors and correlations) span at most
+! 1/wfloor: a nonzero weight smaller than wfloor times the largest is raised
+! to that size with its sign kept, so that no column of fit is a constant
+! plus a variation lost to rounding. nfloor counts the raised priors.
+SUBROUTINE betaFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, ianchor, fit, nfloor)
     ! -----------------------------------------------------------------------
     IMPLICIT NONE
     ! -------- INPUT VARIABLES -------- !
@@ -19,8 +24,12 @@ SUBROUTINE betaFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, ianchor, fit)
     DOUBLE PRECISION :: beta0(nvars)
     DOUBLE PRECISION :: beta(nvars)
     DOUBLE PRECISION :: fit(nobs, nvars)
+    INTEGER :: nfloor
     ! -------- LOCAL DECLARATIONS -------- !
     INTEGER :: j
+    DOUBLE PRECISION, PARAMETER :: wfloor = 1.0D-5
+    DOUBLE PRECISION :: w(nvars)
+    DOUBLE PRECISION :: wmax
     ! INTEGER :: lenju
     INTEGER :: ju(nvars)
     ! INTEGER :: ierr
@@ -76,13 +85,27 @@ SUBROUTINE betaFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, ianchor, fit)
         CALL median(ABS(xycor), nvars, ju, medr)
     END IF
     c = medr / medpj
+    ! ianchor = 2: priors are used at their supplied standardized size
+    IF (ianchor == 2) c = 1.0D0
 
+    ! standardized weights: rescaled priors, else correlations
     DO j = 1, nvars
         IF(beta_ju(j) /= 0) THEN
-            beta(j) = beta(j) * c * sdratio(j)
+            w(j) = beta(j) * c
         ELSE
-            beta(j) = sdratio(j) * xycor(j)
+            w(j) = xycor(j)
         END IF
+    END DO
+    wmax = 0.0D0
+    IF (ANY(ju /= 0)) wmax = MAXVAL(ABS(w), MASK = ju /= 0)
+    nfloor = 0
+
+    DO j = 1, nvars
+        IF (ju(j) /= 0 .AND. w(j) /= 0.0D0 .AND. ABS(w(j)) < wfloor * wmax) THEN
+            w(j) = SIGN(wfloor * wmax, w(j))
+            IF (beta_ju(j) /= 0) nfloor = nfloor + 1
+        END IF
+        beta(j) = w(j) * sdratio(j)
 
         fit(:, j) = x(:, j) * beta(j)
         beta0(j) = ymean - SUM(fit(:, j)) / DBLE(nobs)
@@ -96,8 +119,10 @@ END SUBROUTINE betaFIT
 ! iterate; 8001 or 8002 (invalid or single-class y) returns immediately.
 ! The anchor is taken over the standardized slopes b*sd(x) of nonconstant
 ! predictors; the largest one (ianchor = 1) skips fits that did not converge,
-! whose slopes are inflated, unless no fit converged.
-SUBROUTINE betalogFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, ianchor, fit, jerr)
+! whose slopes are inflated, unless no fit converged. The floor on the
+! standardized weights is as in betaFIT, relative to the largest weight
+! among priors and converged slopes; a raised slope gets its intercept refitted.
+SUBROUTINE betalogFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, ianchor, fit, jerr, nfloor)
     ! -----------------------------------------------------------------------
     IMPLICIT NONE
     ! -------- INPUT VARIABLES -------- !
@@ -113,9 +138,15 @@ SUBROUTINE betalogFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, ianchor, f
     DOUBLE PRECISION :: beta(nvars)
     DOUBLE PRECISION :: fit(nobs, nvars)
     INTEGER :: jerr(nvars)
+    INTEGER :: nfloor
     ! -------- LOCAL DECLARATIONS -------- !
     INTEGER :: j
     INTEGER :: ju(nvars)
+    DOUBLE PRECISION, PARAMETER :: wfloor = 1.0D-5
+    DOUBLE PRECISION :: w(nvars)
+    DOUBLE PRECISION :: wmax
+    LOGICAL :: raised
+    LOGICAL :: ref(nvars)
     INTEGER, PARAMETER :: maxit = 1D5
     INTEGER :: npass
     DOUBLE PRECISION, PARAMETER :: eps = 1.0D-8
@@ -155,16 +186,39 @@ SUBROUTINE betalogFIT(nobs, nvars, x, y, beta0, beta, beta_ju, medpj, ianchor, f
         CALL median(ABS(r), nvars, ju, medr)
     END IF
     c = medr / medpj
+    ! ianchor = 2: priors are used at their supplied standardized size
+    IF (ianchor == 2) c = 1.0D0
+
+    ! standardized weights: rescaled priors, else standardized slopes
+    w = 0.0D0
+    DO j = 1, nvars
+        IF (ju(j) /= 0) THEN
+            IF (beta_ju(j) /= 0) THEN
+                w(j) = beta(j) * c
+            ELSE
+                w(j) = r(j)
+            END IF
+        END IF
+    END DO
+    ! reference for the floor: priors and converged slopes (all if none)
+    ref = ju /= 0 .AND. (beta_ju /= 0 .OR. jerr == 0)
+    IF (.NOT. ANY(ref)) ref = ju /= 0
+    wmax = 0.0D0
+    IF (ANY(ref)) wmax = MAXVAL(ABS(w), MASK = ref)
+    nfloor = 0
 
     DO j = 1, nvars
         w0 = 0.0D0
         IF(ju(j) /= 0) THEN
-            IF(beta_ju(j) /= 0) THEN
-                beta(j) = beta(j) * c / xnorm(j)
+            raised = w(j) /= 0.0D0 .AND. ABS(w(j)) < wfloor * wmax
+            IF (raised) THEN
+                w(j) = SIGN(wfloor * wmax, w(j))
+                IF (beta_ju(j) /= 0) nfloor = nfloor + 1
+            END IF
+            beta(j) = w(j) / xnorm(j)
+            IF (beta_ju(j) /= 0 .OR. raised) THEN
                 CALL logitIntercept(nobs, x(:, j), y, beta(j), maxit, eps, w0)
                 beta0(j) = w0
-            ELSE
-                beta(j) = r(j) / xnorm(j)
             END IF
             fit(:, j) = x(:, j) * beta(j) + beta0(j)
         END IF

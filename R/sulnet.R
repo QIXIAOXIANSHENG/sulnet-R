@@ -4,7 +4,11 @@
 #'   path.
 #'
 #' @details The implemented \code{ls} branch calls the native \code{lslassoNET}
-#'   solver with L1 and quadratic penalties. The transformation-based legacy
+#'   solver with L1 and quadratic penalties. With \code{family = "binomial"}
+#'   it calls \code{loglassoNET}, the coordinate majorization descent solver
+#'   of gcdnet for the penalized logistic loss
+#'   \eqn{\frac{1}{n}\sum_i \log(1 + e^{-y_i(b_0 + x_i^\top b)})}, with
+#'   \eqn{y_i \in \{-1, 1\}}. The transformation-based legacy
 #'   branches have different coefficient parameterizations; their names do not
 #'   imply support by the newer two-dimensional \code{sunipath} methods.
 #'   Automatically generated paths may stop early. The default
@@ -12,7 +16,11 @@
 #'
 #' @param x Predictor matrix with observations in rows and predictors in
 #'   columns; coerced to a dense matrix by the fitting function.
-#' @param y Response with one observation per row of \code{x}.
+#' @param y Response with one observation per row of \code{x}. For
+#'   \code{family = "binomial"}, any two-class vector without missing values;
+#'   the first level of \code{factor(y)} is coded -1 and the second +1.
+#' @param family Response family: \code{"gaussian"} (default), the
+#'   least-squares loss, or \code{"binomial"}, the logistic loss.
 #' @param nlambda Number of lambda values to generate when \code{lambda} is
 #'   \code{NULL}; default 100.
 #' @param method Path implementation: \code{"ls"} (default), \code{"suni"}, or
@@ -60,7 +68,7 @@
 #'   }
 #' @export
 #' @useDynLib sulnet, .registration = TRUE, .fixes = "C_"
-sulnet <- function(x, y, nlambda = 100,
+sulnet <- function(x, y, family = c("gaussian", "binomial"), nlambda = 100,
                    method = c("ls"),
                    lambda.factor = ifelse(nobs < nvars, 0.01, 1e-04),
                    lambda = NULL, lambda2 = 0, pf = rep(1, nvars),
@@ -70,6 +78,7 @@ sulnet <- function(x, y, nlambda = 100,
   ################################################################################
   ## data setup
   method <- match.arg(method)
+  family <- match.arg(family)
   this.call <- match.call()
   y <- drop(y)
   x <- as.matrix(x)
@@ -84,6 +93,17 @@ sulnet <- function(x, y, nlambda = 100,
     stop("x and y have different number of observations")
   }
   if (NCOL(y) > 1L) stop("Multivariate response is not supported now")
+  if (family == "binomial") {
+    if (anyNA(y)) {
+      stop("y should not contain missing values")
+    }
+    y <- factor(y)
+    if (nlevels(y) != 2L) {
+      stop("y should have exactly two classes when family = \"binomial\"")
+    }
+    classnames <- levels(y)
+    y <- c(-1, 1)[as.integer(y)]
+  }
   ################################################################################
   ## parameter setup
   if (length(pf) != nvars) {
@@ -132,16 +152,24 @@ sulnet <- function(x, y, nlambda = 100,
     nlam <- as.integer(length(lambda))
   }
   ################################################################################
-  fit <- switch(method,
-    ls = lspath(
+  fit <- switch(family,
+    gaussian = lspath(
+      x, y, nlam, flmin, ulam, isd, intr, eps, dfmax,
+      pmax, jd, pf, pf2, maxit, lam2, nobs, nvars, vnames
+    ),
+    binomial = logitpath(
       x, y, nlam, flmin, ulam, isd, intr, eps, dfmax,
       pmax, jd, pf, pf2, maxit, lam2, nobs, nvars, vnames
     )
   )
-  if (is.null(lambda)) {
+  if (is.null(lambda) && length(fit$lambda) >= 3L) {
     fit$lambda <- lamfix(fit$lambda)
   }
   fit$call <- this.call
+  fit$family <- family
+  if (family == "binomial") {
+    fit$classnames <- classnames
+  }
   ################################################################################
   class(fit) <- c("sulnet", class(fit))
   fit

@@ -1,0 +1,22 @@
+#!/bin/sh
+## Resumable SGE job for the semi-synthetic pilot. Submit from
+## /old_Users/zchen190/sulnet/sign_rashomon/semisynth after
+## summarize_screen.R has written results/pilot_designs.rds.
+## Arguments: replicates (R expression), stale-lock hours.
+##   qsub -N ss_pilot argon/runjob_pilot.txt 101:120
+#$ -l h_rt=24:00:00
+#$ -l mf=32G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/sign_rashomon/semisynth/stdout/
+#$ -e /old_Users/zchen190/sulnet/sign_rashomon/semisynth/stderr/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+## sulnet installed from GitHub QIXIAOXIANSHENG/sulnet-R (commit 3afdd73)
+export R_LIBS=/old_Users/zchen190/sulnet/sign_rashomon/Rlib
+SS_ROOT=/old_Users/zchen190/sulnet/sign_rashomon/semisynth
+cd "$SS_ROOT" || exit 1
+Rscript run_pilot.R results/pilot_designs.rds "${1:-101:120}" "$NSLOTS" results/pilot "${2:-24}"

@@ -1,0 +1,25 @@
+#!/bin/sh
+## SGE job for run_sign_data.R on Argon. ~/sulnet/sign_data mirrors the
+## package root: inst/simulation/compare_linear.R,
+## inst/true_data_argon/real_data_lib.R, inst/sign_prior_data/*.R and
+## prepared_sign/ (the output of prepare_sign_data.R). sulnet: GitHub commit
+## 3afdd73 in ~/sulnet/sign_rashomon/Rlib.
+## Arguments: [families] [splits] [rep_dir] [stale_hours] [datasets] [methods].
+## Submit from ~/sulnet/sign_data (export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8):
+##   qsub -N sd_ui1 inst/sign_prior_data/argon/runjob_sign_data.txt
+## Any number of jobs can share results/reps (claims as in the real-data rerun).
+#$ -l h_rt=24:00:00
+#$ -l mf=32G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/sign_data/stdout/
+#$ -e /old_Users/zchen190/sulnet/sign_data/stderr/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export R_LIBS=/old_Users/zchen190/sulnet/sign_rashomon/Rlib
+cd /old_Users/zchen190/sulnet/sign_data || exit 1
+Rscript inst/sign_prior_data/run_sign_data.R "${1:-gaussian,binomial}" "${2:-1:100}" \
+  "$NSLOTS" "${3:-results/reps}" "${4:-12}" "${5:-all}" "${6:-all}"

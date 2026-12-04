@@ -146,6 +146,19 @@ grid_err <- function(jerr, maxit, pmax, perlevel = FALSE) {
   invisible(NULL)
 }
 
+## Warn when betaFIT/betalogFIT raised priors to the floor on the
+## standardized weights (1e-5 times the largest weight, sign kept).
+betafloorcheck <- function(nfloor) {
+  if (length(nfloor) && nfloor > 0L) {
+    warning(nfloor, " prior weight(s) smaller than 1e-5 times the largest ",
+      "standardized weight were raised to that size (sign kept); such ",
+      "priors carry no usable magnitude",
+      call. = FALSE
+    )
+  }
+  invisible(NULL)
+}
+
 ## Act on the per-predictor codes from the univariate logistic fits in
 ## betalogFIT (see unilogFIT for their meaning).
 betalogcheck <- function(jerr, vnames) {

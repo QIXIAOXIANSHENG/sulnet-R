@@ -1,0 +1,148 @@
+--- a/R/priorFit.R
++++ b/R/priorFit.R
+@@ -12,8 +12,12 @@
+ ##   ridge    closed form through the SVD (gaussian) or Newton's method
+ ##            (binomial), with the quadratic penalty factors pf2
+ ## Excluded and constant predictors get 0. prior.control$sign replaces the
+-## signs of the data-derived priors by supplied (e.g. theory) signs, and
+-## prior.control$zero = "exclude" drops the predictors whose prior is zero.
++## signs of the data-derived priors by supplied (e.g. theory) signs.
++## prior.control$zero sets what a predictor with a zero first-stage
++## coefficient gets: "univariate" leaves it at 0, so suni2D falls back to its
++## univariate slope; "scaled" gives it kappa times its univariate slope, kappa
++## being the median ratio |b_j| / |u_j| of first-stage to univariate slope
++## over the kept predictors; "exclude" drops it from the fit.
+ 
+ PRIOR_TYPES <- c("lasso", "enet", "relaxed", "ridge")
+ 
+@@ -32,7 +36,7 @@
+     lambda2 = 0.01, sign = NULL, zero = "univariate")
+   out[names(control)] <- control
+   out$s <- match.arg(out$s, c("lambda.min", "lambda.1se"))
+-  out$zero <- match.arg(out$zero, c("univariate", "exclude"))
++  out$zero <- match.arg(out$zero, c("univariate", "scaled", "exclude"))
+   if (!is.numeric(out$lambda2) || length(out$lambda2) != 1L || is.na(out$lambda2) ||
+     out$lambda2 < 0) {
+     stop("prior.control$lambda2 must be a nonnegative number")
+@@ -116,18 +120,52 @@
+     fit$coef <- rf$coef
+     fit$refit <- rf$refit
+   }
++  ## zero = "scaled": the univariate fallback of a predictor with a zero
++  ## coefficient is put on the first stage's scale. The lasso shrinks the
++  ## kept coefficients, while the fallback slope is unshrunken, so without
++  ## the factor a dropped predictor can get a smaller penalty than most kept
++  ## ones. kappa = median |b_j| / |u_j| over the kept predictors (b: first
++  ## stage, u: univariate slope); both are slopes of y on x_j, so kappa does
++  ## not depend on the scales of x and y. With no kept predictor (or no
++  ## usable ratio) kappa is NA and the plain univariate fallback is used.
++  fit$kappa <- NA_real_
++  uni <- NULL
++  if (control$zero == "scaled") {
++    keep <- setdiff(which(fit$coef != 0), excl)
++    zer <- setdiff(which(fit$coef == 0), excl)
++    if (length(keep) && length(zer)) {
++      uni <- double(nvars)
++      cols <- c(keep, zer)
++      uni[cols] <- priorUnivariate(x[, cols, drop = FALSE], y, family)
++      r <- abs(fit$coef[keep]) / abs(uni[keep])
++      r <- r[is.finite(r) & r > 0]
++      if (length(r)) fit$kappa <- stats::median(r)
++    }
++  }
++  scaled <- is.finite(fit$kappa)
+   ## supplied signs: the prior keeps its magnitude and takes the supplied
+   ## sign; a signed predictor with a zero coefficient gets the magnitude of
+-  ## its univariate slope (the slope it would otherwise fall back to)
++  ## its univariate slope (the slope it would otherwise fall back to; times
++  ## kappa with zero = "scaled")
+   if (!is.null(control$sign)) {
+     sg <- control$sign
+     sg[excl] <- 0
+     fill <- which(sg != 0 & fit$coef == 0)
+     mag <- abs(fit$coef)
+-    if (length(fill)) mag[fill] <- abs(priorUnivariate(x[, fill, drop = FALSE], y, family))
++    if (length(fill)) {
++      mag[fill] <- if (scaled) fit$kappa * abs(uni[fill]) else
++        abs(priorUnivariate(x[, fill, drop = FALSE], y, family))
++    }
+     on <- sg != 0 & is.finite(mag)
+     fit$coef[on] <- sg[on] * mag[on]
+   }
++  fit$filled <- integer(0)
++  if (scaled) {
++    zer0 <- setdiff(which(fit$coef == 0), excl)
++    fit$coef[zer0] <- fit$kappa * uni[zer0]
++    fl <- c(if (!is.null(control$sign)) fill, zer0)
++    fit$filled <- sort(fl[fit$coef[fl] != 0])
++  }
+   ## zero = "exclude": predictors without a prior are dropped instead of
+   ## falling back to their univariate slopes (not when nothing has a prior)
+   drop <- integer(0)
+--- a/R/suni2D.r
++++ b/R/suni2D.r
+@@ -232,7 +232,12 @@
+ #'   predictor with a zero coefficient taking the magnitude of its
+ #'   univariate slope; and \code{zero}, \code{"univariate"} (default: a
+ #'   predictor with a zero first-stage coefficient falls back to its
+-#'   univariate slope) or \code{"exclude"} (it is excluded from the fit).
++#'   univariate slope), \code{"scaled"} (it gets its univariate slope times
++#'   \eqn{\kappa}, the median of \eqn{|b_j|/|u_j|} over the predictors the
++#'   first stage keeps, \eqn{b_j} being the first-stage and \eqn{u_j} the
++#'   univariate slope, so that the fallback is on the shrunken scale of the
++#'   kept coefficients; the plain univariate fallback when nothing is kept)
++#'   or \code{"exclude"} (it is excluded from the fit).
+ #'   \code{\link{cv.suni2D}} sets \code{foldid} to its own folds, restricted
+ #'   to the training observations in each fold.
+ #' @param prior.scale Units of the nonzero priors in \code{beta}.
+@@ -435,8 +440,10 @@
+ #'       any \code{sign}), the selected \code{lambda}, the rule \code{s},
+ #'       whether the first stage was standardized (\code{standardize}), the
+ #'       \code{foldid} used to tune it, the absolute \code{lambda2} of
+-#'       \code{"enet"} (0 otherwise), the supplied \code{sign}, \code{zero}
+-#'       and the predictors it excluded (\code{drop}), and for
++#'       \code{"enet"} (0 otherwise), the supplied \code{sign}, \code{zero},
++#'       the factor \code{kappa} of \code{zero = "scaled"} (NA otherwise)
++#'       and the predictors that got the scaled fallback (\code{filled}),
++#'       the predictors it excluded (\code{drop}), and for
+ #'       \code{"relaxed"} whether the unpenalized refit was used
+ #'       (\code{refit}; a logistic refit that separates the classes keeps the
+ #'       lasso coefficients), and the \code{prior.anchor} used
+@@ -904,7 +911,7 @@
+   }
+   if (!is.null(prior.fit)) {
+     fit$prior <- prior.fit[c("type", "coef", "lambda", "s", "standardize", "foldid",
+-      "lambda2", "sign", "zero", "drop", "refit", "anchor")]
++      "lambda2", "sign", "zero", "kappa", "filled", "drop", "refit", "anchor")]
+   }
+   ################################################################################
+   class(fit) <- c("suni2D", class(fit))
+--- a/man/suni2D.Rd
++++ b/man/suni2D.Rd
+@@ -259,7 +259,12 @@
+ predictor with a zero coefficient taking the magnitude of its
+ univariate slope; and \code{zero}, \code{"univariate"} (default: a
+ predictor with a zero first-stage coefficient falls back to its
+-univariate slope) or \code{"exclude"} (it is excluded from the fit).
++univariate slope), \code{"scaled"} (it gets its univariate slope times
++\eqn{\kappa}, the median of \eqn{|b_j|/|u_j|} over the predictors the
++first stage keeps, \eqn{b_j} being the first-stage and \eqn{u_j} the
++univariate slope, so that the fallback is on the shrunken scale of the
++kept coefficients; the plain univariate fallback when nothing is kept)
++or \code{"exclude"} (it is excluded from the fit).
+ \code{\link{cv.suni2D}} sets \code{foldid} to its own folds, restricted
+ to the training observations in each fold.}
+ }
+@@ -310,8 +315,10 @@
+       any \code{sign}), the selected \code{lambda}, the rule \code{s},
+       whether the first stage was standardized (\code{standardize}), the
+       \code{foldid} used to tune it, the absolute \code{lambda2} of
+-      \code{"enet"} (0 otherwise), the supplied \code{sign}, \code{zero}
+-      and the predictors it excluded (\code{drop}), and for
++      \code{"enet"} (0 otherwise), the supplied \code{sign}, \code{zero},
++      the factor \code{kappa} of \code{zero = "scaled"} (NA otherwise)
++      and the predictors that got the scaled fallback (\code{filled}),
++      the predictors it excluded (\code{drop}), and for
+       \code{"relaxed"} whether the unpenalized refit was used
+       (\code{refit}; a logistic refit that separates the classes keeps the
+       lasso coefficients), and the \code{prior.anchor} used

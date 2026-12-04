@@ -71,7 +71,10 @@
 #' @param method Grid coordinates: \code{"zeta_tau"}, \code{"lambda_alpha"}, or
 #'   \code{"sum_rate"}.
 #' @param ... Additional arguments passed to \code{suni2D} for the full-data and
-#'   training-fold fits.
+#'   training-fold fits. With a character \code{beta} (such as \code{"lasso"}) the
+#'   first-stage fit is refitted in every training fold, tuned on the
+#'   remaining folds of \code{foldid} (the full-data fit on \code{foldid}
+#'   itself, unless \code{prior.control$foldid} is given).
 #'
 #' @return A list of class \code{cv.suni2D} with components:
 #'   \describe{
@@ -127,11 +130,32 @@ cv.suni2D <- function(
 
   N <- nrow(x)
   y <- drop(y)
-  suni2D.object <- suni2D(x, y,
-    zeta = zeta, tau = tau,
-    lambda = lambda, alpha = alpha, sum = sum, rate = rate,
-    method = method, ...
-  )
+  if (missing(foldid)) {
+    foldid <- sample(rep(seq(nfolds), length = N))
+  } else {
+    nfolds <- max(foldid)
+  }
+  dots <- list(...)
+  ## character beta ("lasso", "ridge", ...): the first stage is tuned by CV on the
+  ## same folds. The full-data fit uses foldid (or prior.control$foldid),
+  ## and every training fold the remaining folds, so the prior is refitted
+  ## honestly within each fold.
+  data.prior <- is.character(dots$beta)
+  if (data.prior) {
+    pc <- dots$prior.control
+    if (is.null(pc)) pc <- list()
+    if (is.null(pc$foldid)) pc$foldid <- foldid
+    prior.foldid <- pc$foldid
+    dots$prior.control <- pc
+  }
+  suni2D.object <- do.call(suni2D, c(
+    list(
+      x = quote(x), y = quote(y), zeta = quote(zeta), tau = quote(tau),
+      lambda = quote(lambda), alpha = quote(alpha), sum = quote(sum),
+      rate = quote(rate), method = quote(method)
+    ),
+    dots
+  ))
   method <- suni2D.object$method
   pen <- getpenalty(suni2D.object)
   ## The folds get the snapped grid below; selections are reported on the
@@ -153,7 +177,6 @@ cv.suni2D <- function(
   ## matrix, so cell (zeta_i, position m) is the same penalty pair in every
   ## fold. Positions M, ..., 0 (largest tau to smallest) index the cv rows.
   zt.rows <- method == "zeta_tau" && is.matrix(pen$pen2)
-  dots <- list(...)
   if (zt.rows) {
     position <- rev(seq_len(ncol(pen$pen2))) - 1L
     fold.pen <- list(zeta = pen$pen1, tau = unname(pen$pen2))
@@ -164,15 +187,13 @@ cv.suni2D <- function(
     fold.pen <- setNames(pen, strsplit(method, "_")[[1]])
   }
 
-  if (missing(foldid)) {
-    foldid <- sample(rep(seq(nfolds), length = N))
-  } else {
-    nfolds <- max(foldid)
-  }
   outlist <- as.list(seq(nfolds))
   for (i in seq(nfolds)) {
     which <- foldid == i
     y_sub <- y[!which]
+    if (data.prior) {
+      dots$prior.control$foldid <- as.integer(factor(prior.foldid[!which]))
+    }
     args <- c(
       list(x = x[!which, , drop = FALSE], y = y_sub, method = method),
       fold.pen, # Dynamic arguments

@@ -1,0 +1,133 @@
+"id","dataset","family","truth","level","how","n","p","signals","signed","signed_signals","prior_wrong","univariate_wrong","r2"
+"CreditCard_fit_real","CreditCard","binomial","fit","real","ridge logistic",1319,9,9,6,6,0,1,0.224
+"CreditCard_fit_strong","CreditCard","binomial","fit","strong","ridge logistic",1319,9,9,6,6,0,1,0.411
+"CreditCard_sparse_real","CreditCard","binomial","sparse","real","lasso 1se + logistic",1319,9,7,6,6,0,0,0.339
+"CreditCard_sparse_strong","CreditCard","binomial","sparse","strong","lasso 1se + logistic",1319,9,7,6,6,0,0,0.536
+"CreditCard_theory_real","CreditCard","binomial","theory","real","ridge logistic with prior signs",1319,9,9,6,6,0,1,0.224
+"CreditCard_theory_strong","CreditCard","binomial","theory","strong","ridge logistic with prior signs",1319,9,9,6,6,0,1,0.411
+"HMDA_fit_real","HMDA","binomial","fit","real","logistic",2380,13,13,10,10,1,2,0.286
+"HMDA_fit_strong","HMDA","binomial","fit","strong","logistic",2380,13,13,10,10,1,2,0.557
+"HMDA_sparse_real","HMDA","binomial","sparse","real","lasso 1se + logistic",2380,13,6,10,5,0,0,0.273
+"HMDA_sparse_strong","HMDA","binomial","sparse","strong","lasso 1se + logistic",2380,13,6,10,5,0,0,0.53
+"HMDA_theory_real","HMDA","binomial","theory","real","logistic with prior signs",2380,13,13,10,10,0,1,0.282
+"HMDA_theory_strong","HMDA","binomial","theory","strong","logistic with prior signs",2380,13,13,10,10,0,1,0.551
+"Pima_fit_real","Pima","binomial","fit","real","logistic",532,7,7,7,7,1,1,0.366
+"Pima_fit_strong","Pima","binomial","fit","strong","logistic",532,7,7,7,7,1,1,0.629
+"Pima_sparse_real","Pima","binomial","sparse","real","lasso 1se + logistic",532,7,5,7,5,0,0,0.365
+"Pima_sparse_strong","Pima","binomial","sparse","strong","lasso 1se + logistic",532,7,5,7,5,0,0,0.629
+"Pima_theory_real","Pima","binomial","theory","real","logistic with prior signs",532,7,7,7,7,0,0,0.368
+"Pima_theory_strong","Pima","binomial","theory","strong","logistic with prior signs",532,7,7,7,7,0,0,0.633
+"SwissLabor_fit_real","SwissLabor","binomial","fit","real","logistic",872,7,7,7,7,0,3,0.196
+"SwissLabor_fit_strong","SwissLabor","binomial","fit","strong","logistic",872,7,7,7,7,0,3,0.43
+"SwissLabor_sparse_real","SwissLabor","binomial","sparse","real","lasso 1se + logistic",872,7,4,7,4,0,0,0.168
+"SwissLabor_sparse_strong","SwissLabor","binomial","sparse","strong","lasso 1se + logistic",872,7,4,7,4,0,0,0.387
+"SwissLabor_theory_real","SwissLabor","binomial","theory","real","logistic with prior signs",872,7,7,7,7,0,3,0.196
+"SwissLabor_theory_strong","SwissLabor","binomial","theory","strong","logistic with prior signs",872,7,7,7,7,0,3,0.43
+"mroz_fit_real","mroz","binomial","fit","real","logistic",753,13,13,6,6,0,4,0.276
+"mroz_fit_strong","mroz","binomial","fit","strong","logistic",753,13,13,6,6,0,4,0.531
+"mroz_sparse_real","mroz","binomial","sparse","real","lasso 1se + logistic",753,13,5,6,5,0,0,0.26
+"mroz_sparse_strong","mroz","binomial","sparse","strong","lasso 1se + logistic",753,13,5,6,5,0,0,0.51
+"mroz_theory_real","mroz","binomial","theory","real","logistic with prior signs",753,13,13,6,6,0,4,0.276
+"mroz_theory_strong","mroz","binomial","theory","strong","logistic with prior signs",753,13,13,6,6,0,4,0.531
+"Auto_fit_real","Auto","gaussian","fit","real","OLS",392,8,8,5,5,1,1,0.821
+"Auto_fit_strong","Auto","gaussian","fit","strong","OLS",392,8,8,5,5,1,1,0.948
+"Auto_sparse_real","Auto","gaussian","sparse","real","lasso 1se + OLS",392,8,6,5,4,1,1,0.817
+"Auto_sparse_strong","Auto","gaussian","sparse","strong","lasso 1se + OLS",392,8,6,5,4,1,1,0.947
+"Auto_theory_real","Auto","gaussian","theory","real","OLS with prior signs",392,8,8,5,5,0,0,0.821
+"Auto_theory_strong","Auto","gaussian","theory","strong","OLS with prior signs",392,8,8,5,5,0,0,0.948
+"BostonHousing2_fit_real","BostonHousing2","gaussian","fit","real","OLS",506,12,12,10,10,0,4,0.785
+"BostonHousing2_fit_strong","BostonHousing2","gaussian","fit","strong","OLS",506,12,12,10,10,0,4,0.936
+"BostonHousing2_sparse_real","BostonHousing2","gaussian","sparse","real","lasso 1se + OLS",506,12,8,10,8,0,1,0.774
+"BostonHousing2_sparse_strong","BostonHousing2","gaussian","sparse","strong","lasso 1se + OLS",506,12,8,10,8,0,1,0.932
+"BostonHousing2_theory_real","BostonHousing2","gaussian","theory","real","OLS with prior signs",506,12,12,10,10,0,4,0.785
+"BostonHousing2_theory_strong","BostonHousing2","gaussian","theory","strong","OLS with prior signs",506,12,12,10,10,0,4,0.936
+"CASchools_fit_real","CASchools","gaussian","fit","real","OLS",420,9,9,7,7,0,1,0.81
+"CASchools_fit_strong","CASchools","gaussian","fit","strong","OLS",420,9,9,7,7,0,1,0.945
+"CASchools_sparse_real","CASchools","gaussian","sparse","real","lasso 1se + OLS",420,9,3,7,3,0,0,0.801
+"CASchools_sparse_strong","CASchools","gaussian","sparse","strong","lasso 1se + OLS",420,9,3,7,3,0,0,0.942
+"CASchools_theory_real","CASchools","gaussian","theory","real","OLS with prior signs",420,9,9,7,7,0,1,0.81
+"CASchools_theory_strong","CASchools","gaussian","theory","strong","OLS with prior signs",420,9,9,7,7,0,1,0.945
+"CPS1985_fit_real","CPS1985","gaussian","fit","real","OLS",534,15,15,8,8,0,2,0.355
+"CPS1985_fit_strong","CPS1985","gaussian","fit","strong","OLS",534,15,15,8,8,0,2,0.687
+"CPS1985_sparse_real","CPS1985","gaussian","sparse","real","lasso 1se + OLS",534,15,9,8,6,0,0,0.343
+"CPS1985_sparse_strong","CPS1985","gaussian","sparse","strong","lasso 1se + OLS",534,15,9,8,6,0,0,0.676
+"CPS1985_theory_real","CPS1985","gaussian","theory","real","OLS with prior signs",534,15,15,8,8,0,2,0.355
+"CPS1985_theory_strong","CPS1985","gaussian","theory","strong","OLS with prior signs",534,15,15,8,8,0,2,0.687
+"Cigar_fit_real","Cigar","gaussian","fit","real","OLS",1380,6,6,3,3,0,1,0.478
+"Cigar_fit_strong","Cigar","gaussian","fit","strong","OLS",1380,6,6,3,3,0,1,0.785
+"Cigar_sparse_real","Cigar","gaussian","sparse","real","lasso 1se + OLS",1380,6,6,3,3,0,1,0.478
+"Cigar_sparse_strong","Cigar","gaussian","sparse","strong","lasso 1se + OLS",1380,6,6,3,3,0,1,0.785
+"Cigar_theory_real","Cigar","gaussian","theory","real","OLS with prior signs",1380,6,6,3,3,0,1,0.478
+"Cigar_theory_strong","Cigar","gaussian","theory","strong","OLS with prior signs",1380,6,6,3,3,0,1,0.785
+"Computers_fit_real","Computers","gaussian","fit","real","OLS",6259,9,9,7,7,0,1,0.785
+"Computers_fit_strong","Computers","gaussian","fit","strong","OLS",6259,9,9,7,7,0,1,0.936
+"Computers_sparse_real","Computers","gaussian","sparse","real","lasso 1se + OLS",6259,9,9,7,7,0,1,0.785
+"Computers_sparse_strong","Computers","gaussian","sparse","strong","lasso 1se + OLS",6259,9,9,7,7,0,1,0.936
+"Computers_theory_real","Computers","gaussian","theory","real","OLS with prior signs",6259,9,9,7,7,0,1,0.785
+"Computers_theory_strong","Computers","gaussian","theory","strong","OLS with prior signs",6259,9,9,7,7,0,1,0.936
+"GrowthData_fit_real","GrowthData","gaussian","fit","real","ridge",90,61,61,29,29,7,19,0.243
+"GrowthData_fit_strong","GrowthData","gaussian","fit","strong","ridge",90,61,61,29,29,7,19,0.563
+"GrowthData_sparse_real","GrowthData","gaussian","sparse","real","lasso 1se + OLS",90,61,46,29,20,8,20,0.735
+"GrowthData_sparse_strong","GrowthData","gaussian","sparse","strong","lasso 1se + OLS",90,61,46,29,20,8,20,0.917
+"GrowthData_theory_real","GrowthData","gaussian","theory","real","ridge with prior signs",90,61,61,29,29,0,17,0.243
+"GrowthData_theory_strong","GrowthData","gaussian","theory","strong","ridge with prior signs",90,61,61,29,29,0,17,0.563
+"HousePrices_fit_real","HousePrices","gaussian","fit","real","OLS",546,11,11,11,11,0,0,0.682
+"HousePrices_fit_strong","HousePrices","gaussian","fit","strong","OLS",546,11,11,11,11,0,0,0.896
+"HousePrices_sparse_real","HousePrices","gaussian","sparse","real","lasso 1se + OLS",546,11,11,11,11,0,0,0.682
+"HousePrices_sparse_strong","HousePrices","gaussian","sparse","strong","lasso 1se + OLS",546,11,11,11,11,0,0,0.896
+"HousePrices_theory_real","HousePrices","gaussian","theory","real","OLS with prior signs",546,11,11,11,11,0,0,0.682
+"HousePrices_theory_strong","HousePrices","gaussian","theory","strong","OLS with prior signs",546,11,11,11,11,0,0,0.896
+"Journals_fit_real","Journals","gaussian","fit","real","OLS",180,5,5,4,4,0,1,0.609
+"Journals_fit_strong","Journals","gaussian","fit","strong","OLS",180,5,5,4,4,0,1,0.862
+"Journals_sparse_real","Journals","gaussian","sparse","real","lasso 1se + OLS",180,5,3,4,3,0,0,0.607
+"Journals_sparse_strong","Journals","gaussian","sparse","strong","lasso 1se + OLS",180,5,3,4,3,0,0,0.86
+"Journals_theory_real","Journals","gaussian","theory","real","OLS with prior signs",180,5,5,4,4,0,1,0.609
+"Journals_theory_strong","Journals","gaussian","theory","strong","OLS with prior signs",180,5,5,4,4,0,1,0.862
+"bwght_fit_real","bwght","gaussian","fit","real","OLS",1191,8,8,5,5,0,1,0.055
+"bwght_fit_strong","bwght","gaussian","fit","strong","OLS",1191,8,8,5,5,0,1,0.188
+"bwght_sparse_real","bwght","gaussian","sparse","real","lasso 1se + OLS",1191,8,8,5,5,0,1,0.055
+"bwght_sparse_strong","bwght","gaussian","sparse","strong","lasso 1se + OLS",1191,8,8,5,5,0,1,0.188
+"bwght_theory_real","bwght","gaussian","theory","real","OLS with prior signs",1191,8,8,5,5,0,1,0.055
+"bwght_theory_strong","bwght","gaussian","theory","strong","OLS with prior signs",1191,8,8,5,5,0,1,0.188
+"ceosal2_fit_real","ceosal2","gaussian","fit","real","OLS",177,8,8,4,4,0,1,0.345
+"ceosal2_fit_strong","ceosal2","gaussian","fit","strong","OLS",177,8,8,4,4,0,1,0.678
+"ceosal2_sparse_real","ceosal2","gaussian","sparse","real","lasso 1se + OLS",177,8,2,4,2,0,0,0.297
+"ceosal2_sparse_strong","ceosal2","gaussian","sparse","strong","lasso 1se + OLS",177,8,2,4,2,0,0,0.628
+"ceosal2_theory_real","ceosal2","gaussian","theory","real","OLS with prior signs",177,8,8,4,4,0,1,0.345
+"ceosal2_theory_strong","ceosal2","gaussian","theory","strong","OLS with prior signs",177,8,8,4,4,0,1,0.678
+"equity_premium_macro_fit_real","equity_premium_macro","gaussian","fit","real","OLS",1008,12,12,11,11,3,3,0.029
+"equity_premium_macro_fit_strong","equity_premium_macro","gaussian","fit","strong","OLS",1008,12,12,11,11,3,3,0.108
+"equity_premium_macro_sparse_real","equity_premium_macro","gaussian","sparse","real","lasso 1se + OLS",1008,12,1,11,1,0,0,0.005
+"equity_premium_macro_sparse_strong","equity_premium_macro","gaussian","sparse","strong","lasso 1se + OLS",1008,12,1,11,1,0,0,0.021
+"equity_premium_macro_theory_real","equity_premium_macro","gaussian","theory","real","OLS with prior signs",1008,12,12,11,11,0,2,0.029
+"equity_premium_macro_theory_strong","equity_premium_macro","gaussian","theory","strong","OLS with prior signs",1008,12,12,11,11,0,2,0.108
+"equity_premium_macro_tech_fit_real","equity_premium_macro_tech","gaussian","fit","real","OLS",720,26,26,25,25,12,12,0.086
+"equity_premium_macro_tech_fit_strong","equity_premium_macro_tech","gaussian","fit","strong","OLS",720,26,26,25,25,12,12,0.274
+"equity_premium_macro_tech_sparse_real","equity_premium_macro_tech","gaussian","sparse","real","lasso 1se + OLS",720,26,1,25,1,1,0,0.012
+"equity_premium_macro_tech_sparse_strong","equity_premium_macro_tech","gaussian","sparse","strong","lasso 1se + OLS",720,26,1,25,1,1,0,0.047
+"equity_premium_macro_tech_theory_real","equity_premium_macro_tech","gaussian","theory","real","OLS with prior signs",720,26,26,25,25,0,4,0.086
+"equity_premium_macro_tech_theory_strong","equity_premium_macro_tech","gaussian","theory","strong","OLS with prior signs",720,26,26,25,25,0,4,0.274
+"pension401k_fit_real","pension401k","gaussian","fit","real","OLS",9915,11,11,6,6,1,3,0.231
+"pension401k_fit_strong","pension401k","gaussian","fit","strong","OLS",9915,11,11,6,6,1,3,0.546
+"pension401k_sparse_real","pension401k","gaussian","sparse","real","lasso 1se + OLS",9915,11,2,6,2,0,0,0.197
+"pension401k_sparse_strong","pension401k","gaussian","sparse","strong","lasso 1se + OLS",9915,11,2,6,2,0,0,0.496
+"pension401k_theory_real","pension401k","gaussian","theory","real","OLS with prior signs",9915,11,11,6,6,0,2,0.231
+"pension401k_theory_strong","pension401k","gaussian","theory","strong","OLS with prior signs",9915,11,11,6,6,0,2,0.546
+"prostate_fit_real","prostate","gaussian","fit","real","OLS",97,8,8,8,8,2,2,0.635
+"prostate_fit_strong","prostate","gaussian","fit","strong","OLS",97,8,8,8,8,2,2,0.874
+"prostate_sparse_real","prostate","gaussian","sparse","real","lasso 1se + OLS",97,8,3,8,3,0,0,0.619
+"prostate_sparse_strong","prostate","gaussian","sparse","strong","lasso 1se + OLS",97,8,3,8,3,0,0,0.867
+"prostate_theory_real","prostate","gaussian","theory","real","OLS with prior signs",97,8,8,8,8,0,0,0.635
+"prostate_theory_strong","prostate","gaussian","theory","strong","OLS with prior signs",97,8,8,8,8,0,0,0.874
+"smoke_fit_real","smoke","gaussian","fit","real","OLS",807,7,7,5,5,0,2,0.052
+"smoke_fit_strong","smoke","gaussian","fit","strong","OLS",807,7,7,5,5,0,2,0.181
+"smoke_sparse_real","smoke","gaussian","sparse","real","lasso 1se + OLS",807,7,7,5,5,0,2,0.052
+"smoke_sparse_strong","smoke","gaussian","sparse","strong","lasso 1se + OLS",807,7,7,5,5,0,2,0.181
+"smoke_theory_real","smoke","gaussian","theory","real","OLS with prior signs",807,7,7,5,5,0,2,0.052
+"smoke_theory_strong","smoke","gaussian","theory","strong","OLS with prior signs",807,7,7,5,5,0,2,0.181
+"winequality_red_fit_real","winequality_red","gaussian","fit","real","OLS",1599,11,11,6,6,1,2,0.359
+"winequality_red_fit_strong","winequality_red","gaussian","fit","strong","OLS",1599,11,11,6,6,1,2,0.691
+"winequality_red_sparse_real","winequality_red","gaussian","sparse","real","lasso 1se + OLS",1599,11,6,6,5,0,0,0.353
+"winequality_red_sparse_strong","winequality_red","gaussian","sparse","strong","lasso 1se + OLS",1599,11,6,6,5,0,0,0.686
+"winequality_red_theory_real","winequality_red","gaussian","theory","real","OLS with prior signs",1599,11,11,6,6,0,1,0.359
+"winequality_red_theory_strong","winequality_red","gaussian","theory","strong","OLS with prior signs",1599,11,11,6,6,0,1,0.691

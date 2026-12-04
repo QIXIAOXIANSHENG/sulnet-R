@@ -1,0 +1,26 @@
+#!/bin/sh
+## Resumable SGE job for the sign-prior robustness study.
+## Submit from /old_Users/zchen190/sulnet/sign_robustness after stdout/ and
+## stderr/ exist.  Positional arguments: settings (comma list or all),
+## replicates (R expression), output directory, stale-lock hours.
+##   qsub -N rb_a runjob_robust.txt all 1:200
+##   qsub -N rb_b -q all.q -ckpt user -r y runjob_robust.txt all 1:200
+## Several jobs can share the same task list; each setting-replicate is
+## claimed through a lock directory and written atomically.
+#$ -l h_rt=24:00:00
+#$ -l mf=16G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/sign_robustness/stdout/
+#$ -e /old_Users/zchen190/sulnet/sign_robustness/stderr/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+## sulnet installed from GitHub QIXIAOXIANSHENG/sulnet-R (commit 3afdd73)
+export R_LIBS=/old_Users/zchen190/sulnet/sign_rashomon/Rlib
+STUDY_ROOT=/old_Users/zchen190/sulnet/sign_robustness
+cd "$STUDY_ROOT" || exit 1
+Rscript run_robust.R "${1:-all}" "${2:-1:200}" "$NSLOTS" \
+  "${3:-results/reps}" "${4:-24}"

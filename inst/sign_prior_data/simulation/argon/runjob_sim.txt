@@ -1,0 +1,23 @@
+#!/bin/sh
+## SGE job for the semi-synthetic simulation on the sign-prior datasets.
+## Submit from ~/sulnet/sign_data (export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8):
+##   qsub -N sim_ui1 inst/sign_prior_data/simulation/argon/runjob_sim.txt 1:100
+## Any number of jobs can share results/sim_reps (claims).
+#$ -l h_rt=24:00:00
+#$ -l mf=32G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/sign_data/stdout/
+#$ -e /old_Users/zchen190/sulnet/sign_data/stderr/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export R_LIBS=/old_Users/zchen190/sulnet/sign_rashomon/Rlib
+cd /old_Users/zchen190/sulnet/sign_data || exit 1
+if [ ! -f results/sim_designs.rds ]; then
+  Rscript inst/sign_prior_data/simulation/make_sim_designs.R prepared_sign results || exit 1
+fi
+Rscript inst/sign_prior_data/simulation/run_sim.R results/sim_designs.rds "${1:-1:100}" \
+  "$NSLOTS" results/sim_reps "${2:-12}" "${3:-all}"

@@ -1,0 +1,24 @@
+#!/bin/sh
+## SGE job of the data-derived prior study. Submit from
+## /old_Users/zchen190/sulnet/data_prior (export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 first):
+##   qsub -N dp_des argon/runjob_prior.txt designed
+##   qsub -N dp_ss -q all.q -ckpt user -r y argon/runjob_prior.txt semisynth
+## Positional arguments: study (designed | semisynth | observed, round 2:
+## designed2 | semisynth2 | observed2), stale-claim hours,
+## task-name filter (regular expression or all).
+#$ -l h_rt=24:00:00
+#$ -l mf=32G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/data_prior/stdout/
+#$ -e /old_Users/zchen190/sulnet/data_prior/stderr/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+## sulnet with beta = "lasso" / "ridge" (this study's build) first; glmnet,
+## uniLasso and the rest from the library of the original studies
+export R_LIBS=/old_Users/zchen190/sulnet/data_prior/Rlib:/old_Users/zchen190/sulnet/sign_rashomon/Rlib
+cd /old_Users/zchen190/sulnet/data_prior || exit 1
+Rscript run_prior.R "$1" "$NSLOTS" "${2:-24}" "${3:-all}"

@@ -1,0 +1,21 @@
+#!/bin/sh
+## SGE job for the supplementary sign.penalty = "prior" variants of the
+## semi-synthetic simulation (same designs, replicates and simulated data as
+## the main run; results in results/sim_reps_sp). Submit from
+## ~/sulnet/sign_data (export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8):
+##   qsub -N simsp_ui1 inst/sign_prior_data/simulation/argon/runjob_sim_sp.txt 1:100
+#$ -l h_rt=24:00:00
+#$ -l mf=32G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/sign_data/stdout/
+#$ -e /old_Users/zchen190/sulnet/sign_data/stderr/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export R_LIBS=/old_Users/zchen190/sulnet/sign_rashomon/Rlib
+cd /old_Users/zchen190/sulnet/sign_data || exit 1
+Rscript inst/sign_prior_data/simulation/run_sim.R results/sim_designs.rds "${1:-1:100}" \
+  "$NSLOTS" results/sim_reps_sp "${2:-12}" "${3:-all}" sp

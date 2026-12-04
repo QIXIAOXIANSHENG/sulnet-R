@@ -15,9 +15,10 @@ suniZTpath <- function(
   betaFIT <- .Fortran("betaFIT",
     as.integer(nobs), as.integer(nvars), x, y,
     beta0 = double(nvars), beta = beta, beta_ju, medpj, as.integer(ianchor),
-    fit = double(nobs * nvars),
+    fit = double(nobs * nvars), nfloor = integer(1),
     PACKAGE = "sulnet"
   )
+  betafloorcheck(betaFIT$nfloor)
 
   f <- matrix(betaFIT$fit, nobs, nvars)
   storage.mode(f) <- "double"

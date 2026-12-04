@@ -1,0 +1,26 @@
+#!/bin/sh
+## Resumable SGE job for the sign-Rashomon study.
+## Submit from /old_Users/zchen190/sulnet/sign_rashomon after stdout/ and
+## stderr/ exist.  Positional arguments: settings (comma list or all),
+## replicates (R expression), output directory, stale-lock hours.
+##   qsub -N sr_a runjob_sign_rashomon.txt all 101:300
+##   qsub -N sr_b -q all.q -ckpt user -r y runjob_sign_rashomon.txt all 101:300
+## Several jobs can share the same task list; each setting-replicate is
+## claimed through a lock directory and written atomically.
+#$ -l h_rt=12:00:00
+#$ -l mf=16G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/sign_rashomon/stdout/
+#$ -e /old_Users/zchen190/sulnet/sign_rashomon/stderr/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+## sulnet installed from GitHub QIXIAOXIANSHENG/sulnet-R (commit 3afdd73)
+export R_LIBS=/old_Users/zchen190/sulnet/sign_rashomon/Rlib
+STUDY_ROOT=/old_Users/zchen190/sulnet/sign_rashomon
+cd "$STUDY_ROOT" || exit 1
+Rscript run_sign_rashomon.R "${1:-all}" "${2:-101:300}" "$NSLOTS" \
+  "${3:-results/reps}" "${4:-6}"

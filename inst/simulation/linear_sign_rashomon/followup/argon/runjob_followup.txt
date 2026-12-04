@@ -1,0 +1,24 @@
+#!/bin/sh
+## Resumable SGE job for the sign-Rashomon follow-up (longer zeta grid, sign
+## paths over the whole grid, prior anchors).  Submit from
+## /old_Users/zchen190/sulnet/sign_rashomon/followup after stdout/ and stderr/
+## exist; the main study's replicate files must be in ../results/reps.
+##   qsub -N fu_a argon/runjob_followup.txt all 101:300
+## Several jobs can share the task list (lock-directory claims).
+#$ -l h_rt=12:00:00
+#$ -l mf=16G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/sign_rashomon/followup/stdout/
+#$ -e /old_Users/zchen190/sulnet/sign_rashomon/followup/stderr/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+## sulnet installed from GitHub QIXIAOXIANSHENG/sulnet-R (commit 3afdd73)
+export R_LIBS=/old_Users/zchen190/sulnet/sign_rashomon/Rlib
+FU_ROOT=/old_Users/zchen190/sulnet/sign_rashomon/followup
+cd "$FU_ROOT" || exit 1
+Rscript run_followup.R "${1:-all}" "${2:-101:300}" "$NSLOTS" \
+  ../results/reps "${3:-results/reps}" "${4:-6}"

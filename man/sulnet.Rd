@@ -7,6 +7,7 @@
 sulnet(
   x,
   y,
+  family = c("gaussian", "binomial"),
   nlambda = 100,
   method = c("ls"),
   lambda.factor = ifelse(nobs < nvars, 0.01, 1e-04),
@@ -27,7 +28,12 @@ sulnet(
 \item{x}{Predictor matrix with observations in rows and predictors in
 columns; coerced to a dense matrix by the fitting function.}
 
-\item{y}{Response with one observation per row of \code{x}.}
+\item{y}{Response with one observation per row of \code{x}. For
+\code{family = "binomial"}, any two-class vector without missing values;
+the first level of \code{factor(y)} is coded -1 and the second +1.}
+
+\item{family}{Response family: \code{"gaussian"} (default), the
+least-squares loss, or \code{"binomial"}, the logistic loss.}
 
 \item{nlambda}{Number of lambda values to generate when \code{lambda} is
 \code{NULL}; default 100.}
@@ -95,7 +101,11 @@ Prepare dense regression data and fit the selected one-dimensional penalty
 }
 \details{
 The implemented \code{ls} branch calls the native \code{lslassoNET}
-  solver with L1 and quadratic penalties. The transformation-based legacy
+  solver with L1 and quadratic penalties. With \code{family = "binomial"}
+  it calls \code{loglassoNET}, the coordinate majorization descent solver
+  of gcdnet for the penalized logistic loss
+  \eqn{\frac{1}{n}\sum_i \log(1 + e^{-y_i(b_0 + x_i^\top b)})}, with
+  \eqn{y_i \in \{-1, 1\}}. The transformation-based legacy
   branches have different coefficient parameterizations; their names do not
   imply support by the newer two-dimensional \code{sunipath} methods.
   Automatically generated paths may stop early. The default

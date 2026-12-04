@@ -36,8 +36,9 @@ suni2D(
   pf3.adjust = FALSE,
   prior.scale = c("standardized", "raw"),
   sign.penalty = c("all", "prior"),
-  prior.anchor = c("max", "median"),
-  tau.grid = c("rectangular", "negative_threshold")
+  prior.anchor = c("max", "median", "none"),
+  tau.grid = c("rectangular", "negative_threshold"),
+  prior.control = list()
 )
 }
 \arguments{
@@ -54,7 +55,9 @@ and the first level is coded -1 and the second +1.}
 vector. List indices must be whole numbers in 1, ..., p; out-of-range,
 fractional, unknown or duplicate entries are errors. Zero or NA priors
 fall back to data-derived slopes. See \code{prior.scale} for their units
-and Details for how they are rescaled.}
+and Details for how they are rescaled. Alternatively \code{"lasso"},
+\code{"enet"}, \code{"relaxed"} or \code{"ridge"}: priors from a
+cross-validated first-stage fit (see Details and \code{prior.control}).}
 
 \item{method}{Penalty parameterization: \code{"zeta_tau"},
 \code{"lambda_alpha"}, or \code{"sum_rate"}. Default is \code{"zeta_tau"}.}
@@ -220,17 +223,45 @@ symmetric L1 penalty. Only for \code{method = "zeta_tau"}, where
 nonzero prior with a positive \code{pf3}.}
 
 \item{prior.anchor}{Standardized weight given to a supplied prior of
-median size (see Details): \code{"max"} (default), the largest absolute
+median size (see Details): \code{"max"}, the largest absolute
 univariate correlation (binomial: standardized logistic slope), or
 \code{"median"}, their median. With \code{"median"} the anchor is about
 the size of a null predictor's correlation in sparse problems, so priors
-are penalized like noise variables; it is kept for comparison. Ignored
-without nonzero priors.}
+are penalized like noise variables; it is kept for comparison.
+\code{"none"} uses the priors at their supplied size, without
+rescaling. Ignored without nonzero priors. The default is \code{"max"}
+for supplied priors and, for a character \code{beta}, \code{"none"}
+(\code{"lasso"}, \code{"enet"}, \code{"relaxed"}) or \code{"max"}
+(\code{"ridge"}). A ridge prior should not be used with \code{"none"}:
+its overall size follows the selected ridge penalty, which can differ by
+orders of magnitude between the training folds of
+\code{\link{cv.suni2D}}, so that the shared penalty grid may fit no fold.}
 
 \item{tau.grid}{How the automatic zeta-tau tau grid is built when
 \code{tau} is \code{NULL}: \code{"rectangular"} (default), one tau
 sequence for every zeta, or \code{"negative_threshold"}, tau values that
 depend on zeta. See Details. Ignored for the other \code{method}s.}
+
+\item{prior.control}{List of settings for a character \code{beta}:
+\code{nfolds} (default 10), the number of folds of the
+cross-validation that tunes the first-stage fit; \code{foldid}, fold
+labels for it (one per observation; otherwise folds are drawn at
+random, which uses the random number generator); \code{s},
+\code{"lambda.min"} (default) or \code{"lambda.1se"};
+\code{standardize}, whether the first stage standardizes the
+predictors (default \code{NULL}: \code{TRUE} for \code{"ridge"}, as
+\code{standardize} for the others);
+\code{lambda2} (default 0.01), the fixed quadratic penalty of
+\code{"enet"} relative to the median variance of the predictors on the
+solver's scale (a quarter of it for \code{"binomial"}); \code{sign}, an
+optional length-p vector of signs (e.g. from theory; 0 or NA for none)
+that replace the signs of the first-stage coefficients, a signed
+predictor with a zero coefficient taking the magnitude of its
+univariate slope; and \code{zero}, \code{"univariate"} (default: a
+predictor with a zero first-stage coefficient falls back to its
+univariate slope) or \code{"exclude"} (it is excluded from the fit).
+\code{\link{cv.suni2D}} sets \code{foldid} to its own folds, restricted
+to the training observations in each fold.}
 }
 \value{
 A list of classes \code{suni2D} and \code{sunipath} with components:
@@ -274,6 +305,17 @@ A list of classes \code{suni2D} and \code{sunipath} with components:
       order traversed by the solver.}
     \item{beta, beta0}{The first-stage predictor weights and offsets used to
       construct the transformed design matrix.}
+    \item{prior}{For a character \code{beta} only: the
+      \code{type}, the priors \code{coef} on the original scale (after
+      any \code{sign}), the selected \code{lambda}, the rule \code{s},
+      whether the first stage was standardized (\code{standardize}), the
+      \code{foldid} used to tune it, the absolute \code{lambda2} of
+      \code{"enet"} (0 otherwise), the supplied \code{sign}, \code{zero}
+      and the predictors it excluded (\code{drop}), and for
+      \code{"relaxed"} whether the unpenalized refit was used
+      (\code{refit}; a logistic refit that separates the classes keeps the
+      lasso coefficients), and the \code{prior.anchor} used
+      (\code{anchor}).}
     \item{inner}{A list containing \code{theta}, the coefficient paths on
       the transformed-predictor scale; \code{theta0}, their intercepts; and
       \code{f}, the n by p transformed design matrix.}
@@ -314,9 +356,55 @@ and \eqn{\epsilon} is a length-n random noise with zero mean.
   much smaller than the others marks a coefficient expected to be near
   zero, which is heavily penalized, not a weak belief in its sign. With
   \code{standardize = TRUE} the magnitudes of all \eqn{\beta_j} cancel and
-  only their signs are used.
+  only their signs are used. With \code{prior.anchor = "none"} the priors
+  are not rescaled: \eqn{\beta_s = p_s\operatorname{sd}(y)/
+  \operatorname{sd}(X_s)}, the supplied standardized coefficient taken
+  at face value (\eqn{\beta_s = p_s} for \code{prior.scale = "raw"}).
+
+  \code{beta = "lasso"} or \code{"ridge"} derives the priors from the
+  data: they are the coefficients, on the original scale, of a lasso or a
+  ridge regression of y on X (logistic for \code{family = "binomial"}),
+  each tuned by K-fold cross-validation (see \code{prior.control}). The
+  lasso is fitted by \code{\link{cv.sulnet}} with penalty factors
+  \code{pf1}; the ridge, with penalty \eqn{(\lambda/2)\sum_j
+  \operatorname{pf2}_j b_j^2}, in closed form (Gaussian) or by Newton's
+  method (binomial) over a path of at least 100 \eqn{\lambda} values.
+  \code{"enet"} adds the fixed quadratic penalty
+  \eqn{(\lambda_2/2)\sum_j b_j^2} to the lasso (\code{prior.control$lambda2}),
+  and \code{"relaxed"} refits the lasso's support without penalty (least
+  squares or logistic regression). All use \code{intercept}; the ridge
+  standardizes the predictors and the others follow \code{standardize},
+  unless \code{prior.control$standardize} is set. Excluded predictors get
+  no prior. A warning says when the first-stage cross-validation found no
+  signal: the ridge chose the largest \eqn{\lambda} of its path (its
+  coefficients are then close to \eqn{X'y}, the univariate direction), or
+  the lasso kept no predictor. With \code{prior.control$sign} the priors keep their
+  data-derived sizes and take the supplied signs. The coefficients are then treated as raw priors
+  (\code{prior.scale} is ignored). A predictor the lasso sets to zero
+  falls back to its univariate slope, so \code{prior.anchor} sets how
+  much more weight a lasso-selected predictor gets. By default
+  (\code{"none"}) the lasso's standardized coefficients and the
+  univariate standardized slopes are used side by side at their own
+  sizes; \code{"max"} gives the lasso-selected predictors precedence. The
+  ridge gives every
+  predictor a prior, so the anchors multiply all
+  \eqn{\beta_j} by the same factor, which the automatic grids absorb: they
+  give the same full-data fits and differ only through the factor of
+  each training fold in \code{\link{cv.suni2D}}.
   It then constructs \eqn{F_{ij} = X_{ij}\beta_j +
   \beta_{0j}}, where \eqn{\beta_{0j} = \operatorname{mean}(y - X_j\beta_j)}.
+
+  The standardized weights \eqn{w_j = \beta_j\operatorname{sd}(X_j)/
+  \operatorname{sd}(y)} (the rescaled priors and the univariate
+  correlations; binomial: \eqn{\beta_j\operatorname{sd}(X_j)}) span at
+  most five orders of magnitude: a nonzero \eqn{w_j} smaller than
+  \eqn{10^{-5}\max_k|w_k|} is raised to that size with its sign kept, and
+  a warning counts the raised priors. Otherwise \eqn{F_j} would be the
+  constant \eqn{\bar y} plus a variation of relative size \eqn{|w_j|},
+  partly lost to rounding. With the default \code{lambda.factor} such a
+  predictor practically cannot enter the fit either way, so the floor
+  leaves ordinary fits unchanged. (The binomial maximum skips univariate
+  fits that did not converge.)
 
   For \code{family = "binomial"}, \eqn{\beta_j} and \eqn{\beta_{0j}} are the
   slope and intercept of the univariate logistic regression of y on

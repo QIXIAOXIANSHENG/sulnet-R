@@ -63,7 +63,10 @@ to \code{suni2D}. The full-data fitted grid is reused in training folds.}
 \code{"sum_rate"}.}
 
 \item{...}{Additional arguments passed to \code{suni2D} for the full-data and
-training-fold fits.}
+training-fold fits. With a character \code{beta} (such as \code{"lasso"}) the
+first-stage fit is refitted in every training fold, tuned on the
+remaining folds of \code{foldid} (the full-data fit on \code{foldid}
+itself, unless \code{prior.control$foldid} is given).}
 }
 \value{
 A list of class \code{cv.suni2D} with components:

@@ -8,7 +8,8 @@ suniLApath <- function(x, y, nlambda, nalpha, flmin, flmina, ulambda, ualpha, is
   medpj <- median(abs(beta[beta_ju != 0]))
   if (is.na(medpj)) medpj <- as.double(1)
 
-  betaFIT <- .Fortran("betaFIT", as.integer(nobs), as.integer(nvars), x, y, beta0 = double(nvars), beta = beta, beta_ju, medpj, as.integer(ianchor), fit = double(nobs * nvars), PACKAGE = "sulnet")
+  betaFIT <- .Fortran("betaFIT", as.integer(nobs), as.integer(nvars), x, y, beta0 = double(nvars), beta = beta, beta_ju, medpj, as.integer(ianchor), fit = double(nobs * nvars), nfloor = integer(1), PACKAGE = "sulnet")
+  betafloorcheck(betaFIT$nfloor)
 
   f <- matrix(betaFIT$fit, nobs, nvars)
   storage.mode(f) <- "double"

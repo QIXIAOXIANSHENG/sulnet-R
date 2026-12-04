@@ -1,0 +1,24 @@
+#!/bin/sh
+## SGE job of the baseline panel. Submit from /old_Users/zchen190/sulnet/sign_panel
+## (export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 first):
+##   qsub -N pan_rash argon/runjob_panel.txt rashomon
+##   qsub -N pan_ss -q all.q -ckpt user -r y argon/runjob_panel.txt semisynth22
+## Positional arguments: study (rashomon | robust | semisynth22 | observed),
+## stale-claim hours, task-name filter (regular expression or all).
+## Any number of jobs can share a study: every task is claimed through a lock
+## directory and written atomically.
+#$ -l h_rt=24:00:00
+#$ -l mf=32G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/sign_panel/stdout/
+#$ -e /old_Users/zchen190/sulnet/sign_panel/stderr/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+## sulnet 0.4.2, GitHub commit 3afdd73: the library of the original studies
+export R_LIBS=/old_Users/zchen190/sulnet/sign_rashomon/Rlib
+cd /old_Users/zchen190/sulnet/sign_panel || exit 1
+Rscript run_panel.R "$1" "$NSLOTS" "${2:-24}" "${3:-all}"
