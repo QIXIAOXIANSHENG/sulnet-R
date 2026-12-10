@@ -12,10 +12,10 @@
 \item{newx}{Predictor matrix for new observations, with the same columns and
 order as the training predictors and no intercept column.}
 
-\item{penalty1}{Values of the first grid coordinate: zeta, lambda, or sum
+\item{penalty1}{Values of the first grid coordinate: zeta or lambda
 according to \code{object$use}. \code{NULL} uses the fitted grid.}
 
-\item{penalty2}{Values of the second grid coordinate: tau, alpha, or rate
+\item{penalty2}{Values of the second grid coordinate: tau or alpha
 according to \code{object$use}. \code{NULL} uses the fitted grid.}
 
 \item{type}{Only \code{"link"} is accepted.}
@@ -33,7 +33,8 @@ Evaluate reconstructed original-predictor coefficients at new observations.
 \details{
 Coefficients are interpolated linearly in each grid coordinate, with
   out-of-range requests clamped to the fitted endpoints. The requested
-  coordinates form a Cartesian grid. Original-predictor coefficients are
-  \eqn{\gamma_j = \beta_j\theta_j}; their intercept is \eqn{\gamma_0 =
+  coordinates form a Cartesian grid (see \code{\link{coef.sunipath}} for
+  zeta-tau grids and lambda-alpha ratio grids). Original-predictor
+  coefficients are \eqn{\gamma_j = \beta_j\theta_j}; their intercept is \eqn{\gamma_0 =
   \theta_0 + \sum_j \beta_{0j}\theta_j}.
 }

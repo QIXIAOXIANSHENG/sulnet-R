@@ -1,10 +1,11 @@
 #' @import Matrix
 #' @importFrom stats median
 
+## Binomial lambda-alpha grid; the arguments are those of suniLApath.
 suniLAlogpath <- function(
-  x, y, nlambda, nalpha, flmin, flmina,
-  ulambda, ualpha, isd, intr, beta, beta_ju, eps, pmax, jd, pf, pf2, pf3,
-  maxit, lam2, nobs, nvars, vnames, ianchor
+  x, y, nlambda, nalpha, flminl, ulambda, ualpha, itgrid,
+  isd, intr, beta, beta_ju, eps, pmax, jd, pf, pf2, pf3, maxit, lam2,
+  nobs, nvars, vnames, ianchor
 ) {
   y <- as.factor(y)
   y <- c(-1, 1)[as.numeric(y)]
@@ -30,24 +31,23 @@ suniLAlogpath <- function(
   storage.mode(f) <- "double"
 
   lam <- getlaR(
-    nobs, nvars, nlambda, nalpha, f, y, ulambda, ualpha,
-    gridpf(pf, jd), flmin, flmina, isd, intr,
+    nobs, nvars, nlambda, nalpha, f, y, ulambda, ualpha, itgrid,
+    gridpf(pf, jd), flminl, isd, intr,
     family = "binomial"
   )
-  ulambda <- as.double(lam$ulambda)
-  ualpha <- as.double(sort(lam$ualpha))
 
   fit <- .Fortran("suniLAlogNET",
     lam2, nobs, nvars, f, y, jd, pf, pf2, pf3, pmax,
-    nlambda = nlambda, nalpha = nalpha, ulambda = ulambda, ualpha = ualpha,
-    eps, isd, intr, maxit,
+    nlambda = nlambda, nalpha = nalpha, ulambda = lam$ulambda,
+    ualpha = lam$ualpha, uzeta = lam$uzeta,
+    eps, isd, intr, maxit, itgrid = lam$itgrid,
     napenalty = integer(1),
     theta0 = double(1 * nlambda * nalpha),
     theta = double(pmax * nlambda * nalpha),
     itheta = integer(pmax * nlambda * nalpha),
     ntheta = integer(nlambda * nalpha),
     apenalty = double(nlambda * nalpha * 2), npass = integer(1),
-    jerr = integer(1),
+    negsat = double(nlambda), jerr = integer(1),
     PACKAGE = "sulnet"
   )
   output <- getoutputLA(fit, maxit, pmax, nvars, vnames, perlevel = TRUE)
@@ -62,6 +62,8 @@ suniLAlogpath <- function(
     dim = gam$dim,
     lambda = gam$lambda,
     alpha = gam$alpha,
+    zeta = gam$zeta,
+    alpha.sat = gam$alpha.sat,
     npass = fit$npass,
     jerr = fit$jerr,
     method = "lambda_alpha",

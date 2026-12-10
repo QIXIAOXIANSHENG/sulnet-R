@@ -393,99 +393,8 @@ CONTAINS
 
 END SUBROUTINE gridIndexZTauto
 
-
-! Visit rate values within decreasing sum levels and select a
-! componentwise-stronger predecessor by log side-penalty distance.
-! Columns 1:2 of ind are current indices, 3:4 are seed indices (zero if none).
-SUBROUTINE gridIndexSR(ns, nr, us, ur, ind)
-
-    IMPLICIT NONE
-
-    INTEGER, INTENT(IN) :: ns, nr
-    DOUBLE PRECISION, INTENT(IN) :: us(ns), ur(nr)
-    INTEGER, INTENT(OUT) :: ind(ns*nr, 4)
-
-    INTEGER :: i, j, k, l
-    INTEGER :: row, bestk, bestl
-    DOUBLE PRECISION :: lambda1c, lambda2c
-    DOUBLE PRECISION :: lambda1p, lambda2p
-    DOUBLE PRECISION :: dist, bestdist
-    DOUBLE PRECISION :: tol
-
-    ! us must be ordered from large to small.
-    ! ur can be ordered arbitrarily, although increasing order is recommended.
-    !
-    ! For each current point (us(i), ur(j)), search all points from
-    ! stronger S levels and select the closest componentwise-stronger
-    ! point in the (log(lambda1), log(lambda2)) space.
-    !
-    ! lambda1 = S / (1 + r)
-    ! lambda2 = S * r / (1 + r)
-
-    ind = 0
-    tol = 100.0D0 * EPSILON(1.0D0)
-
-    DO i = 1, ns
-
-        DO j = 1, nr
-
-            row = (i - 1) * nr + j
-
-            ind(row, 1) = i
-            ind(row, 2) = j
-
-            ! No stronger S level is available for the first layer.
-            IF (i == 1) THEN
-                ind(row, 3) = 0
-                ind(row, 4) = 0
-                CYCLE
-            END IF
-
-            lambda1c = us(i) / (1.0D0 + ur(j))
-            lambda2c = us(i) * ur(j) / (1.0D0 + ur(j))
-
-            bestdist = HUGE(1.0D0)
-            bestk = 0
-            bestl = 0
-
-            ! Search from the nearest stronger S layer first.
-            DO k = i - 1, 1, -1
-
-                DO l = 1, nr
-
-                    lambda1p = us(k) / (1.0D0 + ur(l))
-                    lambda2p = us(k) * ur(l) / (1.0D0 + ur(l))
-
-                    ! The warm-start point must be at least as strongly
-                    ! penalized in both directions.
-                    IF (lambda1p >= lambda1c * (1.0D0 - tol) .AND. &
-                        lambda2p >= lambda2c * (1.0D0 - tol)) THEN
-
-                        dist = (LOG(lambda1p) - LOG(lambda1c))**2 + &
-                               (LOG(lambda2p) - LOG(lambda2c))**2
-
-                        IF (dist < bestdist) THEN
-                            bestdist = dist
-                            bestk = k
-                            bestl = l
-                        END IF
-
-                    END IF
-
-                END DO
-
-            END DO
-
-            ind(row, 3) = bestk
-            ind(row, 4) = bestl
-
-        END DO
-
-    END DO
-
-END SUBROUTINE gridIndexSR
-
-! Visit alpha values within decreasing lambda levels and select a
+! Rectangular lambda-alpha grid (one lambda vector for every alpha): visit
+! alpha values within decreasing lambda levels and select a
 ! componentwise-stronger predecessor by side-penalty distance. The first
 ! level has no seed; alpha=1 uses a normalized positive-side distance.
 SUBROUTINE gridIndexLA(nlambda, nalpha, ulambda, ualpha, ind)
@@ -590,6 +499,115 @@ SUBROUTINE gridIndexLA(nlambda, nalpha, ulambda, ualpha, ind)
     END DO
 
 END SUBROUTINE gridIndexLA
+
+
+! Traversal of a lambda-alpha ratio grid: one decreasing lambda path
+! ulambda(:, m) per alpha column, alpha increasing with m, whose rows share
+! their positive multiplier p(k, m) = ulambda(k, m)*(1 - ualpha(m)) (see
+! lagrid in getlambda.f90). As in the zeta-tau grids, the column of the
+! largest alpha comes first, lambda decreasing; the other columns follow from
+! the largest alpha down, each with lambda decreasing. Rows with keep = 0 are
+! left out of these later columns (not traversed). ncell returns the number of
+! cells traversed.
+!
+! Seeds: the first column runs down its lambda path; in a later column m the
+! first row starts from (k, m + 1), the same row at the next larger alpha, and
+! every other row k from the nearer of (k, m + 1) and (kp, m), kp the
+! previous traversed row, as in gridIndexZTauto. Both neighbours are at least
+! as strongly penalized on each side. Distances are the larger of the log
+! changes of p and of the effective negative multiplier
+! e(k, m) = MIN(ulambda(k, m)*ualpha(m), MAX(negsat(k), p(k, m))): every
+! negative multiplier at or above negsat(k), the saturation value of row k
+! (< 0 if unknown), gives the fit of the first column, so duplicate cells
+! beyond saturation start from the fit just computed. Ties and undefined
+! distances (zero multipliers) go to (kp, m).
+SUBROUTINE gridIndexLAratio(nlambda, nalpha, ulambda, ualpha, negsat, keep, &
+    & ind, ncell)
+
+    IMPLICIT NONE
+
+    INTEGER, INTENT(IN) :: nlambda, nalpha
+    DOUBLE PRECISION, INTENT(IN) :: ulambda(nlambda, nalpha)
+    DOUBLE PRECISION, INTENT(IN) :: ualpha(nalpha)
+    DOUBLE PRECISION, INTENT(IN) :: negsat(nlambda)
+    INTEGER, INTENT(IN) :: keep(nlambda)
+    INTEGER, INTENT(INOUT) :: ind(nlambda*nalpha, 4)
+    INTEGER, INTENT(OUT) :: ncell
+
+    INTEGER :: k, m, l, kp
+    DOUBLE PRECISION :: drow, dcol
+
+    l = 0
+    DO k = 1, nlambda
+        l = l + 1
+        ind(l, 1) = k
+        ind(l, 2) = nalpha
+        IF (k == 1) THEN
+            ind(l, 3) = 0
+            ind(l, 4) = 0
+        ELSE
+            ind(l, 3) = k - 1
+            ind(l, 4) = nalpha
+        END IF
+    END DO
+
+    DO m = nalpha - 1, 1, -1
+        kp = 0
+        DO k = 1, nlambda
+            IF (keep(k) == 0) CYCLE
+            l = l + 1
+            ind(l, 1) = k
+            ind(l, 2) = m
+            IF (kp == 0) THEN
+                ind(l, 3) = k
+                ind(l, 4) = m + 1
+            ELSE
+                drow = celldist(k, m + 1, k, m)
+                dcol = celldist(kp, m, k, m)
+                IF (drow < dcol) THEN
+                    ind(l, 3) = k
+                    ind(l, 4) = m + 1
+                ELSE
+                    ind(l, 3) = kp
+                    ind(l, 4) = m
+                END IF
+            END IF
+            kp = k
+        END DO
+    END DO
+    ncell = l
+
+CONTAINS
+
+    DOUBLE PRECISION FUNCTION posmult(i, j)
+        INTEGER, INTENT(IN) :: i, j
+        posmult = ulambda(i, j)*(1.0D0 - ualpha(j))
+    END FUNCTION posmult
+
+    DOUBLE PRECISION FUNCTION effneg(i, j)
+        INTEGER, INTENT(IN) :: i, j
+        effneg = ulambda(i, j)*ualpha(j)
+        IF (negsat(i) >= 0.0D0) THEN
+            effneg = MIN(effneg, MAX(negsat(i), posmult(i, j)))
+        END IF
+    END FUNCTION effneg
+
+    DOUBLE PRECISION FUNCTION celldist(i1, j1, i2, j2)
+        INTEGER, INTENT(IN) :: i1, j1, i2, j2
+        DOUBLE PRECISION :: p1, p2, e1, e2
+        p1 = posmult(i1, j1)
+        p2 = posmult(i2, j2)
+        e1 = effneg(i1, j1)
+        e2 = effneg(i2, j2)
+        IF (p1 > 0.0D0 .AND. p2 > 0.0D0 .AND. e1 > 0.0D0 .AND. &
+            & e2 > 0.0D0) THEN
+            celldist = MAX(ABS(LOG(p1) - LOG(p2)), ABS(LOG(e1) - LOG(e2)))
+        ELSE
+            celldist = HUGE(1.0D0)
+        END IF
+    END FUNCTION celldist
+
+END SUBROUTINE gridIndexLAratio
 
 ! -------------------------------------------------------------------------
 ! Compute predictor mean, sd(y)/sd(x), and predictor-response correlation.

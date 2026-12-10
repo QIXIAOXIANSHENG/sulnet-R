@@ -277,10 +277,13 @@ getmin2D <- function(pen1, pen2, cvm, cvsd, method) {
 #' @param kappa Reference ratio pf3/pf1 (1 if \code{NULL}).
 #' @param cvm,cvsd ntau by nzeta loss matrices (rows follow the tau columns).
 #' @param kmin,amin zeta index and tau column of the minimum cell.
+#' @param index If \code{TRUE}, return the zeta index \code{k} and tau
+#'   column \code{a} of the chosen cell instead.
 #' @return \code{list(zeta, tau)} of the chosen cell, with its
 #'   \code{position} (ntau - column) for a tau matrix.
 #' @noRd
-get1seZT <- function(zeta, tau, tau.sat, kappa, cvm, cvsd, kmin, amin) {
+get1seZT <- function(zeta, tau, tau.sat, kappa, cvm, cvsd, kmin, amin,
+                     index = FALSE) {
   nz <- length(zeta)
   taum <- if (is.matrix(tau)) unname(tau) else matrix(tau, nz, length(tau), byrow = TRUE)
   na <- ncol(taum)
@@ -304,6 +307,9 @@ get1seZT <- function(zeta, tau, tau.sat, kappa, cvm, cvsd, kmin, amin) {
   best <- order(fkey, -zm[cand], taum[cand], decreasing = TRUE)[1L]
   k <- cand[best, 1L]
   a <- cand[best, 2L]
+  if (index) {
+    return(list(k = k, a = a))
+  }
   out <- list(zeta = zeta[k], tau = taum[k, a])
   if (is.matrix(tau)) out$position <- na - a
   out
@@ -679,44 +685,58 @@ getoutput <- function(fit, maxit, pmax, nvars, vnames) {
 #'   preserve grid coordinates and the computed traversal path.
 #'
 #' @details Native arrays are column-major: active coefficients vary fastest,
-#'   then lambda, then alpha. Predictor indices in itheta are one-based. Only
-#'   the first napenalty rows of apenalty identify computed grid cells, except
-#'   cells with a negative ntheta, which the solver skipped for exceeding pmax
-#'   (they are also dropped from penalty.path);
-#'   traversal order need not match the rectangular storage order. Invalid
-#'   counts, indices or grid matches stop. Positive native errors stop and
-#'   negative errors warn before partial output is returned. Uncomputed cells
-#'   have NA intercepts, degrees of freedom and active-set counts, but zero
-#'   sparse slope placeholders. The traversal metadata appends zeta = lambda *
-#'   (1 - alpha) and tau = lambda * (2 * alpha - 1); these are the common-factor
-#'   L1 and extra negative-penalty coordinates, not the two native side
-#'   thresholds.
+#'   then lambda (the row of the grid), then alpha. Predictor indices in itheta
+#'   are one-based. The solver returns lambda as an nlambda by nalpha matrix
+#'   (ulambda), with one lambda path per alpha column for a ratio grid
+#'   (itgrid 3 and 4) and the same vector in every column for a rectangle
+#'   (itgrid 0). Only the first napenalty rows of apenalty identify computed
+#'   grid cells, matched by their alpha and then by their lambda within that
+#'   alpha's column, except cells with a negative ntheta, which the solver
+#'   skipped for exceeding pmax or, for binomial fits, after their alpha
+#'   column stopped (they are also dropped from penalty.path); traversal
+#'   order need not match the storage order. Invalid counts, indices or grid
+#'   matches stop. Positive native errors stop and negative errors warn before
+#'   partial output is returned. Uncomputed cells have NA intercepts, degrees
+#'   of freedom and active-set counts, but zero sparse slope placeholders. The
+#'   traversal metadata appends zeta = lambda * (1 - alpha) and tau = lambda *
+#'   (2 * alpha - 1); these are the common-factor L1 and extra
+#'   negative-penalty coordinates, not the two native side thresholds.
 #'
-#' @param fit List returned by the corresponding native grid solver, including
-#'   grid dimensions and vectors, napenalty, theta0, theta, itheta, ntheta,
-#'   apenalty, and jerr.
+#'   For the automatic ratio grid (itgrid 4), rows whose sign-constrained fit
+#'   is missing (negsat < 0: pmax, the pass limit, or a binomial path that
+#'   stopped early) are not part of the grid and are dropped, unless no row
+#'   has one.
+#'
+#' @param fit List returned by the native lambda-alpha solver, including grid
+#'   dimensions, ulambda, ualpha, uzeta, itgrid, negsat, napenalty, theta0,
+#'   theta, itheta, ntheta, apenalty, and jerr.
 #' @param maxit Pass limit used to format native convergence messages.
 #' @param pmax Leading dimension of the compressed native coefficient arrays.
 #' @param nvars Number of predictors in the full design.
 #' @param vnames Predictor names for coefficient matrix rows.
 #' @return A list containing theta (one nvars by first-grid-length sparse matrix
-#'   per second-coordinate value), theta0 and df matrices, dim, the lambda and
-#'   alpha vectors, ntheta, napenalty, a logical computed matrix, and
-#'   penalty.path. Theta coefficients refer to the transformed predictors,
-#'   before reconstruction.
+#'   per alpha), theta0 and df matrices, dim, lambda (a vector for a
+#'   rectangle, otherwise the nlambda by nalpha matrix), alpha, zeta (the
+#'   positive multiplier lambda * (1 - alpha) of every row of a ratio grid;
+#'   NULL for a rectangle), alpha.sat (the saturation alpha of every row of a
+#'   ratio grid, at least 1/2, NA where unknown; NULL for a rectangle), ntheta,
+#'   napenalty, a logical computed matrix, and penalty.path. Theta
+#'   coefficients refer to the transformed predictors, before reconstruction.
 #' @noRd
 getoutputLA <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
   nlambda <- as.integer(fit$nlambda[1L])
   nalpha <- as.integer(fit$nalpha[1L])
+  itgrid <- if (is.null(fit$itgrid)) 0L else as.integer(fit$itgrid[1L])
 
-  lambda <- as.numeric(fit$ulambda[seq_len(nlambda)])
+  lammat <- matrix(as.numeric(fit$ulambda[seq_len(nlambda * nalpha)]),
+    nlambda, nalpha)
   alpha <- as.numeric(fit$ualpha[seq_len(nalpha)])
 
   npenalty <- nlambda * nalpha
   napenalty <- as.integer(fit$napenalty[1L])
 
   if (napenalty < 0L || napenalty > npenalty) {
-    stop("invalid napenalty returned by suniZTNET", call. = FALSE)
+    stop("invalid napenalty returned by suniLANET", call. = FALSE)
   }
 
   ## ------------------------------------------------------------
@@ -731,13 +751,7 @@ getoutputLA <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
   alphanames <- paste0("a", seq_len(nalpha) - 1L)
 
   ## ------------------------------------------------------------
-  ## ntheta
-  ##
-  ## Fortran:
-  ##   ntheta(nlambda, nalpha)
-  ##
-  ## Note that ntheta is the number of variables in the active set,
-  ## not necessarily the number of nonzero theta values.
+  ## ntheta (active-set sizes) and theta0, both nlambda x nalpha
   ## ------------------------------------------------------------
   ntheta <- matrix(
     as.integer(fit$ntheta[seq_len(npenalty)]),
@@ -745,16 +759,6 @@ getoutputLA <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
     ncol = nalpha,
     dimnames = list(lambdanames, alphanames)
   )
-
-  ## ------------------------------------------------------------
-  ## theta0
-  ##
-  ## Fortran:
-  ##   theta0(1, nlambda, nalpha)
-  ##
-  ## Since the first dimension is 1, its R vectorization is
-  ## equivalent to an nlambda x nalpha matrix.
-  ## ------------------------------------------------------------
   theta0 <- matrix(
     as.numeric(fit$theta0[seq_len(npenalty)]),
     nrow = nlambda,
@@ -796,9 +800,6 @@ getoutputLA <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
 
   ## ------------------------------------------------------------
   ## Determine which grid points were actually computed.
-  ##
-  ## Normally all entries are TRUE. This is mainly needed when
-  ## suniZTNET returns partial results after a non-fatal error.
   ## ------------------------------------------------------------
   computed <- matrix(
     FALSE,
@@ -808,12 +809,16 @@ getoutputLA <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
   )
 
   if (napenalty > 0L) {
-    iz.path <- match(penalty.path[, 1L], lambda)
     it.path <- match(penalty.path[, 2L], alpha)
+    iz.path <- rep(NA_integer_, napenalty)
+    ok <- !is.na(it.path)
+    iz.path[ok] <- vapply(which(ok), function(i) {
+      match(penalty.path[i, 1L], lammat[, it.path[i]])
+    }, 1L)
 
     if (anyNA(iz.path) || anyNA(it.path)) {
       stop(
-        "apenalty returned by suniZTNET does not match ulambda/ualpha",
+        "apenalty returned by suniLANET does not match ulambda/ualpha",
         call. = FALSE
       )
     }
@@ -830,13 +835,8 @@ getoutputLA <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
   theta0[!computed] <- NA_real_
 
   ## ------------------------------------------------------------
-  ## df:
-  ##   rows    = lambda
-  ##   columns = alpha
-  ##
-  ## Important:
-  ## ntheta is the active-set size, whereas df is the actual
-  ## number of nonzero theta coefficients.
+  ## df (nonzero theta) and theta: theta[[it]] is an nvars x nlambda
+  ## dgCMatrix for alpha[it], read by direct linear indexing.
   ## ------------------------------------------------------------
   df <- matrix(
     NA_integer_,
@@ -845,18 +845,6 @@ getoutputLA <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
     dimnames = list(lambdanames, alphanames)
   )
 
-  ## ------------------------------------------------------------
-  ## theta:
-  ##
-  ## theta[[it]] is an nvars x nlambda dgCMatrix for alpha[it].
-  ##
-  ## Rows    = variables
-  ## Columns = lambda values
-  ##
-  ## We intentionally do NOT first convert fit$theta and fit$itheta
-  ## into dense 3D R arrays. Direct linear indexing avoids an
-  ## unnecessary large memory copy.
-  ## ------------------------------------------------------------
   theta <- vector("list", nalpha)
   names(theta) <- alphanames
 
@@ -874,7 +862,7 @@ getoutputLA <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
 
       if (is.na(nk) || nk < 0L || nk > pmax) {
         stop(
-          "invalid ntheta returned by suniZTNET",
+          "invalid ntheta returned by suniLANET",
           call. = FALSE
         )
       }
@@ -884,16 +872,8 @@ getoutputLA <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
         next
       }
 
-      ## Fortran array:
-      ##
-      ##   theta(pmax, nlambda, nalpha)
-      ##   itheta(pmax, nlambda, nalpha)
-      ##
-      ## R/Fortran both use column-major ordering, so the beginning
-      ## of cell (iz, it) is:
-      ##
-      ##   pmax * ((iz - 1) + nlambda * (it - 1))
-      ##
+      ## theta(pmax, nlambda, nalpha): cell (iz, it) starts at
+      ## pmax * ((iz - 1) + nlambda * (it - 1))
       offset <- pmax * (
         (iz - 1L) +
           nlambda * (it - 1L)
@@ -906,7 +886,7 @@ getoutputLA <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
 
       if (any(rows < 1L | rows > nvars)) {
         stop(
-          "invalid itheta returned by suniZTNET",
+          "invalid itheta returned by suniLANET",
           call. = FALSE
         )
       }
@@ -924,20 +904,10 @@ getoutputLA <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
       }
     }
 
-    ii <- as.integer(
-      unlist(i.parts, use.names = FALSE)
-    )
-    jj <- as.integer(
-      unlist(j.parts, use.names = FALSE)
-    )
-    xx <- as.numeric(
-      unlist(x.parts, use.names = FALSE)
-    )
-
     theta[[it]] <- Matrix::sparseMatrix(
-      i = ii,
-      j = jj,
-      x = xx,
+      i = as.integer(unlist(i.parts, use.names = FALSE)),
+      j = as.integer(unlist(j.parts, use.names = FALSE)),
+      x = as.numeric(unlist(x.parts, use.names = FALSE)),
       dims = c(nvars, nlambda),
       dimnames = list(vnames, lambdanames)
     )
@@ -947,6 +917,45 @@ getoutputLA <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
   ## interpreted as a valid active-set size.
   ntheta[!computed] <- NA_integer_
 
+  ## ------------------------------------------------------------
+  ## Ratio grids: row multipliers and saturation values
+  ## ------------------------------------------------------------
+  zeta <- NULL
+  alpha.sat <- NULL
+  if (itgrid >= 3L) {
+    zeta <- as.numeric(fit$uzeta[seq_len(nlambda)])
+    negsat <- as.numeric(fit$negsat[seq_len(nlambda)])
+    known <- negsat >= 0 & zeta > 0
+    osat <- negsat / zeta
+    alpha.sat <- rep(NA_real_, nlambda)
+    alpha.sat[known] <- pmax(0.5, osat[known] / (1 + osat[known]))
+
+    ## The automatic grid consists of the rows with a sign-constrained fit.
+    rowkeep <- if (itgrid == 4L && any(known)) known else rep(TRUE, nlambda)
+    if (!all(rowkeep)) {
+      nlambda <- sum(rowkeep)
+      lambdanames <- paste0("l", seq_len(nlambda) - 1L)
+      for (it in seq_len(nalpha)) {
+        theta[[it]] <- theta[[it]][, rowkeep, drop = FALSE]
+        colnames(theta[[it]]) <- lambdanames
+      }
+      theta0 <- theta0[rowkeep, , drop = FALSE]
+      df <- df[rowkeep, , drop = FALSE]
+      ntheta <- ntheta[rowkeep, , drop = FALSE]
+      computed <- computed[rowkeep, , drop = FALSE]
+      rownames(theta0) <- rownames(df) <- rownames(ntheta) <-
+        rownames(computed) <- lambdanames
+      lammat <- lammat[rowkeep, , drop = FALSE]
+      zeta <- zeta[rowkeep]
+      alpha.sat <- alpha.sat[rowkeep]
+    }
+  }
+  lambda <- if (itgrid == 0L) {
+    lammat[, 1L]
+  } else {
+    structure(lammat, dimnames = list(lambdanames, alphanames))
+  }
+
   list(
     theta0 = theta0,
     theta = theta,
@@ -954,294 +963,8 @@ getoutputLA <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
     dim = c(nvars, nlambda, nalpha),
     lambda = lambda,
     alpha = alpha,
-    ntheta = ntheta,
-    napenalty = napenalty,
-    computed = computed,
-    penalty.path = penalty.path
-  )
-}
-
-
-#' Unpack a native sum-rate coefficient grid
-#'
-#' Convert compressed native theta arrays to sparse coefficient matrices and
-#'   preserve grid coordinates and the computed traversal path.
-#'
-#' @details Native arrays are column-major: active coefficients vary fastest,
-#'   then sum, then rate. Predictor indices in itheta are one-based. Only the
-#'   first napenalty rows of apenalty identify computed grid cells, except
-#'   cells with a negative ntheta, which the solver skipped for exceeding pmax
-#'   (they are also dropped from penalty.path); traversal
-#'   order need not match the rectangular storage order. Invalid counts, indices
-#'   or grid matches stop. Positive native errors stop and negative errors warn
-#'   before partial output is returned. Uncomputed cells have NA intercepts,
-#'   degrees of freedom and active-set counts, but zero sparse slope
-#'   placeholders. The traversal metadata appends zeta = sum/(1 + rate) and tau
-#'   = sum * (rate - 1)/(1 + rate); these are the common-factor L1 and extra
-#'   negative-penalty coordinates.
-#'
-#' @param fit List returned by the corresponding native grid solver, including
-#'   grid dimensions and vectors, napenalty, theta0, theta, itheta, ntheta,
-#'   apenalty, and jerr.
-#' @param maxit Pass limit used to format native convergence messages.
-#' @param pmax Leading dimension of the compressed native coefficient arrays.
-#' @param nvars Number of predictors in the full design.
-#' @param vnames Predictor names for coefficient matrix rows.
-#' @return A list containing theta (one nvars by first-grid-length sparse matrix
-#'   per second-coordinate value), theta0 and df matrices, dim, the sum and rate
-#'   vectors, ntheta, napenalty, a logical computed matrix, and penalty.path.
-#'   Theta coefficients refer to the transformed predictors, before
-#'   reconstruction.
-#' @noRd
-getoutputSR <- function(fit, maxit, pmax, nvars, vnames, perlevel = FALSE) {
-  nsum <- as.integer(fit$nsum[1L])
-  nrate <- as.integer(fit$nrate[1L])
-
-  sum <- as.numeric(fit$usum[seq_len(nsum)])
-  rate <- as.numeric(fit$urate[seq_len(nrate)])
-
-  npenalty <- nsum * nrate
-  napenalty <- as.integer(fit$napenalty[1L])
-
-  if (napenalty < 0L || napenalty > npenalty) {
-    stop("invalid napenalty returned by suniZTNET", call. = FALSE)
-  }
-
-  ## ------------------------------------------------------------
-  ## Check Fortran error
-  ## ------------------------------------------------------------
-  grid_err(fit$jerr, maxit, pmax, perlevel)
-
-  ## ------------------------------------------------------------
-  ## Names
-  ## ------------------------------------------------------------
-  sumnames <- paste0("l", seq_len(nsum) - 1L)
-  ratenames <- paste0("a", seq_len(nrate) - 1L)
-
-  ## ------------------------------------------------------------
-  ## ntheta
-  ##
-  ## Fortran:
-  ##   ntheta(nsum, nrate)
-  ##
-  ## Note that ntheta is the number of variables in the active set,
-  ## not necessarily the number of nonzero theta values.
-  ## ------------------------------------------------------------
-  ntheta <- matrix(
-    as.integer(fit$ntheta[seq_len(npenalty)]),
-    nrow = nsum,
-    ncol = nrate,
-    dimnames = list(sumnames, ratenames)
-  )
-
-  ## ------------------------------------------------------------
-  ## theta0
-  ##
-  ## Fortran:
-  ##   theta0(1, nsum, nrate)
-  ##
-  ## Since the first dimension is 1, its R vectorization is
-  ## equivalent to an nsum x nrate matrix.
-  ## ------------------------------------------------------------
-  theta0 <- matrix(
-    as.numeric(fit$theta0[seq_len(npenalty)]),
-    nrow = nsum,
-    ncol = nrate,
-    dimnames = list(sumnames, ratenames)
-  )
-
-  ## ------------------------------------------------------------
-  ## Penalty traversal path
-  ##
-  ## apenalty(l, 1) = sum
-  ## apenalty(l, 2) = rate
-  ##
-  ## Only rows 1:napenalty are valid.
-  ## ------------------------------------------------------------
-  apenalty <- matrix(
-    as.numeric(fit$apenalty[seq_len(2L * npenalty)]),
-    nrow = npenalty,
-    ncol = 2L
-  )
-  colnames(apenalty) <- c("sum", "rate")
-
-  if (napenalty > 0L) {
-    penalty.path <- apenalty[seq_len(napenalty), , drop = FALSE]
-    rownames(penalty.path) <- paste0(
-      "p",
-      seq_len(napenalty) - 1L
-    )
-  } else {
-    penalty.path <- apenalty[FALSE, , drop = FALSE]
-  }
-  penalty.path <- cbind(
-    penalty.path,
-    zeta = penalty.path[, "sum"] /
-      (1 + penalty.path[, "rate"]),
-    tau = penalty.path[, "sum"] *
-      (penalty.path[, "rate"] - 1) / (1 + penalty.path[, "rate"])
-  )
-
-  ## ------------------------------------------------------------
-  ## Determine which grid points were actually computed.
-  ##
-  ## Normally all entries are TRUE. This is mainly needed when
-  ## suniZTNET returns partial results after a non-fatal error.
-  ## ------------------------------------------------------------
-  computed <- matrix(
-    FALSE,
-    nrow = nsum,
-    ncol = nrate,
-    dimnames = list(sumnames, ratenames)
-  )
-
-  if (napenalty > 0L) {
-    iz.path <- match(penalty.path[, 1L], sum)
-    it.path <- match(penalty.path[, 2L], rate)
-
-    if (anyNA(iz.path) || anyNA(it.path)) {
-      stop(
-        "apenalty returned by suniZTNET does not match usum/urate",
-        call. = FALSE
-      )
-    }
-
-    ## Cells skipped for exceeding pmax carry a negative ntheta; they stay
-    ## uncomputed and are dropped from the reported path.
-    cells <- cbind(iz.path, it.path)
-    done <- ntheta[cells] >= 0L
-    computed[cells[done, , drop = FALSE]] <- TRUE
-    penalty.path <- penalty.path[done, , drop = FALSE]
-  }
-
-  ## Uncomputed intercepts should not look like valid zero models.
-  theta0[!computed] <- NA_real_
-
-  ## ------------------------------------------------------------
-  ## df:
-  ##   rows    = sum
-  ##   columns = rate
-  ##
-  ## Important:
-  ## ntheta is the active-set size, whereas df is the actual
-  ## number of nonzero theta coefficients.
-  ## ------------------------------------------------------------
-  df <- matrix(
-    NA_integer_,
-    nrow = nsum,
-    ncol = nrate,
-    dimnames = list(sumnames, ratenames)
-  )
-
-  ## ------------------------------------------------------------
-  ## theta:
-  ##
-  ## theta[[it]] is an nvars x nsum dgCMatrix for rate[it].
-  ##
-  ## Rows    = variables
-  ## Columns = sum values
-  ##
-  ## We intentionally do NOT first convert fit$theta and fit$itheta
-  ## into dense 3D R arrays. Direct linear indexing avoids an
-  ## unnecessary large memory copy.
-  ## ------------------------------------------------------------
-  theta <- vector("list", nrate)
-  names(theta) <- ratenames
-
-  for (it in seq_len(nrate)) {
-    i.parts <- vector("list", nsum)
-    j.parts <- vector("list", nsum)
-    x.parts <- vector("list", nsum)
-
-    for (iz in seq_len(nsum)) {
-      if (!computed[iz, it]) {
-        next
-      }
-
-      nk <- ntheta[iz, it]
-
-      if (is.na(nk) || nk < 0L || nk > pmax) {
-        stop(
-          "invalid ntheta returned by suniZTNET",
-          call. = FALSE
-        )
-      }
-
-      if (nk == 0L) {
-        df[iz, it] <- 0L
-        next
-      }
-
-      ## Fortran array:
-      ##
-      ##   theta(pmax, nsum, nrate)
-      ##   itheta(pmax, nsum, nrate)
-      ##
-      ## R/Fortran both use column-major ordering, so the beginning
-      ## of cell (iz, it) is:
-      ##
-      ##   pmax * ((iz - 1) + nsum * (it - 1))
-      ##
-      offset <- pmax * (
-        (iz - 1L) +
-          nsum * (it - 1L)
-      )
-
-      pos <- offset + seq_len(nk)
-
-      rows <- as.integer(fit$itheta[pos])
-      vals <- as.numeric(fit$theta[pos])
-
-      if (any(rows < 1L | rows > nvars)) {
-        stop(
-          "invalid itheta returned by suniZTNET",
-          call. = FALSE
-        )
-      }
-
-      ## ntheta is active-set size. Some variables in that active
-      ## set may have returned to exactly zero.
-      keep <- abs(vals) > 0
-
-      df[iz, it] <- sum(keep)
-
-      if (any(keep)) {
-        i.parts[[iz]] <- rows[keep]
-        j.parts[[iz]] <- rep.int(iz, sum(keep))
-        x.parts[[iz]] <- vals[keep]
-      }
-    }
-
-    ii <- as.integer(
-      unlist(i.parts, use.names = FALSE)
-    )
-    jj <- as.integer(
-      unlist(j.parts, use.names = FALSE)
-    )
-    xx <- as.numeric(
-      unlist(x.parts, use.names = FALSE)
-    )
-
-    theta[[it]] <- Matrix::sparseMatrix(
-      i = ii,
-      j = jj,
-      x = xx,
-      dims = c(nvars, nsum),
-      dimnames = list(vnames, sumnames)
-    )
-  }
-
-  ## ntheta from an uncomputed grid point should also not be
-  ## interpreted as a valid active-set size.
-  ntheta[!computed] <- NA_integer_
-
-  list(
-    theta0 = theta0,
-    theta = theta,
-    df = df,
-    dim = c(nvars, nsum, nrate),
-    sum = sum,
-    rate = rate,
+    zeta = zeta,
+    alpha.sat = alpha.sat,
     ntheta = ntheta,
     napenalty = napenalty,
     computed = computed,
@@ -1411,6 +1134,125 @@ coefZTrows <- function(object, penalty1, penalty2, type) {
     g
   })
   names(out) <- paste0(using[2L], seq_along(out))
+  if (type == "nonzero") {
+    return(lapply(out, function(x) {
+      nonzero(x[-1, , drop = FALSE], bystep = TRUE)
+    }))
+  }
+  out
+}
+
+#' Coefficients of a lambda-alpha ratio grid at requested penalties
+#'
+#' Evaluate the coefficients of a lambda-alpha fit whose lambda is an nlambda
+#'   by nalpha matrix (one lambda path per alpha, rows sharing the positive
+#'   multiplier \code{zeta = lambda * (1 - alpha)}) at the requested
+#'   (lambda, alpha) pairs.
+#'
+#' @details Cell (lambda, alpha) has positive multiplier \eqn{\zeta =
+#'   \lambda(1 - \alpha)} and threshold ratio \eqn{o = \alpha/(1 - \alpha)}
+#'   (negative multiplier \eqn{\zeta o}). A grid cell is returned exactly.
+#'   Otherwise \eqn{\zeta} is interpolated linearly between its two
+#'   neighbouring rows (clamped at the ends of the zeta grid); within each
+#'   row a grid alpha gives its own column, and any other alpha is
+#'   interpolated linearly in o between the row's two neighbouring columns,
+#'   where every ratio at or above the row's saturation ratio (from
+#'   \code{alpha.sat}) counts as the column of the largest alpha. With
+#'   \code{penalty1 = NULL} every row of the grid is returned at each
+#'   requested alpha.
+#' @param object A lambda-alpha fit with a lambda matrix.
+#' @param penalty1 Requested lambda values, or \code{NULL} for the grid rows.
+#' @param penalty2 Requested alpha values, or \code{NULL} for the grid alphas.
+#' @param type As in \code{coef.sunipath}.
+#' @return As \code{coef.sunipath}: one element per requested alpha.
+#' @noRd
+coefLArows <- function(object, penalty1, penalty2, type) {
+  zeta <- object$zeta
+  nzeta <- length(zeta)
+  lam <- object$lambda
+  alpha <- object$alpha
+  na <- length(alpha)
+  odds <- alpha / (1 - alpha)
+  asat <- object$alpha.sat
+  if (is.null(asat)) {
+    asat <- rep(NA_real_, nzeta)
+  }
+  osat <- asat / (1 - asat)
+  if (is.null(penalty2)) {
+    penalty2 <- alpha
+  }
+  inner <- type == "inner"
+  coefs <- if (inner) object$inner$theta else object$gamma
+  coefs0 <- if (inner) object$inner$theta0 else object$gamma0
+
+  out <- lapply(as.numeric(penalty2), function(a) {
+    m <- match(a, alpha)
+    o <- a / (1 - a)
+    nz <- if (is.null(penalty1)) nzeta else length(penalty1)
+    ii <- integer(0)
+    jj <- integer(0)
+    ww <- numeric(0)
+    pp <- integer(0)
+    add <- function(k, c, w) {
+      if (!is.na(m)) {
+        pos <- m
+        wa <- 1
+      } else {
+        rw <- ztRowWeights(rev(odds), osat[k], o)
+        pos <- na + 1L - rw$pos
+        wa <- rw$w
+      }
+      ii <<- c(ii, rep(k, length(pos)))
+      jj <<- c(jj, rep(c, length(pos)))
+      ww <<- c(ww, w * wa)
+      pp <<- c(pp, pos)
+    }
+    for (c in seq_len(nz)) {
+      if (is.null(penalty1)) {
+        add(c, c, 1)
+        next
+      }
+      ## a grid cell exactly
+      if (!is.na(m)) {
+        k <- match(penalty1[c], lam[, m])
+        if (!is.na(k)) {
+          add(k, c, 1)
+          next
+        }
+      }
+      pz <- lambda.interp(zeta, penalty1[c] * (1 - a))
+      rows <- c(pz$left, pz$right)
+      wz <- c(pz$frac, 1 - pz$frac)
+      if (rows[1L] == rows[2L]) wz <- c(1, 0)
+      for (side in 1:2) {
+        if (wz[side] != 0) add(rows[side], c, wz[side])
+      }
+    }
+    keep <- ww != 0
+    ii <- ii[keep]
+    jj <- jj[keep]
+    ww <- ww[keep]
+    pp <- pp[keep]
+    g <- NULL
+    for (col in unique(pp)) {
+      sel <- pp == col
+      W <- Matrix::sparseMatrix(
+        i = ii[sel], j = jj[sel], x = ww[sel], dims = c(nzeta, nz)
+      )
+      gc <- coefs[[col]] %*% W
+      g <- if (is.null(g)) gc else g + gc
+    }
+    g0 <- as.numeric(tapply(
+      ww * coefs0[cbind(ii, pp)], factor(jj, levels = seq_len(nz)), sum
+    ))
+    g <- rbind(g0, g)
+    rownames(g)[1L] <- ""
+    if (!inner) {
+      colnames(g) <- paste0("lambda", seq_len(ncol(g)))
+    }
+    g
+  })
+  names(out) <- paste0("alpha", seq_along(out))
   if (type == "nonzero") {
     return(lapply(out, function(x) {
       nonzero(x[-1, , drop = FALSE], bystep = TRUE)

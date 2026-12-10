@@ -8,7 +8,8 @@
 #'
 #' @param x A fitted \code{suni2D} object.
 #' @param xvar Horizontal coordinate: \code{"norm"} for the L1 norm of plotted
-#'   slopes, or \code{"penalty"} for the log first grid coordinate.
+#'   slopes, or \code{"penalty"} for the log first grid coordinate (for a
+#'   lambda-alpha ratio grid, the lambda path of the panel's alpha).
 #'   Default is \code{"penalty"}.
 #' @param yvar \code{"final_coef"} plots reconstructed \code{gamma};
 #'   \code{"middle_coef"} plots \code{inner$theta} on the transformed design.
@@ -56,7 +57,7 @@ plot.suni2D <- function(x, xvar = c("penalty", "norm"), yvar = c("final_coef", "
     plotname[1L] <- paste0(plotname[1L], " (Inf)")
     plotname[length(plotname)] <- paste0(plotname[length(plotname)], " (0)")
   } else {
-    plotname <- paste0(penname[2], pen2)
+    plotname <- paste0(penname[2], " = ", signif(pen2, 4))
   }
   ncanvas <- length(plotname)
   par(mfrow = canvas_structure(ncanvas), mar = c(3, 3, 2, 1))
@@ -76,7 +77,8 @@ plot.suni2D <- function(x, xvar = c("penalty", "norm"), yvar = c("final_coef", "
         iname <- "L1 Norm"
       },
       penalty = {
-        index <- log(pen1)
+        ## a lambda matrix (lambda-alpha ratio grid) has one path per alpha
+        index <- log(if (is.matrix(pen1)) pen1[, i] else pen1)
         iname <- paste0("Log ", penname[1])
       }
     )

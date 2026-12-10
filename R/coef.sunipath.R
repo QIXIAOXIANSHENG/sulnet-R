@@ -8,15 +8,21 @@
 #'   coordinates form a Cartesian grid. For a zeta-tau fit, a requested tau
 #'   is placed within each zeta row: every tau at or above that row's
 #'   saturation value (\code{tau.sat}) gives the sign-constrained fit, and a
-#'   tau value of the grid gives its own cell. Original-predictor coefficients are
+#'   tau value of the grid gives its own cell. For a lambda-alpha ratio grid
+#'   (lambda an nlambda by nalpha matrix), a requested (lambda, alpha) is
+#'   placed by its positive multiplier \eqn{\zeta = \lambda(1 - \alpha)}
+#'   between two rows of the grid and, within each row, by its threshold
+#'   ratio \eqn{\alpha/(1 - \alpha)}, where every ratio at or above that row's
+#'   saturation value (from \code{alpha.sat}) gives the fit of the largest
+#'   alpha; a grid cell gives its own fit. Original-predictor coefficients are
 #'   \eqn{\gamma_j = \beta_j\theta_j}; their intercept is \eqn{\gamma_0 =
 #'   \theta_0 + \sum_j \beta_{0j}\theta_j}.
 #'
 #' @param object Object inheriting from \code{sunipath}, including a
 #'   \code{suni2D} fit.
-#' @param penalty1 Values of the first grid coordinate: zeta, lambda, or sum
+#' @param penalty1 Values of the first grid coordinate: zeta or lambda
 #'   according to \code{object$method}. \code{NULL} uses the fitted grid.
-#' @param penalty2 Values of the second grid coordinate: tau, alpha, or rate
+#' @param penalty2 Values of the second grid coordinate: tau or alpha
 #'   according to \code{object$method}. \code{NULL} uses the fitted grid.
 #' @param type \code{"coefficients"} returns reconstructed gamma coefficients,
 #'   \code{"inner"} returns theta coefficients on the transformed design, and
@@ -47,10 +53,15 @@ coef.sunipath <- function(
     (is.matrix(object$tau) || !is.null(object$tau.sat))) {
     return(coefZTrows(object, penalty1, penalty2, type))
   }
+  ## requested penalties on a lambda-alpha ratio grid (lambda matrix): rows
+  ## share zeta = lambda * (1 - alpha), see coefLArows
+  if (using == "lambda_alpha" && is.matrix(object$lambda) &&
+    (!is.null(penalty1) || !is.null(penalty2))) {
+    return(coefLArows(object, penalty1, penalty2, type))
+  }
   pen <- switch(using,
     zeta_tau = pen_zt(object, penalty1, penalty2),
-    lambda_alpha = pen_la(object, penalty1, penalty2),
-    sum_rate = pen_sr(object, penalty1, penalty2)
+    lambda_alpha = pen_la(object, penalty1, penalty2)
   )
 
   if (type == "inner") {
@@ -159,14 +170,17 @@ pen_zt <- function(object, penalty1, penalty2) {
   }
   return(list(pen1 = pen1, pen2 = pen2))
 }
+## A lambda matrix (ratio grid) reaches here only with penalty1 = penalty2 =
+## NULL, which selects every cell; requested penalties go through coefLArows.
 pen_la <- function(object, penalty1, penalty2) {
+  nlam <- NROW(object$lambda)
   if (!is.null(penalty1)) {
     pen1 <- lambda.interp(object$lambda, penalty1)
   } else {
     pen1 <- list(
-      left = seq_along(object$lambda),
-      frac = rep(1, length(object$lambda)),
-      right = seq_along(object$lambda)
+      left = seq_len(nlam),
+      frac = rep(1, nlam),
+      right = seq_len(nlam)
     )
   }
   if (!is.null(penalty2)) {
@@ -176,27 +190,6 @@ pen_la <- function(object, penalty1, penalty2) {
       left = seq_along(object$alpha),
       frac = rep(1, length(object$alpha)),
       right = seq_along(object$alpha)
-    )
-  }
-  return(list(pen1 = pen1, pen2 = pen2))
-}
-pen_sr <- function(object, penalty1, penalty2) {
-  if (!is.null(penalty1)) {
-    pen1 <- lambda.interp(object$sum, penalty1)
-  } else {
-    pen1 <- list(
-      left = seq_along(object$sum),
-      frac = rep(1, length(object$sum)),
-      right = seq_along(object$sum)
-    )
-  }
-  if (!is.null(penalty2)) {
-    pen2 <- lambda.interp(object$rate, penalty2)
-  } else {
-    pen2 <- list(
-      left = seq_along(object$rate),
-      frac = rep(1, length(object$rate)),
-      right = seq_along(object$rate)
     )
   }
   return(list(pen1 = pen1, pen2 = pen2))

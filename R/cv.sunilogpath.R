@@ -18,7 +18,6 @@ cv.sunilogpath <- function(outlist, method, pen, x, y, foldid, pred.loss) {
   y <- as.factor(y)
   y <- c(-1, 1)[as.numeric(y)]
   nfolds <- max(foldid)
-  pen1name <- strsplit(method, "_")[[1]][1]
   predmatlist <- vector("list", length = length(pen$pen2))
   predmat <- matrix(NA, length(y), length(pen$pen1))
   for (i in seq_along(predmatlist)) {
@@ -29,7 +28,7 @@ cv.sunilogpath <- function(outlist, method, pen, x, y, foldid, pred.loss) {
     which <- foldid == i
     fitobj <- outlist[[i]]
     preds <- predict(fitobj, x[which, , drop = FALSE], type = "link")
-    nlami <- length(outlist[[i]][[pen1name]])
+    nlami <- ncol(preds[[1L]])
     for (a in seq_along(predmatlist)) {
       predmatlist[[a]][which, seq(nlami)] <- preds[[a]]
     }

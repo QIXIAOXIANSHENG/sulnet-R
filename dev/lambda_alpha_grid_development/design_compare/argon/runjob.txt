@@ -1,0 +1,24 @@
+#!/bin/sh
+## SGE job of the lambda-alpha grid design comparison. Submit from
+## /old_Users/zchen190/sulnet/la_grid_compare
+## (export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 first):
+##   qsub -N lacmp argon/runjob.txt
+##   qsub -N lacmp_q -q all.q -ckpt user -r y argon/runjob.txt
+## Positional arguments: stale-claim hours, task-name filter, replicates.
+## Half of the slots run workers (one per physical core), so that the
+## per-task times are not inflated by hyperthread sharing.
+#$ -l h_rt=24:00:00
+#$ -l mf=32G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/la_grid_compare/stdout/
+#$ -e /old_Users/zchen190/sulnet/la_grid_compare/stderr/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export R_LIBS=/old_Users/zchen190/sulnet/la_grid_compare/Rlib
+export LA_SIM_DIR=/old_Users/zchen190/sulnet/la_grid_compare/sim
+cd /old_Users/zchen190/sulnet/la_grid_compare || exit 1
+Rscript run_compare.R $((NSLOTS / 2)) "${1:-24}" "${2:-all}" "${3:-1:30}"

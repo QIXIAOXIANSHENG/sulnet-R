@@ -109,8 +109,8 @@ gridpf <- function(pf, jd) {
 ## The zeta grid is built natively by getzt (getztlog): log-spaced from the
 ## smallest zeta with every penalized coefficient zero down to lambda.factor
 ## times that value. Those routines are called with flmint = 1, so their own
-## tau grid, which the lambda-alpha and sum-rate grids still use, is not
-## built. The tau grid is the supplied vector (itgrid = 0), the supplied
+## (old) tau grid, which nothing uses any more, is not built. The tau grid is
+## the supplied vector (itgrid = 0), the supplied
 ## nzeta by ntau matrix of row-specific values (itgrid = 3, e.g. the grid of a
 ## full-data negative-threshold fit refitted in a CV fold), or built by the
 ## solver once it has fitted the sign-constrained (tau = Inf) first column
@@ -182,44 +182,72 @@ ztkappa <- function(pf, pf3) {
   as.double(stats::median(pf3[use] / pf[use]))
 }
 
+## Lambda-alpha grid setup, shared by the Gaussian and binomial paths.
+##
+## Cell (k, m) has positive threshold lambda[k, m] * (1 - alpha[m]) * pf1 and
+## negative threshold lambda[k, m] * alpha[m] * pf3. The native solver takes
+## lambda as an nlambda by nalpha matrix and one of three grid types (itgrid):
+##   0  a rectangle: one supplied lambda vector for every supplied alpha;
+##   3  a ratio grid with supplied values: every row k has one positive
+##      multiplier zeta_k = lambda[k, m] * (1 - alpha[m]), so column m is
+##      the lambda path zeta / (1 - alpha[m]). Either a supplied lambda matrix
+##      (e.g. fit$lambda of an automatic fit, refitted in a CV fold), or
+##      supplied alpha values with the automatic zeta grid;
+##   4  the automatic ratio grid: the solver fits the sign-constrained limit
+##      alpha -> 1 along the automatic zeta grid first and builds alpha and
+##      lambda from its saturation values (lagrid in src/getlambda.f90).
+## The zeta grid is that of the zeta-tau path (getzt or getztlog, called with
+## flmint = 1: log-spaced from the smallest zeta with every penalized
+## coefficient zero down to lambda.factor times that value). ulambda is NULL
+## (automatic), a vector (itgrid 0) or a matrix (itgrid 3); uzeta returns the
+## row multipliers of a ratio grid (zeros for a rectangle). pf is the L1
+## factor with excluded predictors set to 0 (gridpf).
 getlaR <- function(
   nobs, nvars, nlambda, nalpha, x, y,
-  ulambda, ualpha, pf, flmin, flmina, isd, intr, family
+  ulambda, ualpha, itgrid, pf, flminl, isd, intr, family
 ) {
-  getla <- switch(family,
-    gaussian = .Fortran("getla", nobs, nvars, nlambda, nalpha,
-      ulambda = ulambda, ualpha = ualpha, x,
-      y, pf, flmin, flmina, isd, intr, PACKAGE = "sulnet"
+  nlambda <- as.integer(nlambda)
+  nalpha <- as.integer(nalpha)
+  if (itgrid == 0L) {
+    ulambda <- matrix(as.double(ulambda), nlambda, nalpha)
+    return(list(
+      ulambda = ulambda, ualpha = as.double(ualpha),
+      uzeta = double(nlambda), itgrid = 0L
+    ))
+  }
+  if (is.matrix(ulambda)) {
+    storage.mode(ulambda) <- "double"
+    return(list(
+      ulambda = ulambda, ualpha = as.double(ualpha),
+      uzeta = as.double(ulambda[, 1L] * (1 - ualpha[1L])), itgrid = 3L
+    ))
+  }
+  getzt <- switch(family,
+    gaussian = .Fortran("getzt", nobs, nvars, nlambda, 1L,
+      uzeta = double(nlambda), utau = double(1),
+      x, y, pf, as.double(flminl), as.double(1), isd, intr,
+      diffz = double(1), difft = double(1),
+      PACKAGE = "sulnet"
     ),
-    binomial = .Fortran("getlalog", nobs, nvars, nlambda, nalpha,
-      ulambda = ulambda, ualpha = ualpha, x,
-      y, pf, flmin, flmina, isd, intr, PACKAGE = "sulnet"
+    binomial = .Fortran("getztlog", nobs, nvars, nlambda, 1L,
+      uzeta = double(nlambda), utau = double(1), x, y, pf,
+      as.double(flminl), as.double(1), isd, intr,
+      diffz = double(1), difft = double(1),
+      PACKAGE = "sulnet"
     )
   )
-  ulambda <- as.double(getla$ulambda)
-  ualpha <- as.double(getla$ualpha)
+  uzeta <- as.double(getzt$uzeta)
+  if (itgrid == 4L) {
+    ## filled in by the solver once the sign-constrained column is fitted
+    ulambda <- matrix(0, nlambda, nalpha)
+    ualpha <- double(nalpha)
+  } else {
+    ulambda <- outer(uzeta, 1 / (1 - ualpha))
+  }
+  storage.mode(ulambda) <- "double"
   list(
-    ulambda = ulambda, ualpha = ualpha
+    ulambda = ulambda, ualpha = as.double(ualpha), uzeta = uzeta,
+    itgrid = as.integer(itgrid)
   )
 }
 
-getsrR <- function(
-  nobs, nvars, nsum, nrate, x, y,
-  usum, urate, pf, flmins, flminr, isd, intr, family
-) {
-  getsr <- switch(family,
-    gaussian = .Fortran("getsr", nobs, nvars, nsum, nrate,
-      usum = usum, urate = urate, x,
-      y, pf, flmins, flminr, isd, intr, PACKAGE = "sulnet"
-    ),
-    binomial = .Fortran("getsrlog", nobs, nvars, nsum, nrate,
-      usum = usum, urate = urate, x,
-      y, pf, flmins, flminr, isd, intr, PACKAGE = "sulnet"
-    )
-  )
-  usum <- as.double(getsr$usum)
-  urate <- as.double(getsr$urate)
-  list(
-    usum = usum, urate = urate
-  )
-}

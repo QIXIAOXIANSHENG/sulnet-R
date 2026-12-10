@@ -11,11 +11,10 @@
 \item{x}{A \code{cv.suni2D} object.}
 
 \item{use_axis}{\code{"original"} uses the fitted parameterization;
-\code{"zeta_tau"} uses transformed coordinates from \code{penalty.path}
-if the \code{method} of the fitted object is not "zeta_tau". Default
-is \code{"original"}.
-Zeta, tau, lambda, sum, and rate axes are logarithmic; alpha is linear on
-its original axis.}
+\code{"zeta_tau"} uses zeta-tau coordinates for a lambda-alpha fit.
+Default is \code{"original"}.
+Zeta, tau and lambda axes are logarithmic; alpha is linear on its
+original axis.}
 
 \item{...}{Additional arguments passed to \code{plotly::plot_ly} in the
 surface branch; unused by the single-curve branch.}
@@ -30,12 +29,15 @@ Show the mean validation loss, plus and minus one standard error, and the
   second-coordinate value.
 }
 \details{
-Transformed coordinates are matched to the stored traversal path.
-  Missing or inconsistent grid metadata produces an error. Zero tau values
-  are mapped to negative infinity on the log axis, with a warning in the
-  transformed-coordinate branch. On the axis of a zeta-tau fit, tau = 0
-  and tau = Inf are drawn one grid step below and above the other tau
-  values; a negative-threshold tau grid is drawn by tau position instead.
+On the axis of a zeta-tau fit, tau = 0 and tau = Inf are drawn one
+  grid step below and above the other tau values; a negative-threshold tau
+  grid is drawn by tau position instead. A lambda-alpha fit is drawn at
+  the lambda and alpha of every cell (for a ratio grid each alpha has its
+  own lambda path), or with \code{use_axis = "zeta_tau"} at zeta =
+  lambda * (1 - alpha) and tau = lambda * (2 * alpha - 1), the zeta-tau
+  coordinates for equal side factors, where tau = 0 (alpha = 0.5) is drawn
+  one grid step below the other tau values. Mismatched grid dimensions
+  produce an error.
 }
 \examples{
 set.seed(1)

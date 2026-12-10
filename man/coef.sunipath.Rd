@@ -16,10 +16,10 @@
 \item{object}{Object inheriting from \code{sunipath}, including a
 \code{suni2D} fit.}
 
-\item{penalty1}{Values of the first grid coordinate: zeta, lambda, or sum
+\item{penalty1}{Values of the first grid coordinate: zeta or lambda
 according to \code{object$method}. \code{NULL} uses the fitted grid.}
 
-\item{penalty2}{Values of the second grid coordinate: tau, alpha, or rate
+\item{penalty2}{Values of the second grid coordinate: tau or alpha
 according to \code{object$method}. \code{NULL} uses the fitted grid.}
 
 \item{type}{\code{"coefficients"} returns reconstructed gamma coefficients,
@@ -45,7 +45,13 @@ Coefficients are interpolated linearly in each grid coordinate, with
   coordinates form a Cartesian grid. For a zeta-tau fit, a requested tau
   is placed within each zeta row: every tau at or above that row's
   saturation value (\code{tau.sat}) gives the sign-constrained fit, and a
-  tau value of the grid gives its own cell. Original-predictor coefficients are
+  tau value of the grid gives its own cell. For a lambda-alpha ratio grid
+  (lambda an nlambda by nalpha matrix), a requested (lambda, alpha) is
+  placed by its positive multiplier \eqn{\zeta = \lambda(1 - \alpha)}
+  between two rows of the grid and, within each row, by its threshold
+  ratio \eqn{\alpha/(1 - \alpha)}, where every ratio at or above that row's
+  saturation value (from \code{alpha.sat}) gives the fit of the largest
+  alpha; a grid cell gives its own fit. Original-predictor coefficients are
   \eqn{\gamma_j = \beta_j\theta_j}; their intercept is \eqn{\gamma_0 =
   \theta_0 + \sum_j \beta_{0j}\theta_j}.
 }

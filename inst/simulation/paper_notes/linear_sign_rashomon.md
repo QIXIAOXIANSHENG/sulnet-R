@@ -20,7 +20,7 @@ The notation follows the package:
 - $\gamma$: the true conditional slopes;
 - $\hat\gamma$: the fitted slopes;
 - $\beta$: the vector passed to suni2D;
-- $s_j\in\{-1,0,+1\}$: a supplied direction, where 0 means none.
+- $d_j\in\{-1,0,+1\}$: a supplied direction, where 0 means none.
 
 ## Summary
 
@@ -92,16 +92,16 @@ The settings common to every fit:
 
 **Table 1. Two ways of supplying signs**
 
-| Interface (code name) | $\beta_j$ for a predictor given sign $s_j$ | Predictor without a sign | What the prior conveys |
+| Interface (code name) | $\beta_j$ for a predictor given sign $d_j$ | Predictor without a sign | What the prior conveys |
 |---|---|---|---|
-| Marginal weights (`suni2D_sign`) | $s_j\lvert b_j\rvert$: the univariate slope's magnitude with the supplied sign | $b_j$ | Direction only. The weights are those of the univariate adaptive lasso. |
-| Max weights (`suni2D_sign_max`, the package default) | $s_j\max_k\lvert r_k\rvert\cdot\operatorname{sd}(y)/\operatorname{sd}(X_j)$, where $r_k=\operatorname{Cor}(X_k,y)$ | $b_j$ | Direction and importance. On the standardized scale every signed predictor gets the weight of the strongest marginal predictor, that is, the smallest lasso penalty of any predictor. |
+| Marginal weights (`suni2D_sign`) | $d_j\lvert b_j\rvert$: the univariate slope's magnitude with the supplied sign | $b_j$ | Direction only. The weights are those of the univariate adaptive lasso. |
+| Max weights (`suni2D_sign_max`, the package default) | $d_j\max_k\lvert r_k\rvert\cdot\operatorname{sd}(y)/\operatorname{sd}(X_j)$, where $r_k=\operatorname{Cor}(X_k,y)$ | $b_j$ | Direction and importance. On the standardized scale every signed predictor gets the weight of the strongest marginal predictor, that is, the smallest lasso penalty of any predictor. |
 
 How each interface is passed in the code:
 
-- **Marginal weights** pass $\beta_j=s_j\lvert r_j\rvert$ for every predictor, with $s_j=\operatorname{sign}(r_j)$ where no sign is supplied, and set `prior.anchor = "median"`. Because every predictor then carries a value, the package's rescaling gives exactly $s_j\lvert b_j\rvert$.
+- **Marginal weights** pass $\beta_j=d_j\lvert r_j\rvert$ for every predictor, with $d_j=\operatorname{sign}(r_j)$ where no sign is supplied, and set `prior.anchor = "median"`. Because every predictor then carries a value, the package's rescaling gives exactly $d_j\lvert b_j\rvert$.
 - **Max weights** pass the sign vector itself, with the default `prior.anchor = "max"`.
-- **For binary outcomes**, $b_j$ is the univariate logistic slope. Marginal weights pass $s_j\lvert b_j\rvert\operatorname{sd}(X_j)$, which again becomes exactly $s_j\lvert b_j\rvert$. Max weights use the largest standardized logistic slope $\max_k\lvert b_k\rvert\operatorname{sd}(X_k)$ in place of $\max_k\lvert r_k\rvert\operatorname{sd}(y)$.
+- **For binary outcomes**, $b_j$ is the univariate logistic slope. Marginal weights pass $d_j\lvert b_j\rvert\operatorname{sd}(X_j)$, which again becomes exactly $d_j\lvert b_j\rvert$. Max weights use the largest standardized logistic slope $\max_k\lvert b_k\rvert\operatorname{sd}(X_k)$ in place of $\max_k\lvert r_k\rvert\operatorname{sd}(y)$.
 - **A third variant** uses max weights with `sign.penalty = "prior"`. It removes the sign penalty from predictors without a supplied sign. It appears only in Table 10.
 
 Section 6 studies a third source of $\beta$, with no supplied signs: the coefficients of a cross-validated multivariate fit (`beta = "lasso"`, `"relaxed"`, `"enet"` or `"ridge"`).
@@ -341,7 +341,7 @@ The lasso's CV minimum has RPE 0.123 at mixD SNR 20. So the tie there is partly 
 
 **Datasets.** 22 public datasets from economics, finance and medicine ([Appendix D](#d-the-22-datasets)): 17 with a continuous outcome and 5 binary. Sizes range from $n=90$ to 9,915 and from $p=5$ to 61.
 
-**Theory signs.** Each predictor received a direction $s_j\in\{-1,0,+1\}$ with a written rationale. The rationales come from textbook arguments, domain knowledge or the original study; uncertain effects and controls received 0.
+**Theory signs.** Each predictor received a direction $d_j\in\{-1,0,+1\}$ with a written rationale. The rationales come from textbook arguments, domain knowledge or the original study; uncertain effects and controls received 0.
 
 - 190 of the 276 predictors are signed: 128 positive and 62 negative.
 - Example, cigarette demand: the home-state price and the year are −1, the neighboring-state price is +1, and income and the two population variables are 0.
@@ -365,7 +365,7 @@ References: F. Wang, S. Mukherjee, S. Richardson and S. M. Hill (2020), [High-di
 |---|---|---|
 | Fitted | Full-data OLS. Ridge at the CV minimum when $n<3p$ (GrowthData). Logistic regression for binary outcomes; ridge logistic where that fit does not converge or separates (CreditCard). | Conditional slopes can disagree with theory. Nine datasets have at least one signed signal pointing the other way (Table 12). |
 | Sparse | Support of a ten-fold CV lasso at `lambda.1se`, refitted by OLS or logistic regression; zeros elsewhere | A label can sit on a true signal, on a null, or on a signal pointing the other way |
-| Theory-aligned | The fitted vector with every signed coefficient given its theory sign, $\tilde\gamma_j=s_j\lvert\gamma^{\mathrm{fit}}_j\rvert$, rescaled to keep $\operatorname{sd}(X\gamma)$ | All labels agree by construction. On the 13 datasets without conflicts this truth equals the fitted one, with independent draws. |
+| Theory-aligned | The fitted vector with every signed coefficient given its theory sign, $\tilde\gamma_j=d_j\lvert\gamma^{\mathrm{fit}}_j\rvert$, rescaled to keep $\operatorname{sd}(X\gamma)$ | All labels agree by construction. On the 13 datasets without conflicts this truth equals the fitted one, with independent draws. |
 
 **Noise.**
 

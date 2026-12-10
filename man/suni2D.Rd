@@ -8,21 +8,17 @@ suni2D(
   x,
   y,
   beta = NULL,
-  method = c("zeta_tau", "lambda_alpha", "sum_rate"),
+  method = c("zeta_tau", "lambda_alpha"),
   family = c("gaussian", "binomial"),
   nzeta = 100,
   ntau = 20,
   nlambda = 100,
   nalpha = 20,
-  nsum = 100,
-  nrate = 20,
   lambda.factor = 1e-04,
   zeta = NULL,
   tau = NULL,
   lambda = NULL,
   alpha = NULL,
-  sum = NULL,
-  rate = NULL,
   lambda2 = 0,
   pf1 = rep(1, nvars),
   pf2 = rep(1, nvars),
@@ -59,8 +55,8 @@ and Details for how they are rescaled. Alternatively \code{"lasso"},
 \code{"enet"}, \code{"relaxed"} or \code{"ridge"}: priors from a
 cross-validated first-stage fit (see Details and \code{prior.control}).}
 
-\item{method}{Penalty parameterization: \code{"zeta_tau"},
-\code{"lambda_alpha"}, or \code{"sum_rate"}. Default is \code{"zeta_tau"}.}
+\item{method}{Penalty parameterization: \code{"zeta_tau"} (default) or
+\code{"lambda_alpha"}.}
 
 \item{family}{Response family, \code{"gaussian"} or \code{"binomial"}.
 \code{"gaussian"} uses the least-squares grid routines; \code{"binomial"}
@@ -73,25 +69,23 @@ uses the logistic first-stage fit and logistic grid routines.}
 zeta, including tau = Inf and 0; default 20, at least 3. Ignored when
 \code{tau} or other \code{method} is supplied.}
 
-\item{nlambda}{Requested number of automatically generated lambda values;
-default 100. Ignored when \code{lambda} or other \code{method} is supplied.}
+\item{nlambda}{Requested number of rows (zeta values) of the automatic
+lambda-alpha ratio grid; default 100, at least 3. Rows whose
+sign-constrained fit is missing are dropped (see Details). Ignored when
+\code{lambda} or other \code{method} is supplied.}
 
-\item{nalpha}{Requested number of automatically generated alpha values;
-default 20. Ignored when \code{alpha} or other \code{method} is supplied.}
-
-\item{nsum}{Requested number of automatically generated sum values; default
-100. Ignored when \code{sum} or other \code{method} is supplied.}
-
-\item{nrate}{Requested number of automatically generated rate values; default
-20. Ignored when \code{rate} or other \code{method} is supplied.}
+\item{nalpha}{Requested number of automatically generated alpha values,
+from 1/2 to the sign-constrained fit; default 20, at least 2. Ignored
+when \code{alpha} or other \code{method} is supplied.}
 
 \item{lambda.factor}{Ratio controlling the lower end of an automatically
 generated penalty path; default 0.0001. With \code{standardize = FALSE},
 the zeta value at which predictor \eqn{j} enters scales with its squared
 marginal correlation, so 0.0001 spans roughly the range that 0.01 spans
-on a lasso path. For zeta_tau it sets the lower end of the zeta grid and,
-with \code{tau.grid = "rectangular"}, the smallest positive tau relative
-to the largest. Values below 1e-6 are raised to 1e-6.}
+on a lasso path. It sets the lower end of the zeta grid (for zeta_tau
+and for the rows of the lambda-alpha ratio grid) and, with
+\code{tau.grid = "rectangular"}, the smallest positive tau relative to
+the largest. Values below 1e-6 are raised to 1e-6.}
 
 \item{zeta}{Optional nonnegative zeta grid, sorted in decreasing order.
 \code{NULL} requests an automatically generated grid of length \code{nzeta}.}
@@ -106,21 +100,21 @@ each row in decreasing order (for example \code{fit$tau} and
 data). \code{NULL} requests an automatically generated grid of
 \code{ntau} values per zeta (see \code{tau.grid}).}
 
-\item{lambda}{Optional nonnegative lambda values, sorted in decreasing order.
-\code{NULL} requests an automatically generated grid of length \code{nlambda}.}
+\item{lambda}{Optional nonnegative finite lambda values, which need
+\code{alpha}. A vector is used for every alpha (a rectangular grid). A
+matrix with one column per alpha is a ratio grid: every row needs one
+positive threshold \code{lambda * (1 - alpha)} across its columns (to a
+relative \eqn{10^{-8}}), with rows in strictly decreasing order (for
+example \code{fit$lambda} and \code{fit$alpha} of an automatic fit, to
+refit its grid on other data). \code{NULL} requests the automatic ratio
+grid of \code{nlambda} rows (see Details).}
 
-\item{alpha}{Optional increasing, deduplicated alpha grid in [0.5, 1]. alpha
-  equal to 1 is rejected when n < p.
-\code{NULL} requests an automatically generated grid of length \code{nalpha}.}
-
-\item{sum}{Optional nonnegative sum grid, sorted in decreasing order.
-\code{NULL} requests an automatically generated grid of length \code{nsum}.}
-
-\item{rate}{Optional increasing, deduplicated rate grid with values at least
-1. Infinite rates are rejected when n < p; otherwise the wrapper switches
-to lambda-alpha with alpha = rate/(1 + rate) (1 for an infinite rate) and
-lambda = \code{sum}, or an automatic lambda grid of length \code{nsum}
-when \code{sum} is \code{NULL}.}
+\item{alpha}{Optional alpha values in [0.5, 1]. alpha equal to 1 is
+rejected when n < p, and needs a lambda vector. With a lambda matrix,
+one value per column in strictly increasing order; otherwise they are
+sorted and deduplicated. With \code{lambda = NULL} they give the ratio
+grid of these alphas on the automatic zeta grid. \code{NULL} requests
+the automatic ratio grid of \code{nalpha} values.}
 
 \item{lambda2}{Nonnegative quadratic-penalty tuning parameter; the penalty
 is \eqn{(\lambda_2/2)\sum_j \operatorname{pf2}_j\theta_j^2}. Default zero.}
@@ -136,7 +130,7 @@ lambda2 is zero.}
 \item{pf3}{Length-p negative-side penalty factors; default ones. Negative
 entries are truncated to zero and at least one positive entry is
 required. These multiply the extra negative penalty in zeta-tau and the
-entire negative threshold in the other two parameterizations.}
+entire negative threshold in lambda-alpha.}
 
 \item{exclude}{Optional vector of one-based predictor indices to exclude from
 the penalized fit.}
@@ -290,10 +284,16 @@ A list of classes \code{suni2D} and \code{sunipath} with components:
       missing), and the reference ratio \eqn{\kappa}, the median of
       \code{pf3}/\code{pf1} over the predictors with both positive (1 for
       the default factors).}
-    \item{lambda, alpha}{Penalty-coordinate vectors for a
-      \code{"lambda_alpha"} fit.}
-    \item{sum, rate}{Penalty-coordinate vectors for a \code{"sum_rate"}
-      fit.}
+    \item{lambda, alpha}{Penalty coordinates of a \code{"lambda_alpha"}
+      fit: the alpha vector and, for a ratio grid, the nlambda by nalpha
+      lambda matrix (one lambda path per alpha; the elements of
+      \code{gamma} follow its columns), or for a rectangular grid the
+      lambda vector shared by every alpha.}
+    \item{zeta, alpha.sat}{For a lambda-alpha ratio grid, the positive
+      multiplier \eqn{\lambda(1 - \alpha)} of every row and its saturation
+      alpha (see Details; NA where the row's fit of the largest alpha is
+      missing). For a supplied grid, \code{alpha.sat} is at most the
+      largest alpha, since no larger alpha was fitted.}
     \item{method}{The penalty parameterization used for the fit.}
     \item{family}{The response family requested for the fit.}
     \item{classnames}{For \code{family = "binomial"} only, the two class
@@ -430,30 +430,63 @@ The general loss function is \eqn{\frac{1}{2n}\lVert y-F\theta\rVert_2^2
 where \eqn{(t)_-=\max(-t,0)} is the negative part and the intercept is left
 out of the notation. For \code{family = "binomial"} the first term is the
 mean logistic loss \eqn{\frac{1}{n}\sum_i \log(1 + e^{-y_i(\theta_0 +
-F_i\theta)})} with \eqn{y_i \in \{-1, 1\}}. Three set of penalty
-formation are provided: zeta-tau, lambda-alpha, and sum-rate.
+F_i\theta)})} with \eqn{y_i \in \{-1, 1\}}. Two penalty parameterizations
+are provided: zeta-tau and lambda-alpha.
 
 In zeta-tau coordinates, the positive threshold is zeta * pf1 and the negative
   threshold is zeta * pf1 + tau * pf3. In lambda-alpha coordinates they are
-  lambda * (1 - alpha) * pf1 and lambda * alpha * pf3. In sum-rate coordinates
-  they are sum/(1 + rate) * pf1 and sum * rate/(1 + rate) * pf3. The quadratic
+  lambda * (1 - alpha) * pf1 and lambda * alpha * pf3. The quadratic
   coordinate denominator adds lambda2 * pf2. These descriptions follow the
   native updates without imposing a loss-normalization convention. With
   \code{standardize = TRUE} the penalties act on the standardized columns of
   F, so on the scale of F they are effectively multiplied by the column
   scale: pf1 and pf3 by \eqn{\operatorname{sd}(F_j)} and pf2 by
-  \eqn{\operatorname{sd}(F_j)^2}. The
-  reported zeta-tau coordinates in the latter two paths assume equal side
-  factors: the extra negative penalty is lambda * (2 * alpha - 1), or sum *
-  (rate - 1)/(1 + rate). They are not a general conversion for unequal pf1 and
-  pf3. In particular alpha = 0.5 (rate = 1) gives symmetric thresholds with
-  equal side factors, and alpha = 1 gives a zero positive-side threshold.
-  \code{alpha = 1} is not recommended in high dimension cases.
+  \eqn{\operatorname{sd}(F_j)^2}. The reported zeta-tau coordinates of a
+  lambda-alpha path (\code{penalty.path}) assume equal side factors: the
+  extra negative penalty is lambda * (2 * alpha - 1). They are not a
+  general conversion for unequal pf1 and pf3. In particular alpha = 0.5
+  gives symmetric thresholds with equal side factors, and alpha = 1 gives a
+  zero positive-side threshold. \code{alpha = 1} is not recommended in high
+  dimension cases.
 
-Lambda-alpha and sum-rate traversal visits every second-coordinate value
-  within each decreasing first-coordinate level. Warm starts copy a
-  previously computed model with componentwise stronger side penalties when
-  available. The returned coefficient lists use rectangular grid order;
+For \code{method = "lambda_alpha"} the default grid is a ratio grid: cell
+  \eqn{(k, m)} has \eqn{\lambda_{km} = \zeta_k(1 + r_m)} and
+  \eqn{\alpha_m = r_m/(1 + r_m)}, so every row k has the positive
+  multiplier \eqn{\zeta_k} and the alphas set the threshold ratio
+  \eqn{r = \alpha/(1 - \alpha)} of the negative to the positive multiplier
+  (pf3 to pf1 aside). \code{lambda} is then an \code{nlambda} by
+  \code{nalpha} matrix, one lambda path per alpha. The zeta grid is that of
+  \code{"zeta_tau"}. The solver first fits the sign-constrained limit
+  \eqn{\alpha \to 1} (no predictor with a positive pf3 takes the penalized
+  sign) down the zeta grid; its KKT conditions give for every row the
+  saturation ratio \eqn{T_k/\zeta_k}, where \eqn{T_k} is the smallest
+  negative multiplier at which that fit is the solution, so every larger
+  alpha in the row gives the same fit. With \eqn{r_{max} = 1 +
+  \max_k T_k/\zeta_k} (2 if that maximum is 0), the \code{nalpha} ratios
+  run geometrically from \eqn{r_1 = 1} (\eqn{\alpha_1 = 1/2}, the
+  symmetric lasso) to \eqn{r_{max}}. The largest alpha is the
+  sign-constrained fit, labelled with \eqn{r_{max}}: on the full data it
+  is the lambda-alpha fit at that alpha. Rows whose sign-constrained fit
+  was not computed (\code{pmax}, the pass limit, or a binomial path that
+  stopped) are dropped. Every row's saturation alpha
+  \eqn{\max\{1/2, T_k/(\zeta_k + T_k)\}} is returned as \code{alpha.sat}.
+  A supplied \code{alpha} with \code{lambda = NULL} gives the ratio grid
+  of those alphas on the automatic zeta grid; a supplied lambda matrix
+  with its alphas (such as \code{fit$lambda} and \code{fit$alpha}, which
+  \code{\link{cv.suni2D}} refits in every fold) is refitted as given, the
+  largest alpha as that alpha. A supplied lambda vector with \code{alpha}
+  gives the rectangle of every lambda at every alpha.
+
+Rectangular lambda-alpha grids are traversed level by level: every alpha
+  within each decreasing lambda. Warm starts copy a previously computed
+  model with componentwise stronger side penalties when available. A ratio
+  grid is traversed by columns: the column of the largest alpha down the
+  zeta grid, then the columns from the next largest alpha to the smallest.
+  Each cell starts from the nearer of its neighbour with the next larger
+  alpha in the same row and the previous row of the same alpha, measured
+  by the larger log ratio of the positive and the negative multipliers
+  (each negative multiplier capped at its row's saturation value). The
+  returned coefficient lists use grid order (one element per alpha);
   penalty.path records the actual traversal of the computed cells. Positive
   native error codes stop; negative codes warn and return partial output. A
   cell whose active set would exceed \code{pmax} is skipped and the
@@ -476,16 +509,17 @@ For \code{family = "binomial"} each cell is solved by iteratively
   cell whose deviance ratio \eqn{1 - D/D_0} exceeds 0.999. Its remaining
   cells are uncomputed. glmnet's rule of stopping once the deviance ratio
   stops growing is not used, because with a nearly unpenalized side
-  (\code{alpha = 1}, a large \code{rate}) the deviance can stay flat over
+  (\code{alpha} near 1) the deviance can stay flat over
   several cells and then rise again. Unlike glmnet, the rules also apply to
   a supplied grid, so the training-fold fits of \code{cv.suni2D}, which
   reuse the full-data grid, stop as well.
 
-  The first value of an automatically generated zeta grid (and of the
-  lambda and sum grids, which are twice the zeta grid) is the smallest
-  value with all coefficients zero, raised by a relative \eqn{10^{-9}} so
-  that rounding cannot leave a tiny nonzero coefficient. Excluded
-  predictors do not affect the automatic grids.
+  The first value of an automatically generated zeta grid (also the
+  positive multiplier of the first row of the lambda-alpha ratio grid) is
+  the smallest value with all coefficients zero at symmetric thresholds,
+  raised by a relative \eqn{10^{-9}} so that rounding cannot leave a tiny
+  nonzero coefficient. Excluded predictors do not affect the automatic
+  grids.
 
   For \code{method = "zeta_tau"} the automatic tau grid comes from the
   sign-constrained fits (tau = Inf: \eqn{\theta_j \ge 0} for every

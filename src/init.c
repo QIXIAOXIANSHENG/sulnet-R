@@ -14,11 +14,9 @@
 extern void F77_NAME(loofit)(void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(traverse_zigzag)(void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(suniztnet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-extern void F77_NAME(sunilanet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-extern void F77_NAME(sunisrnet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
+extern void F77_NAME(sunilanet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(suniztlognet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-extern void F77_NAME(sunilalognet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-extern void F77_NAME(sunisrlognet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
+extern void F77_NAME(sunilalognet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(suniwalpha)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(lslassonet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(loglassonet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
@@ -29,11 +27,7 @@ extern void F77_NAME(loofit_st)(void *, void *, void *, void *, void *, void *, 
 extern void F77_NAME(getlambdagauss)(void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(getlambdabinom)(void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(getzt)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-extern void F77_NAME(getla)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-extern void F77_NAME(getsr)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(getztlog)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-extern void F77_NAME(getlalog)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
-extern void F77_NAME(getsrlog)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(septhresh)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(logsuninet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern void F77_NAME(coxnet)(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
@@ -47,11 +41,9 @@ static const R_FortranMethodDef FortranEntries[] = {
     {"loofit",        (DL_FUNC) &F77_NAME(loofit),        8},
     {"traverse_zigzag", (DL_FUNC) &F77_NAME(traverse_zigzag), 7},
     {"suniztnet",     (DL_FUNC) &F77_NAME(suniztnet),     32},
-    {"sunilanet",    (DL_FUNC) &F77_NAME(sunilanet),      26},
-    {"sunisrnet",    (DL_FUNC) &F77_NAME(sunisrnet),      26},
+    {"sunilanet",    (DL_FUNC) &F77_NAME(sunilanet),      29},
     {"suniztlognet",     (DL_FUNC) &F77_NAME(suniztlognet),     32},
-    {"sunilalognet",    (DL_FUNC) &F77_NAME(sunilalognet),      26},
-    {"sunisrlognet",    (DL_FUNC) &F77_NAME(sunisrlognet),      26},
+    {"sunilalognet",    (DL_FUNC) &F77_NAME(sunilalognet),      29},
     {"suniwalpha",    (DL_FUNC) &F77_NAME(suniwalpha),    28},
     {"lslassonet",    (DL_FUNC) &F77_NAME(lslassonet),    25},
     {"loglassonet",   (DL_FUNC) &F77_NAME(loglassonet),   25},
@@ -62,11 +54,7 @@ static const R_FortranMethodDef FortranEntries[] = {
     {"getlambdagauss",     (DL_FUNC) &F77_NAME(getlambdagauss),     8},
     {"getlambdabinom",     (DL_FUNC) &F77_NAME(getlambdabinom),     8},
     {"getzt",         (DL_FUNC) &F77_NAME(getzt),         15},
-    {"getla",         (DL_FUNC) &F77_NAME(getla),         13},
-    {"getsr",         (DL_FUNC) &F77_NAME(getsr),         13},
     {"getztlog",      (DL_FUNC) &F77_NAME(getztlog),      15},
-    {"getlalog",      (DL_FUNC) &F77_NAME(getlalog),      13},
-    {"getsrlog",      (DL_FUNC) &F77_NAME(getsrlog),      13},
     {"septhresh",     (DL_FUNC) &F77_NAME(septhresh),     28},
     {"logsuninet",    (DL_FUNC) &F77_NAME(logsuninet),    28},
     {"coxnet",        (DL_FUNC) &F77_NAME(coxnet),    28},

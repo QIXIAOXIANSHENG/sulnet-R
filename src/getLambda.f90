@@ -171,10 +171,10 @@ SUBROUTINE getlambdabinom(nobs, nvars, nlam, ulam, x, y, vp, flmin)
 END SUBROUTINE getlambdabinom
 
 
-! Zeta grid (and the old tau grid) of the Gaussian penalty grids. The
-! zeta-tau path calls it with flmint >= 1, so only the zeta grid is built
-! here and the tau grid comes from ztgrid below; the tau output is still used
-! by getla and getsr for the lambda-alpha and sum-rate grids.
+! Zeta grid of the Gaussian penalty grids: the zeta-tau grids and the rows of
+! the lambda-alpha ratio grid. Both call it with flmint >= 1, so only the zeta
+! grid is built here; the tau grids come from ztgrid and the alpha grid from
+! lagrid below. The old tau grid (flmint < 1) has no user left.
 SUBROUTINE getzt(nobs, nvars, nzeta, ntau, uzeta, utau, x, y, vp, flminz, flmint, isd, intr, diffz, difft)
     IMPLICIT NONE
     DOUBLE PRECISION, PARAMETER :: mfl = 1.0E-6
@@ -284,138 +284,6 @@ SUBROUTINE getzt(nobs, nvars, nzeta, ntau, uzeta, utau, x, y, vp, flminz, flmint
     DEALLOCATE (maj)
 END SUBROUTINE getzt
 
-SUBROUTINE getla(nobs, nvars, nlambda, nalpha, ulambda, ualpha,&
-    & x, y, vp, flmin, flmina, isd, intr)
-    IMPLICIT NONE
-    DOUBLE PRECISION, PARAMETER :: mfl = 1.0E-6
-
-    INTEGER :: i
-    INTEGER :: nobs
-    INTEGER :: nvars
-    INTEGER :: nlambda
-    INTEGER :: nalpha
-    INTEGER :: isd
-    INTEGER :: intr
-
-    DOUBLE PRECISION :: x(nobs, nvars)
-    DOUBLE PRECISION :: y(nobs)
-    DOUBLE PRECISION :: ulambda(nlambda)
-    DOUBLE PRECISION :: ualpha(nalpha)
-    DOUBLE PRECISION :: flmin
-    DOUBLE PRECISION :: flmina
-    DOUBLE PRECISION :: vp(nvars)
-
-    DOUBLE PRECISION :: diffz
-    DOUBLE PRECISION :: difft
-    DOUBLE PRECISION :: maxa
-    DOUBLE PRECISION :: mina
-    DOUBLE PRECISION :: max_l
-    DOUBLE PRECISION :: max_a
-    DOUBLE PRECISION :: min_a
-    DOUBLE PRECISION :: min_l
-
-
-    diffz = 0.0D0
-    difft = 0.0D0
-
-    CALL getzt(nobs, nvars, nlambda, nalpha, ulambda, ualpha &
-    &, x, y, vp, flmin, flmina, isd, intr, diffz, difft)
-
-    
-    IF(flmina < 1.0D0) THEN
-        max_l = MAXVAL(ulambda)
-        max_a = MAXVAL(ualpha)
-        min_a = MINVAL(ualpha)
-        min_l = MINVAL(ulambda)
-        maxa = MAX(0.5D0, min_a / (max_l + max_a))
-        mina = MIN(1.0D0-mfl, &
-            & MAX(max_l, max_a)/(MAX(max_l, max_a)+MIN(min_l, min_a)))
-        IF (nalpha == 1) THEN
-            ualpha(1) = mina
-        ELSE
-            DO i = 1, nalpha
-                ualpha(i) = mina + (maxa - mina) * DBLE(i - 1) / DBLE(nalpha - 1)
-            END DO
-            ! exact endpoint, so the grid can be passed back in (alpha >= 0.5)
-            ualpha(nalpha) = maxa
-        END IF
-    END IF
-    IF(flmin < 1.0D0) THEN
-        ulambda = ulambda * 2.0D0
-    END IF
-    
-    
-END SUBROUTINE getla
-
-
-SUBROUTINE getsr(nobs, nvars, nsum, nrate, usum, urate,&
-    & x, y, vp, flmins, flminr, isd, intr)
-    IMPLICIT NONE
-    DOUBLE PRECISION, PARAMETER :: mfl = 1.0E-6
-
-    INTEGER :: i
-    INTEGER :: nobs
-    INTEGER :: nvars
-    INTEGER :: nsum
-    INTEGER :: nrate
-    INTEGER :: isd
-    INTEGER :: intr
-
-    DOUBLE PRECISION :: x(nobs, nvars)
-    DOUBLE PRECISION :: y(nobs)
-    DOUBLE PRECISION :: usum(nsum)
-    DOUBLE PRECISION :: urate(nrate)
-    DOUBLE PRECISION :: flmins
-    DOUBLE PRECISION :: flminr
-    DOUBLE PRECISION :: vp(nvars)
-
-    DOUBLE PRECISION :: diffz
-    DOUBLE PRECISION :: difft
-    DOUBLE PRECISION :: maxr
-    DOUBLE PRECISION :: minr
-    DOUBLE PRECISION :: max_s
-    DOUBLE PRECISION :: max_r
-    DOUBLE PRECISION :: min_s
-    DOUBLE PRECISION :: min_r
-    DOUBLE PRECISION :: step
-
-
-    diffz = 0.0D0
-    difft = 0.0D0
-
-    CALL getzt(nobs, nvars, nsum, nrate, usum, urate &
-    &, x, y, vp, flmins, flminr, isd, intr, diffz, difft)
-
-    
-    IF(flminr < 1.0D0) THEN
-        max_s = MAXVAL(usum)
-        max_r = MAXVAL(urate)
-        min_r = MINVAL(urate)
-        min_s = MINVAL(usum)
-        maxr = MAX(0.5D0, min_r / (max_s + max_r))
-        minr = MIN(1.0D0-mfl, &
-            & MAX(max_s, max_r)/(MAX(max_s, max_r)+MIN(min_s, min_r)))
-        maxr = maxr / (1 - maxr)
-        minr = minr / (1 - minr)
-        IF (nrate == 1) THEN
-            urate(1) = minr
-        ELSE
-            step = (LOG(maxr) - LOG(minr)) / DBLE(nrate-1)
-            DO i = 1, nrate
-                urate(i) = minr * EXP(DBLE(i-1) * step)
-            END DO
-            ! exact endpoint, so the grid can be passed back in (rate >= 1)
-            urate(nrate) = maxr
-        END IF
-    END IF
-    IF(flmins < 1.0D0) THEN
-        usum = usum * 2.0D0
-    END IF
-    
-    
-END SUBROUTINE getsr
-
-
 SUBROUTINE getztlog(nobs, nvars, nzeta, ntau, uzeta, utau, x, y, vp, flminz, flmint, isd, intr, diffz, difft)
     IMPLICIT NONE
     DOUBLE PRECISION, PARAMETER :: mfl = 1.0E-6
@@ -520,136 +388,6 @@ SUBROUTINE getztlog(nobs, nvars, nzeta, ntau, uzeta, utau, x, y, vp, flminz, flm
     END IF
     DEALLOCATE (maj)
 END SUBROUTINE getztlog
-
-SUBROUTINE getlalog(nobs, nvars, nlambda, nalpha, ulambda, ualpha,&
-    & x, y, vp, flmin, flmina, isd, intr)
-    IMPLICIT NONE
-    DOUBLE PRECISION, PARAMETER :: mfl = 1.0E-6
-
-    INTEGER :: i
-    INTEGER :: nobs
-    INTEGER :: nvars
-    INTEGER :: nlambda
-    INTEGER :: nalpha
-    INTEGER :: isd
-    INTEGER :: intr
-
-    DOUBLE PRECISION :: x(nobs, nvars)
-    DOUBLE PRECISION :: y(nobs)
-    DOUBLE PRECISION :: ulambda(nlambda)
-    DOUBLE PRECISION :: ualpha(nalpha)
-    DOUBLE PRECISION :: flmin
-    DOUBLE PRECISION :: flmina
-    DOUBLE PRECISION :: vp(nvars)
-
-    DOUBLE PRECISION :: diffz
-    DOUBLE PRECISION :: difft
-    DOUBLE PRECISION :: maxa
-    DOUBLE PRECISION :: mina
-    DOUBLE PRECISION :: max_l
-    DOUBLE PRECISION :: max_a
-    DOUBLE PRECISION :: min_a
-    DOUBLE PRECISION :: min_l
-
-
-    diffz = 0.0D0
-    difft = 0.0D0
-
-    CALL getztlog(nobs, nvars, nlambda, nalpha, ulambda, ualpha &
-    &, x, y, vp, flmin, flmina, isd, intr, diffz, difft)
-
-    
-    IF(flmina < 1.0D0) THEN
-        max_l = MAXVAL(ulambda)
-        max_a = MAXVAL(ualpha)
-        min_a = MINVAL(ualpha)
-        min_l = MINVAL(ulambda)
-        maxa = MAX(0.5D0, min_a / (max_l + max_a))
-        mina = MIN(1.0D0-mfl, &
-            & MAX(max_l, max_a)/(MAX(max_l, max_a)+MIN(min_l, min_a)))
-        IF (nalpha == 1) THEN
-            ualpha(1) = mina
-        ELSE
-            DO i = 1, nalpha
-                ualpha(i) = mina + (maxa - mina) * DBLE(i - 1) / DBLE(nalpha - 1)
-            END DO
-            ! exact endpoint, so the grid can be passed back in (alpha >= 0.5)
-            ualpha(nalpha) = maxa
-        END IF
-    END IF
-    IF(flmin < 1.0D0) THEN
-        ulambda = ulambda * 2.0D0
-    END IF
-    
-    
-END SUBROUTINE getlalog
-
-SUBROUTINE getsrlog(nobs, nvars, nsum, nrate, usum, urate,&
-    & x, y, vp, flmins, flminr, isd, intr)
-    IMPLICIT NONE
-    DOUBLE PRECISION, PARAMETER :: mfl = 1.0E-6
-
-    INTEGER :: i
-    INTEGER :: nobs
-    INTEGER :: nvars
-    INTEGER :: nsum
-    INTEGER :: nrate
-    INTEGER :: isd
-    INTEGER :: intr
-
-    DOUBLE PRECISION :: x(nobs, nvars)
-    DOUBLE PRECISION :: y(nobs)
-    DOUBLE PRECISION :: usum(nsum)
-    DOUBLE PRECISION :: urate(nrate)
-    DOUBLE PRECISION :: flmins
-    DOUBLE PRECISION :: flminr
-    DOUBLE PRECISION :: vp(nvars)
-
-    DOUBLE PRECISION :: diffz
-    DOUBLE PRECISION :: difft
-    DOUBLE PRECISION :: maxr
-    DOUBLE PRECISION :: minr
-    DOUBLE PRECISION :: max_s
-    DOUBLE PRECISION :: max_r
-    DOUBLE PRECISION :: min_s
-    DOUBLE PRECISION :: min_r
-    DOUBLE PRECISION :: step
-
-
-    diffz = 0.0D0
-    difft = 0.0D0
-
-    CALL getztlog(nobs, nvars, nsum, nrate, usum, urate &
-    &, x, y, vp, flmins, flminr, isd, intr, diffz, difft)
-
-    
-    IF(flminr < 1.0D0) THEN
-        max_s = MAXVAL(usum)
-        max_r = MAXVAL(urate)
-        min_r = MINVAL(urate)
-        min_s = MINVAL(usum)
-        maxr = MAX(0.5D0, min_r / (max_s + max_r))
-        minr = MIN(1.0D0-mfl, &
-            & MAX(max_s, max_r)/(MAX(max_s, max_r)+MIN(min_s, min_r)))
-        maxr = maxr / (1 - maxr)
-        minr = minr / (1 - minr)
-        IF (nrate == 1) THEN
-            urate(1) = minr
-        ELSE
-            step = (LOG(maxr) - LOG(minr)) / DBLE(nrate-1)
-            DO i = 1, nrate
-                urate(i) = minr * EXP(DBLE(i-1) * step)
-            END DO
-            ! exact endpoint, so the grid can be passed back in (rate >= 1)
-            urate(nrate) = maxr
-        END IF
-    END IF
-    IF(flmins < 1.0D0) THEN
-        usum = usum * 2.0D0
-    END IF
-
-
-END SUBROUTINE getsrlog
 
 
 ! ---------------------------------------------------------------------------
@@ -795,3 +533,80 @@ SUBROUTINE ztgrid(nzeta, ntau, uzeta, tausat, satok, itgrid, flmint, kappa, &
         END DO
     END IF
 END SUBROUTINE ztgrid
+
+
+! ---------------------------------------------------------------------------
+! Automatic lambda-alpha grid (the ratio grid)
+! ---------------------------------------------------------------------------
+! Cell (k, m) of a lambda-alpha grid has positive threshold
+! lambda_km*(1 - alpha_m)*pf_j and negative threshold lambda_km*alpha_m*pf3_j.
+! In the ratio grid every alpha column has its own lambda path over the zeta
+! grid,
+!
+!   lambda_km = zeta_k*(1 + o_m),   o_m = alpha_m/(1 - alpha_m),
+!
+! so that row k has positive threshold zeta_k*pf_j in every column and the
+! columns differ only in the negative threshold zeta_k*o_m*pf3_j: o_m is the
+! ratio of the negative to the positive multiplier. The solvers
+! (suniLANET, suniLAlogNET) first fit the last column as the sign-constrained
+! limit alpha -> 1 at fixed zeta_k (theta_j >= 0 for every j with pf3_j > 0;
+! pf3_j = 0 leaves the negative side unpenalized, as at every alpha). Its
+! KKT conditions give the saturation value of the negative multiplier,
+!
+!   negsat(k) = max over j with pf3_j > 0 of [-g_kj/pf3_j]_+,
+!
+! (ztsat with a zero pf), the smallest lambda*alpha at which that fit solves
+! the problem at zeta_k. The ratios then run geometrically from 1
+! (alpha = 1/2) to
+!
+!   omax = max over the rows with a computed fit and zeta_k > 0 of
+!          negsat(k)/zeta_k,
+!
+! or omax = 2 if that is at most 1 + 1e-12 (alpha = 1/2 already gives every
+! sign-constrained fit). The largest ratio is at or above saturation in every
+! row, so the sign-constrained column takes the label of the largest alpha.
+! With pf = pf3 this is the grid of
+! dev/lambda_alpha_grid_development/la_ratio_grid.md, r_max = 1 + max_k
+! tau.sat(k)/zeta_k.
+!
+! Fills ualpha (increasing, alpha_1 = 1/2 exactly) and ulambda; rows without
+! a computed fit (satok = 0) get lambda values too. omax returns the largest
+! ratio. With nalpha = 1 the single column is the largest ratio.
+SUBROUTINE lagrid(nlambda, nalpha, uzeta, negsat, satok, ulambda, ualpha, &
+    & omax)
+    IMPLICIT NONE
+
+    INTEGER :: nlambda
+    INTEGER :: nalpha
+    INTEGER :: satok(nlambda)
+    DOUBLE PRECISION :: uzeta(nlambda)
+    DOUBLE PRECISION :: negsat(nlambda)
+    DOUBLE PRECISION :: ulambda(nlambda, nalpha)
+    DOUBLE PRECISION :: ualpha(nalpha)
+    DOUBLE PRECISION :: omax
+
+    INTEGER :: k
+    INTEGER :: m
+    DOUBLE PRECISION :: o
+
+    omax = 0.0D0
+    DO k = 1, nlambda
+        IF (satok(k) == 1 .AND. uzeta(k) > 0.0D0) THEN
+            omax = MAX(omax, negsat(k)/uzeta(k))
+        END IF
+    END DO
+    IF (.NOT. (omax > 1.0D0 + 1.0D-12)) omax = 2.0D0
+
+    DO m = 1, nalpha
+        IF (m == nalpha) THEN
+            o = omax
+        ELSE IF (m == 1) THEN
+            o = 1.0D0
+        ELSE
+            o = EXP(LOG(omax)*DBLE(m - 1)/DBLE(nalpha - 1))
+        END IF
+        ualpha(m) = o/(1.0D0 + o)
+        ulambda(:, m) = uzeta*(1.0D0 + o)
+    END DO
+    IF (nalpha > 1) ualpha(1) = 0.5D0
+END SUBROUTINE lagrid

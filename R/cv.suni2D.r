@@ -5,10 +5,10 @@
 #'
 #' @details Fit once on all observations, then once per training fold. Ties at
 #'   the minimum favor the larger second-coordinate value, then the larger
-#'   first-coordinate value. For \code{"lambda_alpha"} and \code{"sum_rate"}
-#'   the one-standard-error rule searches the eligible region at least as
-#'   strongly penalized in both coordinates, favoring the larger second
-#'   coordinate first.
+#'   first-coordinate value. For a rectangular \code{"lambda_alpha"} grid (a
+#'   lambda vector shared by every alpha) the one-standard-error rule
+#'   searches the eligible region at least as strongly penalized in both
+#'   coordinates, favoring the larger alpha first.
 #'
 #'   For \code{"zeta_tau"} every tau at or above the saturation value
 #'   \eqn{\tau_{sat}(\zeta)} (\code{tau.sat} of the fit) gives the
@@ -23,6 +23,16 @@
 #'   \eqn{t/\tau_{sat}(\zeta)} (1 for a sign-constrained fit), then the
 #'   smallest zeta (the closest to the minimum's, so the rule moves zeta only
 #'   as far as needed to reach that share), then the largest tau.
+#'
+#'   For the lambda-alpha ratio grid (\code{lambda} an nlambda by nalpha
+#'   matrix, the default; see \code{\link{suni2D}}) the same rule is used
+#'   with the row multiplier \eqn{\zeta = \lambda(1 - \alpha)} in place of
+#'   zeta and the threshold ratio \eqn{o = \alpha/(1 - \alpha)} in place of
+#'   \eqn{1 + \tau/\zeta}: the effective ratio is \eqn{\min(o, o_{sat})},
+#'   with the saturation ratio \eqn{o_{sat}} of the row from
+#'   \code{alpha.sat}; the negative multiplier \eqn{\zeta\min(o, o_{sat})}
+#'   must be at least that of the minimum, and the share of the way to sign
+#'   saturation is \eqn{(o - 1)/(o_{sat} - 1)}. Ties go to the largest alpha.
 #'
 #'   A grid cell that the full-data fit or any fold did not compute (for
 #'   example beyond \code{pmax} or the pass limit, or, for binomial fits, past
@@ -40,6 +50,10 @@
 #'   full-data pair (zeta, \code{tau[zeta, m]}) in every fold. The
 #'   minimum and one-standard-error searches run over (zeta, position), and
 #'   the reported tau is the full-data value of the selected cell.
+#'   Likewise the folds refit the full-data lambda matrix and alpha vector of
+#'   a ratio grid (as a supplied grid, so the largest alpha is fitted as that
+#'   alpha rather than as the sign-constrained fit), and \code{cvm} has one
+#'   column per row of the grid (its zeta) and one row per alpha.
 #'
 #' @param x Predictor matrix with observations in rows and predictors in
 #'   columns; coerced to a dense matrix by the fitting function.
@@ -60,16 +74,12 @@
 #' @param tau Optional tau grid (vector or zeta by tau matrix) for the
 #'   corresponding parameterization, passed to \code{suni2D}. The full-data
 #'   fitted grid is reused in training folds.
-#' @param lambda Optional lambda grid passed to the full-data fit; the resulting
-#'   fitted grid is reused in each fold.
-#' @param alpha Optional alpha grid for \code{method = "lambda_alpha"}; passed
-#'   to \code{suni2D}.
-#' @param sum Optional sum grid for the corresponding parameterization, passed
+#' @param lambda Optional lambda grid (vector or nlambda by nalpha matrix)
+#'   for \code{method = "lambda_alpha"}, passed to \code{suni2D}. The
+#'   full-data fitted grid is reused in training folds.
+#' @param alpha Optional alpha grid for \code{method = "lambda_alpha"}, passed
 #'   to \code{suni2D}. The full-data fitted grid is reused in training folds.
-#' @param rate Optional rate grid for the corresponding parameterization, passed
-#'   to \code{suni2D}. The full-data fitted grid is reused in training folds.
-#' @param method Grid coordinates: \code{"zeta_tau"}, \code{"lambda_alpha"}, or
-#'   \code{"sum_rate"}.
+#' @param method Grid coordinates: \code{"zeta_tau"} or \code{"lambda_alpha"}.
 #' @param ... Additional arguments passed to \code{suni2D} for the full-data and
 #'   training-fold fits. With a character \code{beta} (such as \code{"lasso"}) the
 #'   first-stage fit is refitted in every training fold, tuned on the
@@ -78,14 +88,15 @@
 #'
 #' @return A list of class \code{cv.suni2D} with components:
 #'   \describe{
-#'     \item{Penalty coordinates}{Two vectors named according to \code{method}:
-#'       \code{zeta} and \code{tau}, \code{lambda} and \code{alpha}, or
-#'       \code{sum} and \code{rate}. For the negative-threshold grid (or a
-#'       supplied tau matrix) \code{tau} is the full-data zeta by position
-#'       matrix.}
+#'     \item{Penalty coordinates}{The full-data grid, named according to
+#'       \code{method}: \code{zeta} and \code{tau}, or \code{lambda} and
+#'       \code{alpha}. For the negative-threshold grid (or a supplied tau
+#'       matrix) \code{tau} is the full-data zeta by position matrix. For a
+#'       lambda-alpha ratio grid \code{lambda} is the nlambda by nalpha
+#'       matrix, and \code{zeta} holds the row multipliers.}
 #'     \item{cvm}{Matrix of mean held-out losses. columns correspond to the
-#'       first penalty coordinate and rows to the second (for a tau matrix,
-#'       to the positions M, ..., 0).}
+#'       first penalty coordinate (for a ratio grid, to its rows) and rows to
+#'       the second (for a tau matrix, to the positions M, ..., 0).}
 #'     \item{cvsd}{Matrix of estimated standard errors for \code{cvm}, computed
 #'       per observation as \eqn{\sqrt{\operatorname{mean}_i (L_i -
 #'       \mathrm{cvm})^2 / (N - 1)}}. This is generally smaller than a per-fold
@@ -96,10 +107,11 @@
 #'     \item{suni2D.fit}{The \code{suni2D} fit to all observations.}
 #'     \item{cv.min}{A list of the penalty-coordinate pair attaining the
 #'       minimum mean cross-validation loss. For a tau matrix it also holds
-#'       the selected \code{position}.}
+#'       the selected \code{position}, for a ratio grid the row multiplier
+#'       \code{zeta}.}
 #'     \item{cv.1se}{A list of the penalty-coordinate pair selected by the
-#'       one-standard-error rule (see Details), with a \code{position} as for
-#'       \code{cv.min}.}
+#'       one-standard-error rule (see Details), with a \code{position} or
+#'       \code{zeta} as for \code{cv.min}.}
 #'   }
 #'   In each loss matrix, second-coordinate values index rows and
 #'   first-coordinate values index columns.
@@ -118,8 +130,8 @@
 cv.suni2D <- function(
   x, y, pred.loss = c("misclass", "loss", "Brier"),
   nfolds = 5, foldid, zeta = NULL, tau = NULL,
-  lambda = NULL, alpha = NULL, sum = NULL, rate = NULL,
-  method = c("zeta_tau", "lambda_alpha", "sum_rate"), ...
+  lambda = NULL, alpha = NULL,
+  method = c("zeta_tau", "lambda_alpha"), ...
 ) {
   if (missing(pred.loss)) {
     pred.loss <- "default"
@@ -151,38 +163,38 @@ cv.suni2D <- function(
   suni2D.object <- do.call(suni2D, c(
     list(
       x = quote(x), y = quote(y), zeta = quote(zeta), tau = quote(tau),
-      lambda = quote(lambda), alpha = quote(alpha), sum = quote(sum),
-      rate = quote(rate), method = quote(method)
+      lambda = quote(lambda), alpha = quote(alpha), method = quote(method)
     ),
     dots
   ))
   method <- suni2D.object$method
   pen <- getpenalty(suni2D.object)
-  ## The folds get the snapped grid below; selections are reported on the
-  ## full-data grid so that coef/predict hit computed cells exactly.
+  ## Selections are reported on the full-data grid so that coef/predict hit
+  ## computed cells exactly.
   pen.fit <- pen
-  tol <- sqrt(.Machine$double.eps)
-  if (method == "lambda_alpha") {
-    if (abs(pen[[2]][1] - 0.5) <= tol) {
-      pen[[2]][1] <- 0.5
-    }
-  } else if (method == "sum_rate") {
-    if (abs(pen[[2]][1] - 1) <= tol) {
-      pen[[2]][1] <- 1
-    }
-  }
 
   ## Tau values that depend on zeta (a zeta by position matrix, e.g. the
   ## negative-threshold grid): every training fold refits the full-data
   ## matrix, so cell (zeta_i, position m) is the same penalty pair in every
   ## fold. Positions M, ..., 0 (largest tau to smallest) index the cv rows.
   zt.rows <- method == "zeta_tau" && is.matrix(pen$pen2)
+  ## Lambda-alpha ratio grid (lambda an nlambda by nalpha matrix whose rows
+  ## share zeta = lambda * (1 - alpha)): every training fold refits the
+  ## full-data lambda matrix and alpha vector, so cell (row k, alpha m) is
+  ## the same penalty pair in every fold. The cv columns follow the rows
+  ## (zeta), the cv rows the alphas.
+  la.rows <- method == "lambda_alpha" && is.matrix(pen$pen1)
+  dots$ntau <- NULL
+  dots$nlambda <- NULL
+  dots$nalpha <- NULL
   if (zt.rows) {
     position <- rev(seq_len(ncol(pen$pen2))) - 1L
     fold.pen <- list(zeta = pen$pen1, tau = unname(pen$pen2))
     pen <- list(pen1 = pen$pen1, pen2 = position)
     dots$tau.grid <- NULL
-    dots$ntau <- NULL
+  } else if (la.rows) {
+    fold.pen <- list(lambda = unname(pen$pen1), alpha = pen$pen2)
+    pen <- list(pen1 = suni2D.object$zeta, pen2 = pen$pen2)
   } else {
     fold.pen <- setNames(pen, strsplit(method, "_")[[1]])
   }
@@ -231,6 +243,28 @@ cv.suni2D <- function(
       )
     }
     lamin <- lapply(lamin, to.cell)
+  } else if (la.rows) {
+    ## select by (zeta, alpha), then report the full-data (lambda, alpha) cell
+    la.cell <- function(k, m) {
+      list(
+        lambda = unname(pen.fit$pen1[k, m]), alpha = pen.fit$pen2[m],
+        zeta = pen$pen1[k]
+      )
+    }
+    sel <- getmin2D(pen$pen1, pen$pen2, cvm, cvsd, method)$cv.min
+    kmin <- match(sel[[1L]], pen$pen1)
+    amin <- match(sel[[2L]], pen$pen2)
+    ## one-standard-error rule of the zeta-tau grid with tau = zeta * (o - 1)
+    ## for the threshold ratio o = alpha / (1 - alpha), so that the negative
+    ## multiplier zeta * o plays the part of zeta + tau (see Details)
+    odds <- pen$pen2 / (1 - pen$pen2)
+    asat <- suni2D.object$alpha.sat
+    osat <- asat / (1 - asat)
+    se <- get1seZT(
+      pen$pen1, outer(pen$pen1, odds - 1), pen$pen1 * (pmax(osat, 1) - 1),
+      1, cvm, cvsd, kmin, amin, index = TRUE
+    )
+    lamin <- list(cv.min = la.cell(kmin, amin), cv.1se = la.cell(se$k, se$a))
   } else {
     lamin <- getmin2D(pen.fit$pen1, pen.fit$pen2, cvm, cvsd, method)
   }
@@ -249,6 +283,7 @@ cv.suni2D <- function(
   }
   out <- c(
     setNames(pen.fit, strsplit(method, "_")[[1]]),
+    if (la.rows) list(zeta = pen$pen1),
     list(
       cvm = cvm, cvsd = cvsd, cvupper = cvm + cvsd,
       cvlower = cvm - cvsd, name = cvname,
@@ -264,13 +299,11 @@ getpenalty <- function(object) {
   method <- object$method
   penalty1 <- switch(method,
     zeta_tau = object$zeta,
-    lambda_alpha = object$lambda,
-    sum_rate = object$sum
+    lambda_alpha = object$lambda
   )
   penalty2 <- switch(method,
     zeta_tau = object$tau,
-    lambda_alpha = object$alpha,
-    sum_rate = object$rate
+    lambda_alpha = object$alpha
   )
   list(pen1 = penalty1, pen2 = penalty2)
 }

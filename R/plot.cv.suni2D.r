@@ -5,20 +5,22 @@
 #'   selected penalty pairs. Use a curve when there is only one
 #'   second-coordinate value.
 #'
-#' @details Transformed coordinates are matched to the stored traversal path.
-#'   Missing or inconsistent grid metadata produces an error. Zero tau values
-#'   are mapped to negative infinity on the log axis, with a warning in the
-#'   transformed-coordinate branch. On the axis of a zeta-tau fit, tau = 0
-#'   and tau = Inf are drawn one grid step below and above the other tau
-#'   values; a negative-threshold tau grid is drawn by tau position instead.
+#' @details On the axis of a zeta-tau fit, tau = 0 and tau = Inf are drawn one
+#'   grid step below and above the other tau values; a negative-threshold tau
+#'   grid is drawn by tau position instead. A lambda-alpha fit is drawn at
+#'   the lambda and alpha of every cell (for a ratio grid each alpha has its
+#'   own lambda path), or with \code{use_axis = "zeta_tau"} at zeta =
+#'   lambda * (1 - alpha) and tau = lambda * (2 * alpha - 1), the zeta-tau
+#'   coordinates for equal side factors, where tau = 0 (alpha = 0.5) is drawn
+#'   one grid step below the other tau values. Mismatched grid dimensions
+#'   produce an error.
 #'
 #' @param x A \code{cv.suni2D} object.
 #' @param use_axis \code{"original"} uses the fitted parameterization;
-#'   \code{"zeta_tau"} uses transformed coordinates from \code{penalty.path}
-#'   if the \code{method} of the fitted object is not "zeta_tau". Default
-#'   is \code{"original"}.
-#'   Zeta, tau, lambda, sum, and rate axes are logarithmic; alpha is linear on
-#'   its original axis.
+#'   \code{"zeta_tau"} uses zeta-tau coordinates for a lambda-alpha fit.
+#'   Default is \code{"original"}.
+#'   Zeta, tau and lambda axes are logarithmic; alpha is linear on its
+#'   original axis.
 #' @param ... Additional arguments passed to \code{plotly::plot_ly} in the
 #'   surface branch; unused by the single-curve branch.
 #'
@@ -82,105 +84,55 @@ plot.cv.suni2D <- function(
       y.min <- y[match(y.min, cvobj$tau)]
       y.1se <- y[match(y.1se, cvobj$tau)]
     }
-  } else if (use_axis == "original") {
-    xlab <- paste0("log(", strsplit(method, "_")[[1]][1], ")")
-    ylab <- switch(method,
-      lambda_alpha = strsplit(method, "_")[[1]][2],
-      sum_rate = paste0("log(", strsplit(method, "_")[[1]][2], ")")
-    )
-    x <- log(cvobj[[1]])
-    y <- switch(method,
-      lambda_alpha = cvobj[[2]],
-      sum_rate = log(cvobj[[2]])
-    )
-    x.min <- log(x.min)
-    x.1se <- log(x.1se)
-    y.min <- switch(method,
-      lambda_alpha = y.min,
-      sum_rate = log(y.min)
-    )
-    y.1se <- switch(method,
-      lambda_alpha = y.1se,
-      sum_rate = log(y.1se)
-    )
   } else {
-    xlab <- "log(zeta)"
-    ylab <- "log(tau)"
-
-    penalty.path <- cvobj$suni2D.fit$penalty.path
-    if (is.null(penalty.path) || length(dim(penalty.path)) != 2L ||
-      ncol(penalty.path) < 4L) {
-      stop(
-        "suni2D.fit$penalty.path must be a matrix with at least four columns",
-        call. = FALSE
-      )
-    }
-    if (nrow(z) != length(penalty2) || ncol(z) != length(penalty1)) {
+    ## lambda-alpha: cvm rows follow alpha, columns the lambda values (the
+    ## rows of a ratio grid). Coordinates are matrices like cvm, since the
+    ## lambda paths of a ratio grid differ between alphas.
+    alpha <- cvobj$alpha
+    lam <- cvobj$lambda
+    if (nrow(z) != length(alpha) || ncol(z) != NROW(lam)) {
       stop("the CV surface dimensions do not match the penalty grid", call. = FALSE)
     }
-
-    ## cvm rows correspond to penalty2 (alpha/rate), while its columns
-    ## correspond to penalty1 (lambda/sum).  Zeta and tau both depend on
-    ## the two original penalties, so plotly needs a coordinate matrix for
-    ## each rather than two independent coordinate vectors.
-    x <- matrix(NA_real_, nrow(z), ncol(z), dimnames = dimnames(z))
-    y <- matrix(NA_real_, nrow(z), ncol(z), dimnames = dimnames(z))
-    match_penalty <- function(values, target) {
-      exact <- which(values == target)
-      if (length(exact)) {
-        return(exact)
-      }
-
-      finite <- is.finite(values) & is.finite(target)
-      distance <- abs(values - target)
-      candidates <- which(finite &
-        distance <= sqrt(.Machine$double.eps) *
-          pmax(1, abs(values), abs(target)))
-      if (!length(candidates)) {
-        return(integer(0))
-      }
-
-      ## Return every exact duplicate of the nearest grid value, but do not
-      ## merge distinct grid values merely because both are within tolerance.
-      nearest <- values[candidates[which.min(distance[candidates])]]
-      which(values == nearest)
+    lmat <- if (is.matrix(lam)) {
+      t(unname(lam))
+    } else {
+      matrix(lam, length(alpha), length(lam), byrow = TRUE)
     }
-
-    for (i in seq_len(nrow(penalty.path))) {
-      row.id <- match_penalty(penalty2, penalty.path[i, 2L])
-      col.id <- match_penalty(penalty1, penalty.path[i, 1L])
-      if (!length(row.id) || !length(col.id)) {
-        stop("suni2D.fit$penalty.path does not match the CV penalty grid", call. = FALSE)
+    amat <- matrix(alpha, nrow(lmat), ncol(lmat))
+    if (use_axis == "original") {
+      xlab <- "log(lambda)"
+      ylab <- "alpha"
+      x <- log(lmat)
+      y <- amat
+      x.min <- log(x.min)
+      x.1se <- log(x.1se)
+    } else {
+      ## zeta = lambda * (1 - alpha), tau = lambda * (2 * alpha - 1): the
+      ## zeta-tau coordinates for equal side factors
+      xlab <- "log(zeta)"
+      ylab <- "log(tau)"
+      x <- log(lmat * (1 - amat))
+      tau <- lmat * (2 * amat - 1)
+      y <- laTauAxis(tau)
+      if (any(tau == 0)) {
+        ylab <- "log(tau); tau = 0 (alpha = 0.5) drawn one grid step below"
       }
-      x[row.id, col.id] <- penalty.path[i, 3L]
-      y[row.id, col.id] <- penalty.path[i, 4L]
-    }
-
-    x <- log(x)
-    if (any(y == 0, na.rm = TRUE)) {
-      warning("tau contains 0, which is regular lasso; plot ignores 0 case.")
-    }
-    y <- ifelse(y == 0, -Inf, log(y))
-
-    selected_coordinates <- function(selected1, selected2) {
-      row.id <- match_penalty(penalty2, selected2)[1L]
-      col.id <- match_penalty(penalty1, selected1)[1L]
-      coordinates <- c(x[row.id, col.id], y[row.id, col.id])
-      if (length(coordinates) != 2L || anyNA(coordinates)) {
-        stop(
-          "the selected CV penalty pair is missing from suni2D.fit$penalty.path",
+      sel <- function(l, a) {
+        k <- which(amat == a & lmat == l)[1L]
+        c(x[k], y[k])
+      }
+      min.coordinates <- sel(x.min, y.min)
+      one.se.coordinates <- sel(x.1se, y.1se)
+      if (anyNA(c(min.coordinates, one.se.coordinates))) {
+        stop("the selected CV penalty pair is not a cell of the grid",
           call. = FALSE
         )
       }
-      coordinates
+      x.min <- min.coordinates[1L]
+      y.min <- min.coordinates[2L]
+      x.1se <- one.se.coordinates[1L]
+      y.1se <- one.se.coordinates[2L]
     }
-
-    min.coordinates <- selected_coordinates(x.min, y.min)
-    one.se.coordinates <- selected_coordinates(x.1se, y.1se)
-    x.min <- min.coordinates[1L]
-    y.min <- min.coordinates[2L]
-    x.1se <- one.se.coordinates[1L]
-    y.1se <- one.se.coordinates[2L]
   }
 
   if (is_surface) {
@@ -274,5 +226,21 @@ ztTauAxis <- function(tau) {
   step <- if (sum(fin) > 1L) stats::median(abs(diff(sort(y[fin])))) else 1
   y[tau == 0] <- min(y[fin]) - step
   y[is.infinite(tau)] <- max(y[fin]) + step
+  y
+}
+
+## log(tau) of a lambda-alpha grid on the zeta-tau axis (a matrix with rows
+## following alpha), with tau = 0 (alpha = 0.5) drawn one typical grid step
+## along alpha below the smallest positive value.
+laTauAxis <- function(tau) {
+  y <- log(tau)
+  fin <- is.finite(y)
+  if (!any(fin) || !any(tau == 0)) {
+    return(y)
+  }
+  d <- abs(diff(y))
+  d <- d[is.finite(d)]
+  step <- if (length(d)) stats::median(d) else 1
+  y[tau == 0] <- min(y[fin]) - step
   y
 }

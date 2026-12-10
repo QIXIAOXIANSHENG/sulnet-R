@@ -17,7 +17,8 @@
 \item{x}{A fitted \code{suni2D} object.}
 
 \item{xvar}{Horizontal coordinate: \code{"norm"} for the L1 norm of plotted
-slopes, or \code{"penalty"} for the log first grid coordinate.
+slopes, or \code{"penalty"} for the log first grid coordinate (for a
+lambda-alpha ratio grid, the lambda path of the panel's alpha).
 Default is \code{"penalty"}.}
 
 \item{yvar}{\code{"final_coef"} plots reconstructed \code{gamma};

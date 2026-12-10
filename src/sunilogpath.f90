@@ -1,76 +1,35 @@
-! Shared logistic grid solver for suniZTlogNET, suniLAlogNET and
-! suniSRlogNET. Each cell is fitted by IRLS as in glmnet's lognet: an outer
-! loop forms the quadratic approximation of the mean logistic loss at the
-! current fit, and coordinate descent solves the penalized weighted least
-! squares problem. Along the first coordinate, each second-coordinate level
-! stops early once its fit saturates, as glmnet stops its lambda path.
+! Shared logistic grid solver for suniZTlogNET and suniLAlogNET. Each cell is
+! fitted by IRLS as in glmnet's lognet: an outer loop forms the quadratic
+! approximation of the mean logistic loss at the current fit, and coordinate
+! descent solves the penalized weighted least squares problem. Along the first
+! coordinate, each second-coordinate level stops early once its fit
+! saturates, as glmnet stops its lambda path.
 
-! Traverse the grid in the order of ind (columns 1:2 current indices, 3:4
-! seed indices). Row l of pen holds the multipliers of traversal cell l: the
-! positive threshold of predictor k is pen(l, 1)*pf(k) and the negative
-! threshold is pen(l, 2)*pf3(k) + pen(l, 3)*pf(k).
+! Traverse the cells lfirst..llast of ind (columns 1:2 current indices, 3:4
+! seed indices), so that a grid can be solved in stages (the zeta-tau and
+! lambda-alpha ratio grids fit their first column before they know the
+! values or the order of the others). Row l of pen holds the multipliers of
+! traversal cell l: the positive threshold of predictor k is pen(l, 1)*pf(k)
+! and the negative threshold is pen(l, 2)*pf3(k) + pen(l, 3)*pf(k).
 !
 ! A second-coordinate level stops after a cell whose fit is saturated
 ! (fitted probabilities numerically 0 or 1), or, once the level has mnl
 ! computed cells, after a cell whose deviance ratio exceeds devmax. The
 ! level's remaining cells get ntheta = -1, as cells skipped for pmax do, and
 ! are reported as uncomputed. glmnet's third rule, a deviance ratio that
-! stops growing, is not used: with a nearly unpenalized side (alpha = 1, a
-! large rate) the deviance can stay flat for several cells until the other
-! side's threshold drops, and then rise again.
+! stops growing, is not used: with a nearly unpenalized side (a large alpha)
+! the deviance can stay flat for several cells until the other side's
+! threshold drops, and then rise again.
 !
 ! maxit is a pass budget for each second-coordinate level. A cell that does
 ! not converge within its level's remaining budget is left uncomputed and
 ! stops its level, as glmnet returns the solutions for the larger lambdas;
 ! the traversal continues with the other levels. jerr is then -l for the
 ! first such cell l (replacing an earlier pmax code), otherwise -10000 - l
-! for the first cell skipped for pmax.
-SUBROUTINE sunilogpath(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, pmax, &
-    & n1, n2, pen, ind, eps, maxit, intr, napenalty, theta0, theta, &
-    & itheta, ntheta, npass, jerr)
-
-    IMPLICIT NONE
-
-    INTEGER :: nobs
-    INTEGER :: nvars
-    INTEGER :: pmax
-    INTEGER :: n1
-    INTEGER :: n2
-    INTEGER :: maxit
-    INTEGER :: intr
-    INTEGER :: napenalty
-    INTEGER :: npass
-    INTEGER :: jerr
-    INTEGER :: ju(nvars)
-    INTEGER :: ind(n1*n2, 4)
-    INTEGER :: itheta(pmax, n1, n2)
-    INTEGER :: ntheta(n1, n2)
-
-    DOUBLE PRECISION :: lam2
-    DOUBLE PRECISION :: eps
-    DOUBLE PRECISION :: x(nobs, nvars)
-    DOUBLE PRECISION :: y(nobs)
-    DOUBLE PRECISION :: pf(nvars)
-    DOUBLE PRECISION :: pf2(nvars)
-    DOUBLE PRECISION :: pf3(nvars)
-    DOUBLE PRECISION :: pen(n1*n2, 3)
-    DOUBLE PRECISION :: theta0(1, n1, n2)
-    DOUBLE PRECISION :: theta(pmax, n1, n2)
-
-    jerr = 0
-    CALL sunilogpathrange(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, pmax, &
-        & n1, n2, pen, ind, 1, n1*n2, eps, maxit, intr, napenalty, theta0, &
-        & theta, itheta, ntheta, npass, jerr)
-    RETURN
-END SUBROUTINE sunilogpath
-
-
-! The traversal of sunilogpath restricted to the cells lfirst..llast of ind,
-! so that a grid can be solved in stages (suniZTlogNETpath fits its first
-! column before it knows the tau values of the others). Every second-
-! coordinate level must lie within one stage, because the per-level
-! termination state and pass budget start afresh in each call. jerr keeps
-! the code of an earlier stage; napenalty is the last traversal index done.
+! for the first cell skipped for pmax. Every second-coordinate level must lie
+! within one stage, because the per-level termination state and pass budget
+! start afresh in each call. jerr keeps the code of an earlier stage (the
+! caller starts it at 0); napenalty is the last traversal index done.
 SUBROUTINE sunilogpathrange(lam2, nobs, nvars, x, y, ju, pf, pf2, pf3, &
     & pmax, n1, n2, pen, ind, lfirst, llast, eps, maxit, intr, napenalty, &
     & theta0, theta, itheta, ntheta, npass, jerr)

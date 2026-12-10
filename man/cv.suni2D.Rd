@@ -14,9 +14,7 @@ cv.suni2D(
   tau = NULL,
   lambda = NULL,
   alpha = NULL,
-  sum = NULL,
-  rate = NULL,
-  method = c("zeta_tau", "lambda_alpha", "sum_rate"),
+  method = c("zeta_tau", "lambda_alpha"),
   ...
 )
 }
@@ -47,20 +45,14 @@ to \code{suni2D}. The full-data fitted grid is reused in training folds.}
 corresponding parameterization, passed to \code{suni2D}. The full-data
 fitted grid is reused in training folds.}
 
-\item{lambda}{Optional lambda grid passed to the full-data fit; the resulting
-fitted grid is reused in each fold.}
+\item{lambda}{Optional lambda grid (vector or nlambda by nalpha matrix)
+for \code{method = "lambda_alpha"}, passed to \code{suni2D}. The
+full-data fitted grid is reused in training folds.}
 
-\item{alpha}{Optional alpha grid for \code{method = "lambda_alpha"}; passed
-to \code{suni2D}.}
-
-\item{sum}{Optional sum grid for the corresponding parameterization, passed
+\item{alpha}{Optional alpha grid for \code{method = "lambda_alpha"}, passed
 to \code{suni2D}. The full-data fitted grid is reused in training folds.}
 
-\item{rate}{Optional rate grid for the corresponding parameterization, passed
-to \code{suni2D}. The full-data fitted grid is reused in training folds.}
-
-\item{method}{Grid coordinates: \code{"zeta_tau"}, \code{"lambda_alpha"}, or
-\code{"sum_rate"}.}
+\item{method}{Grid coordinates: \code{"zeta_tau"} or \code{"lambda_alpha"}.}
 
 \item{...}{Additional arguments passed to \code{suni2D} for the full-data and
 training-fold fits. With a character \code{beta} (such as \code{"lasso"}) the
@@ -71,14 +63,15 @@ itself, unless \code{prior.control$foldid} is given).}
 \value{
 A list of class \code{cv.suni2D} with components:
   \describe{
-    \item{Penalty coordinates}{Two vectors named according to \code{method}:
-      \code{zeta} and \code{tau}, \code{lambda} and \code{alpha}, or
-      \code{sum} and \code{rate}. For the negative-threshold grid (or a
-      supplied tau matrix) \code{tau} is the full-data zeta by position
-      matrix.}
+    \item{Penalty coordinates}{The full-data grid, named according to
+      \code{method}: \code{zeta} and \code{tau}, or \code{lambda} and
+      \code{alpha}. For the negative-threshold grid (or a supplied tau
+      matrix) \code{tau} is the full-data zeta by position matrix. For a
+      lambda-alpha ratio grid \code{lambda} is the nlambda by nalpha
+      matrix, and \code{zeta} holds the row multipliers.}
     \item{cvm}{Matrix of mean held-out losses. columns correspond to the
-      first penalty coordinate and rows to the second (for a tau matrix,
-      to the positions M, ..., 0).}
+      first penalty coordinate (for a ratio grid, to its rows) and rows to
+      the second (for a tau matrix, to the positions M, ..., 0).}
     \item{cvsd}{Matrix of estimated standard errors for \code{cvm}, computed
       per observation as \eqn{\sqrt{\operatorname{mean}_i (L_i -
       \mathrm{cvm})^2 / (N - 1)}}. This is generally smaller than a per-fold
@@ -89,10 +82,11 @@ A list of class \code{cv.suni2D} with components:
     \item{suni2D.fit}{The \code{suni2D} fit to all observations.}
     \item{cv.min}{A list of the penalty-coordinate pair attaining the
       minimum mean cross-validation loss. For a tau matrix it also holds
-      the selected \code{position}.}
+      the selected \code{position}, for a ratio grid the row multiplier
+      \code{zeta}.}
     \item{cv.1se}{A list of the penalty-coordinate pair selected by the
-      one-standard-error rule (see Details), with a \code{position} as for
-      \code{cv.min}.}
+      one-standard-error rule (see Details), with a \code{position} or
+      \code{zeta} as for \code{cv.min}.}
   }
   In each loss matrix, second-coordinate values index rows and
   first-coordinate values index columns.
@@ -104,10 +98,10 @@ Refit the model on training folds and summarize held-out prediction loss over
 \details{
 Fit once on all observations, then once per training fold. Ties at
   the minimum favor the larger second-coordinate value, then the larger
-  first-coordinate value. For \code{"lambda_alpha"} and \code{"sum_rate"}
-  the one-standard-error rule searches the eligible region at least as
-  strongly penalized in both coordinates, favoring the larger second
-  coordinate first.
+  first-coordinate value. For a rectangular \code{"lambda_alpha"} grid (a
+  lambda vector shared by every alpha) the one-standard-error rule
+  searches the eligible region at least as strongly penalized in both
+  coordinates, favoring the larger alpha first.
 
   For \code{"zeta_tau"} every tau at or above the saturation value
   \eqn{\tau_{sat}(\zeta)} (\code{tau.sat} of the fit) gives the
@@ -122,6 +116,16 @@ Fit once on all observations, then once per training fold. Ties at
   \eqn{t/\tau_{sat}(\zeta)} (1 for a sign-constrained fit), then the
   smallest zeta (the closest to the minimum's, so the rule moves zeta only
   as far as needed to reach that share), then the largest tau.
+
+  For the lambda-alpha ratio grid (\code{lambda} an nlambda by nalpha
+  matrix, the default; see \code{\link{suni2D}}) the same rule is used
+  with the row multiplier \eqn{\zeta = \lambda(1 - \alpha)} in place of
+  zeta and the threshold ratio \eqn{o = \alpha/(1 - \alpha)} in place of
+  \eqn{1 + \tau/\zeta}: the effective ratio is \eqn{\min(o, o_{sat})},
+  with the saturation ratio \eqn{o_{sat}} of the row from
+  \code{alpha.sat}; the negative multiplier \eqn{\zeta\min(o, o_{sat})}
+  must be at least that of the minimum, and the share of the way to sign
+  saturation is \eqn{(o - 1)/(o_{sat} - 1)}. Ties go to the largest alpha.
 
   A grid cell that the full-data fit or any fold did not compute (for
   example beyond \code{pmax} or the pass limit, or, for binomial fits, past
@@ -139,6 +143,10 @@ Fit once on all observations, then once per training fold. Ties at
   full-data pair (zeta, \code{tau[zeta, m]}) in every fold. The
   minimum and one-standard-error searches run over (zeta, position), and
   the reported tau is the full-data value of the selected cell.
+  Likewise the folds refit the full-data lambda matrix and alpha vector of
+  a ratio grid (as a supplied grid, so the largest alpha is fitted as that
+  alpha rather than as the sign-constrained fit), and \code{cvm} has one
+  column per row of the grid (its zeta) and one row per alpha.
 }
 \examples{
 set.seed(1)

@@ -14,10 +14,14 @@ coef.sunilogpath <- function(
     (is.matrix(object$tau) || !is.null(object$tau.sat))) {
     return(coefZTrows(object, penalty1, penalty2, type))
   }
+  ## requested penalties on a lambda-alpha ratio grid (see coefLArows)
+  if (using == "lambda_alpha" && is.matrix(object$lambda) &&
+    (!is.null(penalty1) || !is.null(penalty2))) {
+    return(coefLArows(object, penalty1, penalty2, type))
+  }
   pen <- switch(using,
     zeta_tau = pen_zt(object, penalty1, penalty2),
-    lambda_alpha = pen_la(object, penalty1, penalty2),
-    sum_rate = pen_sr(object, penalty1, penalty2)
+    lambda_alpha = pen_la(object, penalty1, penalty2)
   )
   if (type == "inner") {
     theta0 <- Diagonal(x = pen$pen1$frac) %*%
