@@ -1,0 +1,27 @@
+#!/bin/sh
+## SGE job of the prior-settings run (linear_tuned_priors.R, sulnet 0.5.2).
+## Submit from /old_Users/zchen190/sulnet/linear_tuned_rerun
+## (export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 first):
+##   qsub -N ltp argon/runjob_priors.txt                       # UI, 40 slots
+##   qsub -N ltp -q all.q -ckpt user -r y argon/runjob_priors.txt
+##   qsub -N ltp -q UI-HM -pe smp 80 argon/runjob_priors.txt
+## Positional arguments: models (default 1:10), reps (default 1:200).
+## Any number of jobs share the work through the claims of the script; a claim
+## older than 1 hour (no fit takes that long) is taken over.
+#$ -l h_rt=24:00:00
+#$ -l mf=64G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/linear_tuned_rerun/stdout/
+#$ -e /old_Users/zchen190/sulnet/linear_tuned_rerun/stderr/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+## sulnet 0.5.2 (private library) first; glmnet, uniLasso and MASS from the
+## user library
+export R_LIBS=/old_Users/zchen190/sulnet/linear_tuned_rerun/Rlib052
+cd /old_Users/zchen190/sulnet/linear_tuned_rerun || exit 1
+Rscript inst/simulation/linear_tuned/linear_tuned_priors.R \
+  "${1:-1:10}" "${2:-1:200}" "$NSLOTS" inst/simulation/linear_tuned 1

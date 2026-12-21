@@ -1,0 +1,27 @@
+#!/bin/sh
+## SGE job of the linear_tuned rerun (sulnet 0.5.1, commit af09cf9).
+## Submit from /old_Users/zchen190/sulnet/linear_tuned_rerun
+## (export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 first):
+##   qsub -N lt argon/runjob.txt                       # UI, models 1:10, reps 1:200
+##   qsub -N lt -q all.q -ckpt user -r y argon/runjob.txt
+##   qsub -N lt -q UI-HM -pe smp 80 argon/runjob.txt
+## Positional arguments: models, reps, out_dir, stale-claim hours.
+## Any number of jobs can share the work: every replicate is claimed through
+## a lock directory and saved atomically (see linear_tuned_simulation.R).
+#$ -l h_rt=48:00:00
+#$ -l mf=64G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/linear_tuned_rerun/stdout/
+#$ -e /old_Users/zchen190/sulnet/linear_tuned_rerun/stderr/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+## sulnet 0.5.1 (private library) first; glmnet 5.2, uniLasso 2.11 and MASS
+## from the user library
+export R_LIBS=/old_Users/zchen190/sulnet/linear_tuned_rerun/Rlib
+cd /old_Users/zchen190/sulnet/linear_tuned_rerun || exit 1
+Rscript inst/simulation/linear_tuned/linear_tuned_simulation.R \
+  "${1:-1:10}" "${2:-1:200}" "$NSLOTS" "${3:-inst/simulation/linear_tuned}" "${4:-24}"

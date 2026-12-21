@@ -1,0 +1,23 @@
+#!/bin/sh
+## SGE job of the prior check (prior_check.R), sulnet 0.5.1 of the main run.
+## Submit from /old_Users/zchen190/sulnet/linear_tuned_rerun
+## (export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 first):
+##   qsub -N pc inst/simulation/linear_tuned/prior_check/runjob.txt
+##   qsub -N pc -q all.q -ckpt user -r y inst/simulation/linear_tuned/prior_check/runjob.txt
+## Positional arguments: models (default c(4, 6:10)), reps (default 1:20).
+## Several jobs share the work through the claims of prior_check.R.
+#$ -l h_rt=12:00:00
+#$ -l mf=64G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/linear_tuned_rerun/stdout/
+#$ -e /old_Users/zchen190/sulnet/linear_tuned_rerun/stderr/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export R_LIBS=/old_Users/zchen190/sulnet/linear_tuned_rerun/Rlib
+cd /old_Users/zchen190/sulnet/linear_tuned_rerun || exit 1
+Rscript inst/simulation/linear_tuned/prior_check/prior_check.R \
+  "${1:-c(4,6:10)}" "${2:-1:20}" "$NSLOTS"

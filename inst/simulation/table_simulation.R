@@ -25,8 +25,10 @@ read_sim_results <- function(dir) {
 
 ## One table as a gtable: a bold title and an optional grey caption above a
 ## booktabs-style table (rules above and below the header and at the bottom,
-## light stripes on every other row, numbers right-aligned).
-sim_table_grob <- function(tab, title, caption = NULL, fontsize = 9) {
+## light stripes on every other row, numbers right-aligned), and optional
+## footnote lines below it.
+sim_table_grob <- function(tab, title, caption = NULL, fontsize = 9,
+                           footnote = NULL) {
   tab <- unclass(tab)
   theme <- gridExtra::ttheme_minimal(
     base_size = fontsize,
@@ -69,6 +71,22 @@ sim_table_grob <- function(tab, title, caption = NULL, fontsize = 9) {
       t = 1, l = 1, r = ncol(g), clip = "off", name = name
     )
   }
+  ## Footnote lines, one row each, below the bottom rule (the first one
+  ## leaves a gap below the rule).
+  for (i in seq_along(footnote)) {
+    gap <- grid::unit(if (i == 1L) 1.5 else 0, "mm")
+    fn <- grid::textGrob(footnote[[i]],
+      x = 0, y = grid::unit(1, "npc") - gap, hjust = 0, vjust = 1,
+      gp = grid::gpar(fontsize = fontsize - 0.5, col = "grey20")
+    )
+    g <- gtable::gtable_add_rows(g,
+      grid::grobHeight(fn) + gap + grid::unit(1.8, "mm")
+    )
+    g <- gtable::gtable_add_grob(g, fn,
+      t = nrow(g), l = 1, r = ncol(g), clip = "off",
+      name = paste0("footnote", i)
+    )
+  }
   g
 }
 
@@ -79,11 +97,14 @@ sim_table_grob <- function(tab, title, caption = NULL, fontsize = 9) {
 ## main     title at the top of every page; NULL for none
 ## captions named vector of one-line descriptions, matched to names(res);
 ##          results without one get no caption
-## note     line under main; NULL for none
+## note     line under main, or a character vector of lines; NULL for none
+## footnotes named list of character vectors, matched to names(res): lines
+##          printed below that table; results without one get none
 ## Returns the file path invisibly.
 write_sim_tables <- function(
   res, file, main = NULL, captions = NULL, per_page = 3, fontsize = 9,
-  note = "Entries are mean (standard error) across replicates."
+  note = "Entries are mean (standard error) across replicates.",
+  footnotes = NULL
 ) {
   stopifnot(
     length(res) > 0, !is.null(names(res)),
@@ -100,7 +121,8 @@ write_sim_tables <- function(
   }
   grobs <- Map(function(r, name) {
     cap <- if (name %in% names(captions)) captions[[name]]
-    sim_table_grob(r$table, name, cap, fontsize)
+    fn <- if (name %in% names(footnotes)) footnotes[[name]]
+    sim_table_grob(r$table, name, cap, fontsize, fn)
   }, res, names(res))
 
   ## Measure the tables on a null pdf device, which has the same font
@@ -109,24 +131,36 @@ write_sim_tables <- function(
   grDevices::pdf(NULL)
   inch_w <- function(u) grid::convertWidth(u, "in", valueOnly = TRUE)
   inch_h <- function(u) grid::convertHeight(u, "in", valueOnly = TRUE)
-  ## tw is the table itself; w also covers a title or caption wider than it.
+  ## tw is the table itself; w also covers a title, caption or footnote
+  ## wider than it.
   tw <- vapply(grobs, function(g) inch_w(sum(g$widths)), 0)
   w <- vapply(seq_along(grobs), function(i) {
     g <- grobs[[i]]
-    head <- g$grobs[g$layout$name %in% c("title", "caption")]
+    text <- g$layout$name %in% c("title", "caption") |
+      startsWith(g$layout$name, "footnote")
+    head <- g$grobs[text]
     max(tw[i], vapply(head, function(h) inch_w(grid::grobWidth(h)), 0))
   }, 0)
   h <- vapply(grobs, function(g) inch_h(sum(g$heights)), 0)
+  ## the page title and the note lines are fitted as well
+  text_w <- function(s, ...) {
+    inch_w(grid::grobWidth(grid::textGrob(s, gp = grid::gpar(...))))
+  }
+  head_w <- c(
+    if (!is.null(main)) text_w(main, fontsize = fontsize + 4, fontface = 2),
+    vapply(note, text_w, 0, fontsize = fontsize)
+  )
   grDevices::dev.off()
   if (cur > 1) grDevices::dev.set(cur)
 
   margin <- 0.5
   gap <- 0.35
+  line_h <- 0.17
   main_h <- if (is.null(main)) 0 else 0.3
-  note_h <- if (is.null(note)) 0 else 0.25
+  note_h <- if (is.null(note)) 0 else 0.25 + line_h * (length(note) - 1)
   head_h <- main_h + note_h + if (main_h + note_h > 0) 0.15 else 0
   per_page <- min(per_page, length(grobs))
-  width <- max(w) + 2 * margin
+  width <- max(w, head_w) + 2 * margin
   height <- 2 * margin + head_h + per_page * max(h) + (per_page - 1) * gap
 
   grDevices::pdf(file, width = width, height = height)
@@ -143,14 +177,15 @@ write_sim_tables <- function(
       )
       y <- y - main_h
     }
-    if (!is.null(note)) {
-      grid::grid.text(note,
-        x = grid::unit(margin, "in"), y = grid::unit(y, "in"),
+    for (j in seq_along(note)) {
+      grid::grid.text(note[[j]],
+        x = grid::unit(margin, "in"),
+        y = grid::unit(y - line_h * (j - 1), "in"),
         just = c("left", "top"),
         gp = grid::gpar(fontsize = fontsize, col = "grey30")
       )
-      y <- y - note_h
     }
+    y <- y - note_h
     if (head_h > 0) y <- y - 0.15
     for (i in idx) {
       ## Each table gets a viewport of exactly its own size, left-aligned.

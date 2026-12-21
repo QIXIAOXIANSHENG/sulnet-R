@@ -224,9 +224,9 @@ the size of a null predictor's correlation in sparse problems, so priors
 are penalized like noise variables; it is kept for comparison.
 \code{"none"} uses the priors at their supplied size, without
 rescaling. Ignored without nonzero priors. The default is \code{"max"}
-for supplied priors and, for a character \code{beta}, \code{"none"}
-(\code{"lasso"}, \code{"enet"}, \code{"relaxed"}) or \code{"max"}
-(\code{"ridge"}). A ridge prior should not be used with \code{"none"}:
+for supplied priors and, for a character \code{beta}, \code{"max"}
+(\code{"lasso"}, \code{"enet"}, \code{"ridge"}) or \code{"none"}
+(\code{"relaxed"}). A ridge prior should not be used with \code{"none"}:
 its overall size follows the selected ridge penalty, which can differ by
 orders of magnitude between the training folds of
 \code{\link{cv.suni2D}}, so that the shared penalty grid may fit no fold.}
@@ -383,10 +383,14 @@ and \eqn{\epsilon} is a length-n random noise with zero mean.
   (\code{prior.scale} is ignored). A predictor the lasso sets to zero
   falls back to its univariate slope, so \code{prior.anchor} sets how
   much more weight a lasso-selected predictor gets. By default
-  (\code{"none"}) the lasso's standardized coefficients and the
-  univariate standardized slopes are used side by side at their own
-  sizes; \code{"max"} gives the lasso-selected predictors precedence. The
-  ridge gives every
+  (\code{"max"}) the lasso-selected predictors take precedence: the
+  median of their standardized coefficients gets the largest univariate
+  correlation. With \code{"none"} the lasso's standardized coefficients
+  and the univariate standardized slopes are used side by side at their
+  own sizes. The lasso's coefficients are partial and shrunken, so they
+  are often smaller than the marginal slopes, and the predictors the
+  lasso sets to zero can then be cheaper to select than those it keeps.
+  The ridge gives every
   predictor a prior, so the anchors multiply all
   \eqn{\beta_j} by the same factor, which the automatic grids absorb: they
   give the same full-data fits and differ only through the factor of

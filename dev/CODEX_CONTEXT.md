@@ -72,7 +72,8 @@ penalty factors require the implementation's actual handling.
   full-data grid. Do not substitute independently generated fold grids and
   align them only by index.
 - Character priors include lasso, elastic net, relaxed lasso, and ridge.
-  Current anchor defaults are `none` for lasso/enet/relaxed and `max` for ridge;
+  Current anchor defaults are `max` for lasso/enet/ridge and `none` for relaxed
+  (lasso/enet changed from `none` in 0.5.2);
   supplied numeric priors default to `max`. Verify in current source.
 - `sign.penalty = "prior"` limits the extra penalty to supplied signs; it
   does not itself exclude predictors lacking a nonzero supplied prior.

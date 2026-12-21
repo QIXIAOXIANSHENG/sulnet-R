@@ -60,10 +60,14 @@
 #'   (\code{prior.scale} is ignored). A predictor the lasso sets to zero
 #'   falls back to its univariate slope, so \code{prior.anchor} sets how
 #'   much more weight a lasso-selected predictor gets. By default
-#'   (\code{"none"}) the lasso's standardized coefficients and the
-#'   univariate standardized slopes are used side by side at their own
-#'   sizes; \code{"max"} gives the lasso-selected predictors precedence. The
-#'   ridge gives every
+#'   (\code{"max"}) the lasso-selected predictors take precedence: the
+#'   median of their standardized coefficients gets the largest univariate
+#'   correlation. With \code{"none"} the lasso's standardized coefficients
+#'   and the univariate standardized slopes are used side by side at their
+#'   own sizes. The lasso's coefficients are partial and shrunken, so they
+#'   are often smaller than the marginal slopes, and the predictors the
+#'   lasso sets to zero can then be cheaper to select than those it keeps.
+#'   The ridge gives every
 #'   predictor a prior, so the anchors multiply all
 #'   \eqn{\beta_j} by the same factor, which the automatic grids absorb: they
 #'   give the same full-data fits and differ only through the factor of
@@ -290,9 +294,9 @@
 #'   are penalized like noise variables; it is kept for comparison.
 #'   \code{"none"} uses the priors at their supplied size, without
 #'   rescaling. Ignored without nonzero priors. The default is \code{"max"}
-#'   for supplied priors and, for a character \code{beta}, \code{"none"}
-#'   (\code{"lasso"}, \code{"enet"}, \code{"relaxed"}) or \code{"max"}
-#'   (\code{"ridge"}). A ridge prior should not be used with \code{"none"}:
+#'   for supplied priors and, for a character \code{beta}, \code{"max"}
+#'   (\code{"lasso"}, \code{"enet"}, \code{"ridge"}) or \code{"none"}
+#'   (\code{"relaxed"}). A ridge prior should not be used with \code{"none"}:
 #'   its overall size follows the selected ridge penalty, which can differ by
 #'   orders of magnitude between the training folds of
 #'   \code{\link{cv.suni2D}}, so that the shared penalty grid may fit no fold.
@@ -594,11 +598,15 @@ suni2D <- function(
       stop("A character beta must be one of ",
         paste0("\"", PRIOR_TYPES, "\"", collapse = ", "))
     }
-    ## default anchor of a data-derived prior: the lasso-type coefficients
-    ## are used at their own size ("none"); the ridge's overall size follows
-    ## its shrinkage, which can change by orders of magnitude between CV
-    ## folds, so its priors are normalized ("max")
-    if (anchor.default) prior.anchor <- if (beta == "ridge") "max" else "none"
+    ## default anchor of a data-derived prior: "max" for the lasso, the
+    ## elastic net and the ridge. The lasso's and the elastic net's
+    ## coefficients are partial and shrunken; at their own size ("none")
+    ## they are often smaller than the univariate slopes that the predictors
+    ## they set to zero fall back to, so those predictors would be the
+    ## cheapest to select. The ridge's overall size follows its shrinkage,
+    ## which can change by orders of magnitude between CV folds. The relaxed
+    ## lasso's unpenalized refit is used at its own size ("none").
+    if (anchor.default) prior.anchor <- if (beta == "relaxed") "none" else "max"
     prior.fit <- priorCoef(beta, x, y, family, isd, intr, pf1, pf2, jd, prior.control)
     prior.fit$anchor <- prior.anchor
     beta <- prior.fit$coef

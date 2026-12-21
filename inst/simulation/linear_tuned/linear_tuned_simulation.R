@@ -1,31 +1,37 @@
-## Linear models 1-10 with the tuned methods of fit_methods_tuned.R
-## (2026-11-12): suni2D with standardize = FALSE and TRUE, uniLasso with and
-## without LOO, lasso and the honest-CV adaptive lassos of compare_linear.R.
-## Needs sulnet with the 2026-11-12 Gaussian solver fix. See README.md.
+## Linear models 1-10 with the methods of fit_methods_tuned.R (rerun of
+## 2026-12-10 with sulnet 0.5.1): suni2D zeta_tau with standardize = FALSE and
+## the priors NULL (univariate), "lasso", "ridge" and "enet"; uniLasso with
+## and without LOO; the honest-CV adaptive lassos; asymLASSO; the lasso.
+## See README.md. Tables: linear_tuned_tables.R.
 ##
 ## Usage, from the package root (the folder that contains inst/):
 ##   Rscript inst/simulation/linear_tuned/linear_tuned_simulation.R \
-##     [models] [reps] [ncores] [out_dir]
+##     [models] [reps] [ncores] [out_dir] [stale_hours]
 ## Defaults: models = 1:10, reps = 1:200, ncores = 1,
-##   out_dir = inst/simulation/linear_tuned
+##   out_dir = inst/simulation/linear_tuned, stale_hours = 24.
 ## Example, models 6 and 7 with replicates 1-10 on 8 cores:
 ##   Rscript <this file> 6:7 1:10 8
 ##
 ## Models 1-5 use the data, replicate responses and CV folds of
 ## "linear simulation.R" and inst/simulation/linear_fixed (same draws, same
-## order, same seeds). Models 6-10 are sign-conflict designs: model 6 is a
-## small block design, models 7-10 have the covariates and coefficients of the
+## order, same seeds). Their covariates come from MASS::mvrnorm, whose
+## eigendecomposition can differ between platforms, so they are generated
+## once and cached in <out_dir>/data/m<k>.rds; the cache shipped to Argon was
+## made on Windows (R 4.5.0), the platform of the earlier runs. Models 6-10
+## draw only rnorm() and are generated per replicate: model 6 is a small
+## block design, models 7-10 have the covariates and coefficients of the
 ## binomial sign-conflict models 7-10 (inst/simulation/binomial_sign_conflict,
 ## simulate_binomial(seed = b)) with a Gaussian response, SNR = 3.
-## The fits draw no random numbers. ncores > 1 uses a PSOCK cluster, which
-## works on Windows.
+## The fits draw no random numbers.
 ##
-## Each replicate is saved as <out_dir>/reps/m<k>_b<bbb>.rds. A replicate whose
-## file already exists is skipped, so an interrupted run resumes where it
-## stopped when rerun with the same arguments. After each model,
-## <out_dir>/res_model<k>.rds is rebuilt from every saved replicate of it
-## (mean, se, table, n, raw, reps, seconds) and <out_dir>/linear_tuned_tables.pdf
-## from every res_model<k>.rds in out_dir.
+## Each replicate is saved as <out_dir>/reps/m<k>_b<bbb>.rds (via a temporary
+## file and a rename). A replicate is claimed through an atomic lock
+## directory <file>.lock first, so any number of jobs can share the work and a
+## killed job loses only its running replicates: a claim is taken over when
+## it belongs to an earlier run of the same SGE job (rescheduled after
+## eviction) or is older than stale_hours. Existing replicates are skipped,
+## so a rerun with the same arguments resumes. ncores > 1 uses mclapply on
+## Unix and a PSOCK cluster on Windows.
 
 args <- commandArgs(trailingOnly = TRUE)
 arg <- function(i, default) {
@@ -35,9 +41,11 @@ models <- eval(parse(text = arg(1, "1:10")))
 reps <- eval(parse(text = arg(2, "1:200")))
 ncores <- as.integer(arg(3, "1"))
 out_dir <- arg(4, "inst/simulation/linear_tuned")
+stale_hours <- as.numeric(arg(5, "24"))
 sim_dir <- "inst/simulation"
 code_files <- file.path(sim_dir, c("compare_linear.R",
   "linear_tuned/fit_methods_tuned.R", "binomial_simulation_setup.R"))
+B_MAX <- 200L  # models 1-4 draw replicates 1..B_MAX in order
 
 suppressPackageStartupMessages({
   library(MASS)
@@ -47,7 +55,16 @@ suppressPackageStartupMessages({
 })
 for (f in code_files) source(f)
 rep_dir <- file.path(out_dir, "reps")
+data_dir <- file.path(out_dir, "data")
 dir.create(rep_dir, recursive = TRUE, showWarnings = FALSE)
+
+job <- Sys.getenv("JOB_ID", paste0("local-", Sys.getpid()))
+run <- list(job = job, id = sprintf("%s:%s-%d", job,
+  format(Sys.time(), "%Y%m%d-%H%M%S"), Sys.getpid()))
+message("run ", run$id, " on ", Sys.info()[["nodename"]], "; sulnet ",
+  packageVersion("sulnet"), " from ", find.package("sulnet"), "; glmnet ",
+  packageVersion("glmnet"), "; uniLasso ", packageVersion("uniLasso"), "; ",
+  R.version.string)
 
 ## ---------------------------------------------------------------------------
 ## Data
@@ -129,8 +146,8 @@ model_data <- function(k, B) {
   stop("model_data() covers models 1-4; use rep_data() for model ", k)
 }
 
-## Models 5-10: every replicate depends only on its seed b, so rep_data(k, b)
-## runs on the worker. It returns x, y, gamma, sigma, xtest, foldid.
+## Models 5-10: every replicate depends only on its seed b. rep_data(k, b)
+## returns x, y, gamma, sigma, xtest, foldid.
 ## Models 7-10: the binomial sign-conflict models of
 ## inst/simulation/binomial_sign_conflict (same simulate_binomial() call, so
 ## the same x, xtest and coefficients for seed b), with y = x gamma + sigma eps
@@ -207,65 +224,110 @@ rep_data <- function(k, b) {
   stop("unknown model ", k)
 }
 
+## Models 1-5: list(shared, reps) for replicates 1..B_MAX, read from the cache
+## <data_dir>/m<k>.rds or generated and written there.
+cached_model_data <- function(k) {
+  file <- file.path(data_dir, sprintf("m%d.rds", k))
+  if (file.exists(file)) return(readRDS(file))
+  message("model ", k, ": generating the data cache ", file)
+  d <- if (k <= 4) {
+    model_data(k, B_MAX)
+  } else {
+    list(shared = list(), reps = lapply(seq_len(B_MAX), rep_data, k = k))
+  }
+  dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
+  tmp <- sprintf("%s.tmp%d", file, Sys.getpid())
+  saveRDS(d, tmp)
+  file.rename(tmp, file)
+  d
+}
+
 ## ---------------------------------------------------------------------------
-## One replicate: fit, score, save. Returns NULL, or the error message.
+## One replicate: claim, fit, score, save. Returns "ok", "skipped" or an
+## error message.
 ## ---------------------------------------------------------------------------
 rep_file <- function(k, b) file.path(rep_dir, sprintf("m%d_b%03d.rds", k, b))
 
-run_rep <- function(task, shared) {
+claim_file <- function(file, run, stale_hours) {
+  if (file.exists(file)) return(FALSE)
+  lock <- paste0(file, ".lock")
+  owner_file <- file.path(lock, "owner")
+  if (!dir.create(lock, showWarnings = FALSE)) {
+    owner <- tryCatch(readLines(owner_file, n = 1L, warn = FALSE),
+      error = function(e) "", warning = function(w) "")
+    if (!length(owner)) owner <- ""
+    age <- as.numeric(difftime(Sys.time(), file.mtime(lock), units = "hours"))
+    earlier_run <- nzchar(owner) && owner != run$id &&
+      sub(":.*", "", owner) == run$job && !startsWith(run$job, "local")
+    if (!(earlier_run || (!is.na(age) && age > stale_hours))) return(FALSE)
+    if (file.exists(file)) return(FALSE)
+  } else if (file.exists(file)) {
+    ## saved, and its lock released, between the first check and
+    ## dir.create (on Argon's NFS, attribute caching widens that window: 6
+    ## of 2000 replicates were fitted twice before this check was added)
+    unlink(lock, recursive = TRUE)
+    return(FALSE)
+  }
+  writeLines(run$id, owner_file)
+  TRUE
+}
+
+run_rep <- function(task, shared, run, stale_hours) {
+  if (!claim_file(task$file, run, stale_hours)) return("skipped")
+  on.exit(unlink(paste0(task$file, ".lock"), recursive = TRUE), add = TRUE)
   t0 <- proc.time()[["elapsed"]]
   tryCatch({
     d <- if (is.null(task$data)) rep_data(task$k, task$b) else c(task$data, shared)
-    fit <- withCallingHandlers(
-      fit_methods_tuned(d$x, d$y, d$xtest, d$foldid, s = "min"),
-      warning = function(w) {
-        message("model ", task$k, " replicate ", task$b, ": ",
-          conditionMessage(w))
-        invokeRestart("muffleWarning")
-      }
-    )
+    fit <- fit_methods_tuned(d$x, d$y, d$xtest, d$foldid, s = "min")
     crit <- eval_criteria(fit$coef, fit$pred, d$gamma,
       drop(d$xtest %*% d$gamma), d$sigma)
-    saveRDS(list(crit = crit, seconds = proc.time()[["elapsed"]] - t0),
-      task$file)
-    NULL
+    res <- list(crit = crit, tuning = fit$tuning, warnings = fit$warnings,
+      method_seconds = fit$seconds, seconds = proc.time()[["elapsed"]] - t0,
+      node = Sys.info()[["nodename"]], run = run$id)
+    tmp <- sprintf("%s.tmp%d", task$file, Sys.getpid())
+    saveRDS(res, tmp)
+    if (!file.rename(tmp, task$file)) stop("cannot rename ", tmp)
+    "ok"
   }, error = function(e) {
     sprintf("model %d replicate %d: %s", task$k, task$b, conditionMessage(e))
   })
 }
 
 ## ---------------------------------------------------------------------------
-## Tables of every model saved in out_dir
+## Run: replicates of the slowest models first (median seconds per replicate
+## of the 2026-11-13 run), so the long ones do not straggle at the end.
 ## ---------------------------------------------------------------------------
-source(file.path(sim_dir, "table_simulation.R"))
-write_tables <- function() {
-  write_sim_tables(read_sim_results(out_dir),
-    file = file.path(out_dir, "linear_tuned_tables.pdf"), per_page = 2,
-    main = "Linear simulations with the tuned suni2D and uniLasso settings",
-    note = paste("Mean (standard error) across replicates.",
-      "_std: suni2D with standardize = TRUE; _loo: uniLasso with LOO."),
-    captions = c(
-      "Model 1" = "Huang, AR(1) rho = 0.5; n = 100, p = 200, 15 nonzero; sigma = 1.5",
-      "Model 2" = "Huang, AR(1) rho = 0.95; n = 100, p = 200, 15 nonzero; sigma = 1.5",
-      "Model 3" = "Huang, 3 groups of 5 near-collinear signals; n = 100, p = 200; sigma = 1.5",
-      "Model 4" = "uniLasso, equicorrelated rho = 0.5; n = 300, p = 1000, 30 nonzero ~ U(0, 1); sigma = 0.1",
-      "Model 5" = "uniLasso home court, AR(1) rho = 0.8; n = 100, p = 30, 20% nonzero; SNR = 1",
-      "Model 6" = "Sign conflict: 3 blocks of 4 (rho = 0.5), (1, 1, 1, -1); n = 200, p = 500; SNR = 3",
-      "Model 7" = "Sign conflict: blocks of 10 (rho = 0.5), (1, 1, 1, -1) in 3 blocks; n = 400, p = 1000; SNR = 3",
-      "Model 8" = "Sign conflict: blocks of 10 (rho = 0.7), (1, 1, 1, -1.5) in 3 blocks; n = 400, p = 1000; SNR = 3",
-      "Model 9" = "Sign conflict: blocks of 10 (rho = 0.8), (2, 2, -2) in 3 blocks; n = 400, p = 1000; SNR = 3",
-      "Model 10" = "Sign conflict: AR(1) rho = 0.8, (1, 1, 1, -1.5) at 3 places; n = 400, p = 1000; SNR = 3"
-    )
-  )
+cost <- c(30, 36, 64, 181, 22, 126, 622, 860, 903, 944)
+tasks <- expand.grid(b = reps, k = models)
+tasks <- tasks[order(-cost[tasks$k], tasks$k, tasks$b), ]
+tasks <- tasks[!file.exists(rep_file(tasks$k, tasks$b)), , drop = FALSE]
+message(nrow(tasks), " replicates to run on ", ncores, " cores")
+
+data_cache <- list()
+for (k in intersect(unique(tasks$k), 1:5)) {
+  data_cache[[as.character(k)]] <- cached_model_data(k)
+}
+task_list <- lapply(seq_len(nrow(tasks)), function(i) {
+  k <- tasks$k[i]
+  b <- tasks$b[i]
+  dk <- data_cache[[as.character(k)]]
+  list(k = k, b = b, file = rep_file(k, b), data = if (!is.null(dk)) dk$reps[[b]])
+})
+shared_of <- function(task) {
+  dk <- data_cache[[as.character(task$k)]]
+  if (is.null(dk)) list() else dk$shared
 }
 
-## ---------------------------------------------------------------------------
-## Run
-## ---------------------------------------------------------------------------
-cl <- NULL
-if (ncores > 1) {
+t0 <- Sys.time()
+one <- function(task) run_rep(task, shared_of(task), run, stale_hours)
+status <- if (ncores <= 1L || !length(task_list)) {
+  lapply(task_list, one)
+} else if (.Platform$OS.type == "unix") {
+  parallel::mclapply(task_list, one, mc.cores = ncores, mc.preschedule = FALSE)
+} else {
   cl <- parallel::makeCluster(ncores,
     outfile = file.path(out_dir, "workers.log"))
+  on.exit(parallel::stopCluster(cl), add = TRUE)
   parallel::clusterCall(cl, function(root, code_files) {
     setwd(root)
     suppressPackageStartupMessages({
@@ -277,53 +339,16 @@ if (ncores > 1) {
     for (f in code_files) source(f)
     NULL
   }, getwd(), code_files)
-  parallel::clusterExport(cl, c("run_rep", "rep_data", "draw_foldid",
-    "conflict_defs", "CONFLICT_SNR"))
+  parallel::clusterExport(cl, c("run_rep", "claim_file", "rep_data",
+    "draw_foldid", "conflict_defs", "CONFLICT_SNR", "run", "stale_hours"))
+  ## shared data travel with each task here
+  parallel::parLapplyLB(cl, lapply(task_list, function(tk) {
+    c(tk, list(shared = shared_of(tk)))
+  }), function(tk) run_rep(tk, tk$shared, run, stale_hours))
 }
-
-for (k in models) {
-  dat <- if (k <= 4) model_data(k, max(reps)) else list(shared = list())
-  todo <- Filter(function(b) !file.exists(rep_file(k, b)), reps)
-  message(sprintf("model %d: %d of %d replicates to run", k, length(todo),
-    length(reps)))
-  tasks <- lapply(todo, function(b) {
-    list(k = k, b = b, file = rep_file(k, b),
-      data = if (k <= 4) dat$reps[[b]])
-  })
-  if (length(tasks)) {
-    t0 <- Sys.time()
-    errs <- if (is.null(cl)) {
-      lapply(tasks, run_rep, shared = dat$shared)
-    } else {
-      parallel::parLapplyLB(cl, tasks, run_rep, shared = dat$shared)
-    }
-    errs <- unlist(errs)
-    message(sprintf("model %d: finished in %.1f min, %d failed", k,
-      as.numeric(difftime(Sys.time(), t0, units = "mins")), length(errs)))
-    for (e in errs) message("  ", e)
-  }
-
-  ## summary of every saved replicate of model k
-  files <- list.files(rep_dir, pattern = sprintf("^m%d_b[0-9]+\\.rds$", k),
-    full.names = TRUE)
-  if (!length(files)) next
-  seeds <- as.integer(sub(".*_b([0-9]+)\\.rds$", "\\1", files))
-  files <- files[order(seeds)]
-  saved <- lapply(files, readRDS)
-  raw <- simplify2array(lapply(saved, `[[`, "crit"))  # M x 6 x B
-  raw <- aperm(raw, c(3, 1, 2))
-  dimnames(raw) <- list(NULL, method_names_tuned, criteria_names)
-  n_ok <- apply(!is.na(raw[, , "sse", drop = FALSE]), 2, sum)
-  avg <- apply(raw, c(2, 3), mean, na.rm = TRUE)
-  se <- apply(raw, c(2, 3), sd, na.rm = TRUE) / sqrt(n_ok)
-  table <- noquote(matrix(sprintf("%.4f (%.4f)", avg, se),
-    nrow = nrow(avg), dimnames = dimnames(avg)
-  ))
-  saveRDS(list(mean = avg, se = se, table = table, n = n_ok, raw = raw,
-    reps = sort(seeds), seconds = vapply(saved, `[[`, 0, "seconds")),
-    file.path(out_dir, sprintf("res_model%d.rds", k)))
-  message("model ", k, " (", length(files), " replicates):")
-  print(table)
-  write_tables()
-}
-if (!is.null(cl)) parallel::stopCluster(cl)
+status <- unlist(status)
+errs <- status[!status %in% c("ok", "skipped")]
+message(sprintf("finished in %.1f min: %d run here, %d skipped, %d failed",
+  as.numeric(difftime(Sys.time(), t0, units = "mins")), sum(status == "ok"),
+  sum(status == "skipped"), length(errs)))
+for (e in errs) message("  ", e)
