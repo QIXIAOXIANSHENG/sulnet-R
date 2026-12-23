@@ -1,0 +1,35 @@
+#!/bin/sh
+## SGE job of the linear paper simulations (Studies 1-5), sulnet 0.5.2
+## (commit 4a46968) from the private library installed by install_sulnet.sh.
+## The Argon copy of this folder is /old_Users/zchen190/sulnet/paper_sims/
+## simulations_needed_for_paper; submit from /old_Users/zchen190/sulnet/paper_sims
+## (export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 first) with submit_linear.sh,
+## or one job at a time, for example
+##   qsub -N paper -q all.q -ckpt user -r y -pe smp 64 \
+##     simulations_needed_for_paper/argon/runjob_linear.txt 1,2,3,4,5
+##   qsub -N paper -q UI -pe smp 64 \
+##     simulations_needed_for_paper/argon/runjob_linear.txt 1,2,3,4,5 8 Inf
+## Arguments: studies (default 1,2,3,4,5), stale-claim hours (default 8),
+## hours after which no new task is claimed (default Inf; use about
+## h_rt - 4 on queues with a run-time limit).
+## Any number of jobs can share the work: every replicate is claimed through a
+## lock directory and saved atomically (common/linear/run_linear.R); an
+## evicted all.q job is rescheduled (-ckpt user -r y) and releases its own
+## earlier claims when it restarts.
+#$ -l h_rt=48:00:00
+#$ -l mf=64G
+#$ -q UI
+#$ -pe smp 40
+#$ -o /old_Users/zchen190/sulnet/paper_sims/logs/
+#$ -e /old_Users/zchen190/sulnet/paper_sims/logs/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+## sulnet 0.5.2 (private library) first; glmnet 5.2, uniLasso 2.11 and
+## Matrix from the user library
+export R_LIBS=/old_Users/zchen190/sulnet/paper_sims/Rlib
+cd /old_Users/zchen190/sulnet/paper_sims/simulations_needed_for_paper || exit 1
+Rscript common/linear/run_linear.R studies="${1:-1,2,3,4,5}" ncores="$NSLOTS" \
+  stale_hours="${2:-8}" max_hours="${3:-Inf}"

@@ -1,0 +1,6 @@
+"setting","reps","ok","task_errors","mean_seconds","max_seconds"
+"B4_clean_positive",200,200,0,1358.69307,1629.283
+"B6_clean_conflict",200,200,0,1430.181285,1731.54
+"B6c_correlated_conflict",200,200,0,1897.99903,2435.256
+"cps",200,200,0,82.11228,113.874
+"cps_ntgrid",200,200,0,68.47574,91.5680000000002

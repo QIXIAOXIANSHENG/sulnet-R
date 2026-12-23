@@ -22,3 +22,9 @@ inst/simulation/**/*.rds
 # Ignore development simulation replicates; keep consolidated summaries.
 dev/**/*.rds
 !dev/**/summary.rds
+
+# Ignore archived simulation repeat saves; keep each model's consolidated result.
+archive/**/*.rds
+!archive/**/res_model*.rds
+
+inst/simulation/simulations_needed_for_paper/output/pdf/SUNI_tables.pdf

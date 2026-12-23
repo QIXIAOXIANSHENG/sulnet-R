@@ -1,0 +1,14 @@
+study,setting,warning,n
+1,M4,1 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude,200
+1,M4,2 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude,134
+1,M4,3 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude,22
+1,M1,1 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude,1
+1,M2,1 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude,26
+3,cps,1 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude,1
+5,mixD_snr5,1 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude,11
+1,M3,1 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude,1
+4,A_boston,1 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude,5
+1,M4,5 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude,2
+1,M4,4 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude,3
+1,M2,2 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude,1
+5,p12_equity_premium_macro_prior_unif1_n100_snr5,1 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude,2

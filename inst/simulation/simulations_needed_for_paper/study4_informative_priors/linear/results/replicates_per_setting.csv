@@ -1,0 +1,11 @@
+"setting","reps","ok","task_errors","mean_seconds","max_seconds"
+"A_B5_clean_aligned",200,200,0,222.209545,314.106
+"A_B6_clean_conflict",200,200,0,253.343215,338.409
+"A_B6c_correlated_conflict",200,200,0,352.002505,492.692
+"A_boston",200,200,0,33.619585,44.1189999999997
+"T_B5_clean_aligned",200,200,0,1312.798535,1708.799
+"T_B6_clean_conflict",200,200,0,1413.444315,1782.363
+"T_B6_clean_conflict_p1000",200,200,0,1094.403705,1311.618
+"T_B6_clean_conflict_p2000",200,200,0,1664.9005,1909.72
+"T_B6_clean_conflict_p250",200,200,0,835.593245,1121.03
+"T_B6c_correlated_conflict",200,200,0,1918.825035,2531.647

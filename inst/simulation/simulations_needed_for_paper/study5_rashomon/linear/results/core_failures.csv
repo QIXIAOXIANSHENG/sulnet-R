@@ -1,0 +1,5 @@
+"setting","part","fit","type","message","reps"
+"mixD_snr5","core","suni_enet","warning","1 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude",9
+"mixD_snr5","core","suni_lasso","warning","1 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude",6
+"mixD_snr5","core","suni_ridge","warning","1 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude",4
+"p12_equity_premium_macro_prior_unif1_n100_snr5","core","suni_lasso","warning","1 prior weight(s) smaller than 1e-5 times the largest standardized weight were raised to that size (sign kept); such priors carry no usable magnitude",1

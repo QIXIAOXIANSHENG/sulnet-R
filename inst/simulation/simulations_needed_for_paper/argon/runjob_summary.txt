@@ -1,0 +1,27 @@
+#!/bin/sh
+## SGE job: the summaries of the linear paper simulations
+## (common/linear/summarize_linear.R), run after the replicate jobs finish.
+## Submit from /old_Users/zchen190/sulnet/paper_sims
+## (export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 first), for example
+##   qsub -N papersum -q all.q -ckpt user -r y -pe smp 32 \
+##     simulations_needed_for_paper/argon/runjob_summary.txt 1,2,3,4,5
+## Arguments: studies (default 1,2,3,4,5); optionally the results root of
+## summarize_linear.R (default: each study's linear/results).
+#$ -l h_rt=12:00:00
+#$ -l mf=64G
+#$ -pe smp 32
+#$ -o /old_Users/zchen190/sulnet/paper_sims/logs/
+#$ -e /old_Users/zchen190/sulnet/paper_sims/logs/
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export R_LIBS=/old_Users/zchen190/sulnet/paper_sims/Rlib
+cd /old_Users/zchen190/sulnet/paper_sims/simulations_needed_for_paper || exit 1
+if [ -n "$2" ]; then
+  Rscript common/linear/summarize_linear.R studies="${1:-1,2,3,4,5}" ncores="$NSLOTS" \
+    results="$2"
+else
+  Rscript common/linear/summarize_linear.R studies="${1:-1,2,3,4,5}" ncores="$NSLOTS"
+fi

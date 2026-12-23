@@ -1,0 +1,12 @@
+#!/bin/bash
+#$ -l h_rt=04:00:00
+#$ -l mf=64G
+#$ -o /old_Users/zchen190/sulnet/paper_sims/logs/
+#$ -e /old_Users/zchen190/sulnet/paper_sims/logs/
+set -e
+module load stack/2022.2
+module load r/4.2.2_gcc-9.5.0
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+export R_LIBS="$HOME/sulnet/paper_sims/Rlib"
+cd "$HOME/sulnet/paper_sims/$1"
+Rscript common/linear/refine_linear.R "$2" "$3" "$NSLOTS" refined_run

@@ -1,0 +1,4 @@
+"setting","reps","main_ada0_at_end","main_cvmin_at_end","main_cv1se_at_end","main_anch1_at_end","main_ada0_at_top","prior_main_ada0_at_end","long_ada0_in_ext","long_cvmin_in_ext","long_anch1_in_ext","long_ada0_at_end","long_cvmin_at_end","long_1se_set_in_ext","long_1se_set_ext_share"
+"mixD_snr5",200,0.075,0.1,0,0,0,0.075,0.1,0.17,0.05,0.025,0.03,1,0.556143846971122
+"p16_Computers_dense_norm1_n250_snr1",200,0.4,0.55,0.55,0.485,0,0.4,0.445,0.72,0.515,0.38,0.325,1,0.417655299532079
+"p12_equity_premium_macro_prior_unif1_n100_snr5",200,0.45,0.655,0.605,0.565,0,0.455,0.47,0.71,0.605,0.235,0.38,1,0.517272259359726

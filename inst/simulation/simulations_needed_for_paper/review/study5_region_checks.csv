@@ -1,0 +1,13 @@
+"setting","grid","variant","reps","reps_ada_rev","p_member_fixes_all_rev","share_members_fix_all_rev","p_member_true_sign"
+"mixD_snr5","long","plain",200,164,0.951219512195122,0.256521985627604,0.189024390243902
+"p12_equity_premium_macro_prior_unif1_n100_snr5","long","plain",200,106,0.990566037735849,0.242772161507181,0.188679245283019
+"p16_Computers_dense_norm1_n250_snr1","long","plain",200,151,1,0.236679369413235,0.0728476821192053
+"mixD_snr5","main","plain",200,164,0.951219512195122,0.406454450849351,0.146341463414634
+"p12_equity_premium_macro_prior_unif1_n100_snr5","main","plain",200,104,0.990384615384615,0.389809780077703,0.192307692307692
+"p16_Computers_dense_norm1_n250_snr1","main","plain",200,150,1,0.32673478441195,0.06
+"mixD_snr5","long","prior",200,165,1,0.174370692068857,0.163636363636364
+"p12_equity_premium_macro_prior_unif1_n100_snr5","long","prior",200,107,1,0.23549891932556,0.186915887850467
+"p16_Computers_dense_norm1_n250_snr1","long","prior",200,151,1,0.185946534909291,0.0794701986754967
+"mixD_snr5","main","prior",200,165,1,0.275984986701841,0.096969696969697
+"p12_equity_premium_macro_prior_unif1_n100_snr5","main","prior",200,105,1,0.379637880594012,0.180952380952381
+"p16_Computers_dense_norm1_n250_snr1","main","prior",200,150,1,0.269032362987865,0.0666666666666667

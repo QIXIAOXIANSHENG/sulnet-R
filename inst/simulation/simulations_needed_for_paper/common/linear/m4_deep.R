@@ -1,0 +1,42 @@
+# Secondary sensitivity check for the boundary-prone relaxed guide in Model 4.
+# From the same working directory and package environment as refine_linear.R.
+suppressPackageStartupMessages({library(Matrix);library(glmnet);library(uniLasso);library(sulnet)})
+PAPER_COMMON_DIR <- normalizePath("common/linear")
+source("common/linear/paper_lib.R")
+source("common/linear/designs.R")
+e <- new.env()
+sys.source("study1_benchmarks/linear/tasks.R",e)
+setting <- subset(e$study_settings(), setting=="M4")
+args <- commandArgs(TRUE)
+which_shard <- as.integer(args[1])
+nshards <- as.integer(args[2])
+cores <- as.integer(args[3])
+out <- if (length(args)>=4L) args[4] else "study1_benchmarks/linear/results/m4_deep"
+dir.create(out,recursive=TRUE,showWarnings=FALSE)
+one <- function(b) {
+  name <- sprintf("M4_r%04d.rds",b)
+  dest <- file.path(out,name)
+  if (file.exists(dest)) return(TRUE)
+  src <- file.path("study1_benchmarks/linear/results/reps/M4",name)
+  r <- readRDS(src)
+  d <- lt_data(setting,b)
+  w <- character()
+  row <- subset(r$info,id=="suni_relaxed.min")
+  zmax <- row$pen1 / (1e-4)^((row$i1 - 1) / (row$n1 - 1))
+  z <- zmax * (1e-4)^((0:198) / 99)
+  stopifnot(length(z)==199L, r$rep==b, all(d$truth$beta == r$truth$beta))
+  a <- withCallingHandlers(with_glmnet_control({
+    cv <- fit_suni_cv(d$x,d$y,d$foldid,"relaxed",list(zeta=z))
+    sel <- sel_suni(cv)
+    list(rep=b, info=sel$info, metrics=eval_coef(sel$coef,d$truth), coef=sparse_coef(sel$coef),
+         versions=versions(),source=unname(tools::md5sum(src)),computed=sel$diag$computed_fraction)
+  }),warning=function(cond){w <<- c(w,conditionMessage(cond));invokeRestart("muffleWarning")})
+  a$warnings <- unique(w)
+  stopifnot(all(is.finite(a$metrics[,"rpe"])))
+  tmp <- paste0(dest,".tmp")
+  saveRDS(a,tmp)
+  file.rename(tmp,dest)
+}
+result <- unlist(parallel::mclapply(seq(which_shard,200,nshards),one,mc.cores=cores,mc.preschedule=FALSE))
+print(table(result))
+stopifnot(all(result==TRUE))
